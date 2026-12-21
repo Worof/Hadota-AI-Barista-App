@@ -37,7 +37,12 @@ try:
         check("splash shows the enter button", pg.query_selector("#enter") is not None)
         pg.click("#enter"); pg.wait_for_timeout(600)
         check("home renders with the animated character", pg.query_selector("#view .chr img") is not None)
+        pg.evaluate("Hadota.react('')"); pg.mouse.move(5, 600); pg.wait_for_timeout(250); lx = pg.evaluate("parseFloat(Hadota.el.style.getPropertyValue('--ex'))"); pg.mouse.move(415, 600); pg.wait_for_timeout(250)
+        check("Hadota's eyes follow the pointer", lx < 0 < pg.evaluate("parseFloat(Hadota.el.style.getPropertyValue('--ex'))"))
+        pg.click("#view .chr"); pg.wait_for_timeout(100)
+        check("tapping Hadota makes him react", pg.evaluate("[...Hadota.el.classList].some(c=>c.startsWith('m-'))"))
         pg.fill("#nm", "محمد"); pg.click("[data-a=start]"); pg.wait_for_timeout(300)
+        check("the same Hadota follows to the next page", pg.evaluate("document.querySelectorAll('.chr').length===1&&!!document.querySelector('#view .face .chr')"))
         pg.evaluate("(()=>{const u=me();u.arm='learner';sv()})()")   # make the test independent of the A/B hash
         check("questionnaire reaches a result", run_flow(pg))
         check("result shows blend, roast, grind and tahweeg", all(t in pg.inner_text("#view") for t in ["خلطتك", "التحميص", "التحويجة"]))
