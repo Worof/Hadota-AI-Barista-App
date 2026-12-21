@@ -55,7 +55,7 @@ try:
         # find a multiple-choice question and toggle twice
         multi = False
         for _ in range(8):
-            if pg.query_selector("#pk"): multi = True; break
+            if pg.query_selector("#ct"): multi = True; break
             first_answers(pg, 1)
         n0 = pg.evaluate("window.__sayN"); opts = pg.query_selector_all("#ops .opt")
         if multi and len(opts) >= 2:
@@ -111,7 +111,7 @@ try:
         tid = A_.evaluate("TB[0].id")
         chk("creating a table opens the created table immediately", A_.evaluate("location.hash") == f"#table/{tid}" and "تركي بالهيل" in A_.inner_text("#view"))
         for q in (B_, C_, D_): tab(q, "#community"); q.click("[data-a=ctab][data-t=tables]"); q.wait_for_timeout(500)
-        chk("an outsider sees the table but not its members", "🔒" in B_.inner_text("#tl") and B_.evaluate("TB[0].members.length")==0 and "أحمد" not in B_.inner_text("#tl"))
+        chk("an outsider sees the table but not its members", "تركي بالهيل" in B_.inner_text("#tl") and B_.evaluate("TB[0].members.length")==0 and "أحمد" not in B_.inner_text("#tl"))
         tab(B_, f"#table/{tid}"); chk("an outsider cannot open the chat or the table feed", "للأعضاء بس" in B_.inner_text("#view") and B_.query_selector("#msgs") is None)
         C_.click(f"[data-a=rjoin][data-id='{tid}']"); C_.wait_for_timeout(500); chk("joining needs a request", C_.evaluate("TB[0].myReq")=="pending" and C_.evaluate("TB[0].n")==1)
         tab(A_, f"#table/{tid}"); A_.click("[data-a=ttab][data-t=members]"); A_.wait_for_timeout(400)
@@ -134,10 +134,10 @@ try:
         A_.fill("#pt", "أول منشور في الحكواتية ☕"); A_.click("[data-a=ppost]"); A_.wait_for_timeout(600)
         tab(D_, "#community"); D_.click("[data-a=ctab][data-t=feed]"); D_.wait_for_timeout(600)
         chk("public posts are visible to everyone, even outside tables", "أول منشور" in D_.inner_text("#fd"))
-        D_.click("[data-a=plike]"); D_.wait_for_timeout(500); chk("like works", "❤️ 1" in D_.inner_text("#fd"))
+        D_.click("[data-a=plike]"); D_.wait_for_timeout(500); chk("like works", D_.inner_text("#fd [data-a=plike].on").strip() == "1")
         D_.click("[data-a=pcm]"); D_.wait_for_timeout(300); D_.fill("input[id^=ci-]", "منشور حلو"); D_.click("[data-a=pcsend]"); D_.wait_for_timeout(600)
         chk("comments work", "منشور حلو" in D_.inner_text("#fd"))
-        D_.click("[data-a=prepost]"); D_.wait_for_timeout(700); chk("repost works", "أعاد النشر" in D_.inner_text("#fd") or "🔁 1" in D_.inner_text("#fd"))
+        D_.click("[data-a=prepost]"); D_.wait_for_timeout(700); chk("repost works", "أعاد النشر" in D_.inner_text("#fd"))
         with D_.expect_file_chooser() as fc: D_.click("[data-a=pimg]")
         fc.value.set_files({"name": "a.png", "mimeType": "image/png", "buffer": png()}); D_.wait_for_timeout(500)
         D_.fill("#pt", "صورة من عندي"); D_.click("[data-a=ppost]"); D_.wait_for_timeout(800)

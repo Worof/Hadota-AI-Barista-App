@@ -15,7 +15,8 @@ if(ok){
   return data.map(t=>{const members=(t.table_members||[]).map(m=>({id:m.user_id,name:(m.profiles&&m.profiles.name)||"؟"})),reqs=t.table_requests||[],mine=reqs.find(r=>user&&r.user_id===user.id),isM=user&&members.some(m=>m.id===user.id);
    return{id:t.id,title:t.title,vibe:t.vibe,when:t.meet_at,cap:t.capacity,host:t.host,n:t.members_n,members,myReq:mine?mine.status:null,
     pending:isM?reqs.filter(r=>r.status==="pending").map(r=>({id:r.id,uid:r.user_id,name:(r.profiles&&r.profiles.name)||"؟",votes:Object.fromEntries((r.table_votes||[]).map(v=>[v.voter_id,v.approve]))})):[]}})};
- const msgs=async id=>{const{data,error}=await c.from("messages").select("id,body,created_at,user_id,profiles!messages_user_id_fkey(name)").eq("table_id",id).order("created_at",{ascending:true}).limit(100);if(error)throw error;return data.map(m=>({id:m.id,text:m.body,at:m.created_at,uid:m.user_id,name:(m.profiles&&m.profiles.name)||"؟"}))};
+ /* newest 100, shown oldest first (ascending + limit would freeze the chat at the first 100) */
+ const msgs=async id=>{const{data,error}=await c.from("messages").select("id,body,created_at,user_id,profiles!messages_user_id_fkey(name)").eq("table_id",id).order("created_at",{ascending:false}).limit(100);if(error)throw error;return data.reverse().map(m=>({id:m.id,text:m.body,at:m.created_at,uid:m.user_id,name:(m.profiles&&m.profiles.name)||"؟"}))};
  const PCOLS="id,author,table_id,body,media_path,media_type,repost_of,like_count,comment_count,repost_count,created_at,profiles!posts_author_fkey(name)";
  const sig=new Map();   // signed-url cache so private images do not reload on every poll
  const mediaUrls=async ps=>{const m=new Map(),need=[];for(const p of ps){if(!p.media_path)continue;if(!p.table_id){m.set(p.id,c.storage.from("media").getPublicUrl(p.media_path).data.publicUrl);continue}const h=sig.get(p.media_path);if(h&&h.exp>Date.now())m.set(p.id,h.url);else need.push(p)}
@@ -26,7 +27,7 @@ if(ok){
   chk(lk);chk(og);const liked=new Set((lk.data||[]).map(x=>x.post_id)),orig=new Map((og.data||[]).map(x=>[x.id,x])),urls=await mediaUrls([...data,...(og.data||[])]);
   const shape=p=>({id:p.id,uid:p.author,name:(p.profiles&&p.profiles.name)||"؟",text:p.body,at:p.created_at,table:p.table_id,mediaType:p.media_type,mediaUrl:urls.get(p.id)||null,likes:p.like_count,comments:p.comment_count,reposts:p.repost_count,liked:liked.has(p.id)});
   return data.map(p=>({...shape(p),repostOf:p.repost_of?(orig.get(p.repost_of)?shape(orig.get(p.repost_of)):{missing:true}):null}))};
- const cmts=async id=>{const{data,error}=await c.from("post_comments").select("id,body,created_at,user_id,profiles!post_comments_user_id_fkey(name)").eq("post_id",id).order("created_at",{ascending:true}).limit(100);if(error)throw error;return data.map(m=>({id:m.id,text:m.body,at:m.created_at,uid:m.user_id,name:(m.profiles&&m.profiles.name)||"؟"}))};
+ const cmts=async id=>{const{data,error}=await c.from("post_comments").select("id,body,created_at,user_id,profiles!post_comments_user_id_fkey(name)").eq("post_id",id).order("created_at",{ascending:false}).limit(100);if(error)throw error;return data.reverse().map(m=>({id:m.id,text:m.body,at:m.created_at,uid:m.user_id,name:(m.profiles&&m.profiles.name)||"؟"}))};
  SB={kind:"supabase",needsEmail:true,
   async init(){const{data}=await c.auth.getSession();user=data.session?data.session.user:null;return user?{id:user.id,name:nameOf(user)}:null},
   async signUp(email,pw,name){const{data,error}=await c.auth.signUp({email,password:pw,options:{data:{name}}});if(error)throw error;if(!data.session)throw new Error("confirm-email");user=data.user;return{id:user.id,name}},
@@ -54,7 +55,11 @@ if(ok){
   async unlike(id){chk(await c.from("post_likes").delete().eq("post_id",id).eq("user_id",user.id))},
   async comment(id,text){chk(await c.from("post_comments").insert({post_id:id,body:text}))},
   watchComments:(id,cb,onError)=>poll(()=>cmts(id),cb,5000,onError),
-  async deletePost(id){chk(await c.from("posts").delete().eq("id",id))},
+  async deletePost(id){const{data,error}=await c.from("posts").delete().eq("id",id).select("media_path,table_id");if(error)throw error;
+   /* the row is gone; now remove its file too, otherwise a public photo stays reachable by link (needs the policies in 003_fixes.sql) */
+   for(const p of data||[]){if(!p.media_path)continue;const r=await c.storage.from(p.table_id?"media-private":"media").remove([p.media_path]);if(r.error||!(r.data||[]).length)console.error("Hadota: the post was deleted but its media file was not:",p.media_path,r.error||"no permission, run 003_fixes.sql")}},
+  /* recipes, ratings, taste model and usage events. The RPC fails loudly if 003 was not run, so the app never claims a delete that did not happen. */
+  async deleteData(){if(!user)return;clearTimeout(qt);q.length=0;chk(await c.rpc("delete_my_data"))},
   async myActivity(){const[p,cm]=await Promise.all([c.from("posts").select("id,body,created_at,table_id").eq("author",user.id).order("created_at",{ascending:false}).limit(20),c.from("post_comments").select("post_id,body,created_at").eq("user_id",user.id).order("created_at",{ascending:false}).limit(20)]);
    return{posts:(p.data||[]).map(x=>({id:x.id,text:x.body,at:x.created_at,table:x.table_id})),comments:(cm.data||[]).map(x=>({postId:x.post_id,text:x.body,at:x.created_at}))}},
   /* Telemetry: batched inserts into `events` (own rows only, no free text). Guests are not tracked remotely. */
@@ -80,7 +85,7 @@ const PV={kind:"preview",needsEmail:false,
  async signUp(_e,_p,name){try{need();await db.doc("accounts/"+uid).set({name});keep();return acct={id:uid,name}}catch(e){return LC.signUp(_e,_p,name)}},
  async signIn(){const a=await this.init();if(!a)throw new Error("no-account");return a},
  async signOut(){acct=null},
- async loadData(){return null},async saveData(){},
+ async loadData(){return null},async saveData(){},async deleteData(){},
  watchTables:(cb,onError)=>{keep();return watch("tables",["at","desc"],d=>cb(d.map(mapTable)),onError)},
  watchMessages:(id,cb,onError)=>watch("tables/"+id+"/msgs",["at","asc"],cb,onError),
  async create(t){need();const id="t"+gid();await db.doc("tables/"+id).set({id,title:t.title,vibe:t.vibe,when:t.when,cap:t.cap,host:uid,at:Date.now(),members:[{id:uid,name:acct.name}],requests:{}});return id},
@@ -103,12 +108,12 @@ const PV={kind:"preview",needsEmail:false,
  async myActivity(){return{posts:rawF.filter(p=>p.uid===uid).slice(0,20).map(p=>({id:p.id,text:p.text,at:p.at,table:p.table})),comments:[]}}};
 /* ---- local mode: no server at all (running from your own computer without Supabase) ---- */
 const LK="hadota.local.account",lget=()=>{try{return JSON.parse(localStorage.getItem(LK))}catch(e){return null}},no=async()=>{throw new Error("no-server")};
-const LC={kind:"local",needsEmail:false,async init(){return lget()},async signUp(_e,_p,name){const a={id:"local",name};try{localStorage.setItem(LK,JSON.stringify(a))}catch(e){}return a},async signIn(){const a=lget();if(!a)throw new Error("no-account");return a},async signOut(){try{localStorage.removeItem(LK)}catch(e){}},async loadData(){return null},async saveData(){},
+const LC={kind:"local",needsEmail:false,async init(){return lget()},async signUp(_e,_p,name){const a={id:"local",name};try{localStorage.setItem(LK,JSON.stringify(a))}catch(e){}return a},async signIn(){const a=lget();if(!a)throw new Error("no-account");return a},async signOut(){try{localStorage.removeItem(LK)}catch(e){}},async loadData(){return null},async saveData(){},async deleteData(){},
  watchTables:cb=>{cb([]);return()=>{}},watchMessages:(id,cb)=>{cb([]);return()=>{}},watchFeed:(s,cb)=>{cb([]);return()=>{}},watchComments:(i,cb)=>{cb([]);return()=>{}},
  create:no,request:no,cancelRequest:no,vote:no,leave:no,remove:no,say:no,post:no,like:no,unlike:no,comment:no,deletePost:no,async myActivity(){return{posts:[],comments:[]}}};
 const pick=()=>SB||(window.claude?PV:LC);
 const B={get kind(){return pick().kind},get needsEmail(){return pick().needsEmail},get missingLib(){return !!(CFG.supabaseUrl&&!window.supabase)}};
-["signUp","signIn","signOut","loadData","saveData","watchTables","watchMessages","create","request","cancelRequest","vote","leave","remove","say","watchFeed","post","like","unlike","comment","watchComments","deletePost","myActivity"].forEach(m=>{B[m]=(...a)=>pick()[m](...a)});
+["signUp","signIn","signOut","loadData","saveData","deleteData","watchTables","watchMessages","create","request","cancelRequest","vote","leave","remove","say","watchFeed","post","like","unlike","comment","watchComments","deletePost","myActivity"].forEach(m=>{B[m]=(...a)=>pick()[m](...a)});
 B.init=async()=>{const p=pick(),a=await p.init();return a||(p===PV?LC.init():null)};
 if(SB){B.topics=SB.topics;B.ask=SB.ask;B.track=SB.track;B.sendFeedback=SB.sendFeedback}
 return B;

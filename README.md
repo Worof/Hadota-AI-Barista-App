@@ -7,7 +7,7 @@
 **An Egyptian-Arabic coffee agent that learns every user's taste from ratings and words.**
 Branching questions · expert coffee rules · per-user contextual bandit · community tables · full test and analytics suite.
 
-![PWA](https://img.shields.io/badge/PWA-installable-3f4a2b) ![JS](https://img.shields.io/badge/vanilla-JavaScript-e8b86a) ![Supabase](https://img.shields.io/badge/Supabase-auth%20%2B%20Postgres%20%2B%20RLS-3ecf8e) ![Vercel](https://img.shields.io/badge/deployed%20on-Vercel-000000) ![Tests](https://img.shields.io/badge/tests-49%20%2B%2010%20%2B%2014%20%2B%205%20%2B%2040-b8322a) ![RL](https://img.shields.io/badge/learning-LinUCB%20contextual%20bandit-b8322a)
+![PWA](https://img.shields.io/badge/PWA-installable-3f4a2b) ![JS](https://img.shields.io/badge/vanilla-JavaScript-e8b86a) ![Supabase](https://img.shields.io/badge/Supabase-auth%20%2B%20Postgres%20%2B%20RLS-3ecf8e) ![Vercel](https://img.shields.io/badge/deployed%20on-Vercel-000000) ![Tests](https://img.shields.io/badge/tests-passing-b8322a) ![RL](https://img.shields.io/badge/learning-LinUCB%20contextual%20bandit-b8322a)
 
 </div>
 ---
@@ -74,7 +74,7 @@ It speaks Egyptian Arabic, has a café-ambience entrance with the barista greeti
 |:--:|:--:|:--:|:--:|
 | <img src="docs/assets/screens/14-product.png" width="170"> | <img src="docs/assets/screens/15-tables-outsider.png" width="170"> | <img src="docs/assets/screens/16-members-requests.png" width="170"> | <img src="docs/assets/screens/17-news-feed.png" width="170"> |
 
-<sub>Screenshots are real renders of the app, taken in a sandbox without Google Fonts, so type looks slightly different from the live site.</sub>
+<sub>Screenshots are real renders of the app with sample data.</sub>
 
 ## 3. Architecture
 
@@ -143,8 +143,8 @@ sequenceDiagram
 
 | Layer | Tool | Role |
 |---|---|---|
-| Language | **Vanilla JavaScript (ES2020)**, HTML, CSS | No framework and no build step: the whole app is five static files, easy to host and to audit. |
-| UI | Hand-written CSS with design tokens, RTL layout, dark mode | Egyptian-café palette; fonts Tajawal (body) and El Messiri (headings) from Google Fonts. |
+| Language | **Vanilla JavaScript (ES2020)**, HTML, CSS | No framework and no build step: the whole app is a handful of static files, easy to host and to audit. |
+| UI | Hand-written CSS with design tokens, RTL layout, dark mode | `style.css`: cream, espresso, brick-red, olive and gold palette with a cement-tile floor; fonts Lalezar (headings) and IBM Plex Sans Arabic (body), self-hosted in `assets/fonts` so they work offline. |
 | Engine | **`engine.js`** (pure functions) | Question flow, expert scoring, bandit learner, feedback tags. Deterministic and unit-testable in plain Node. |
 | Content | `data.js`, catalog in `engine.js` | Egyptian-Arabic strings; 25 beans, 33 drinks, 32 flavours, 37 add-ons. |
 | Client storage | `localStorage` | Profile, model matrices, history, usage log (guests stay fully local). |
@@ -163,6 +163,7 @@ sequenceDiagram
 
 ```text
 index.html · app.js            UI, routing, community, feedback box, learning panel, A/B arm, telemetry
+style.css                      design tokens, light and dark themes, every component
 engine.js                      QUESTIONS, nextQuestion, recommend, LinUCB (newModel/learn/stats), taste offsets, tags
 data.js                        Egyptian-Arabic strings (T) and constants
 backend.js                     One interface, three backends: Supabase · claude.ai preview · local-only
@@ -171,6 +172,7 @@ sw.js · manifest.webmanifest   PWA
 assets/                        character (webp), café loop (mp3), optional recorded voice clips
 supabase/schema.sql            base: 8 tables, RLS, triggers, trending_topics()
 supabase/migrations/002_*.sql  members-only tables, join requests approved by all members, social news feed, media buckets
+supabase/migrations/003_*.sql  counters that cannot be faked, deletable reposted posts, media deletion, delete_my_data()
 supabase/functions/ask-hadota  Edge Function: server-side LLM call
 tests/                         engine · learning · simulator · e2e (Playwright) · voice
 analytics/                     Python package: metrics, charts, HTML report
@@ -557,7 +559,7 @@ flowchart LR
   S --> A["Auth URL config<br/>Site URL = Vercel URL"]
 ```
 
-1. **Supabase:** create a project, run `supabase/schema.sql` and then `supabase/migrations/002_social_and_requests.sql` in the SQL editor (the second one is safe to re-run), disable *Confirm email* for the MVP (or configure SMTP), copy the Project URL and the anon key into `config.js`. Under *Authentication → URL Configuration* set the Site URL to your Vercel URL.
+1. **Supabase:** create a project, run `supabase/schema.sql` and then `supabase/migrations/002_social_and_requests.sql` and `supabase/migrations/003_fixes.sql`, in that order, in the SQL editor (002 and 003 are safe to re-run), disable *Confirm email* for the MVP (or configure SMTP), copy the Project URL and the anon key into `config.js`. Under *Authentication → URL Configuration* set the Site URL to your Vercel URL.
 2. **Vercel:** import the GitHub repo, framework preset **Other**, no build command, output directory the repo root. Every push redeploys.
 3. **`vercel.json`:** a recommended file is in `docs/vercel.example.json` (no-cache for `sw.js`, basic security headers, clean URLs). Use it as a reference for your own.
 4. **Optional LLM:** `supabase functions deploy ask-hadota`, then `supabase secrets set LLM_URL=… LLM_KEY=… LLM_MODEL=…`.
@@ -567,10 +569,11 @@ flowchart LR
 
 | Command | Suite | What it proves |
 |---|---|---|
-| `npm test` | 49 Node tests: engine 16, learning 12, NLU 11, Supabase adapter 10 | Coffee rules on 1500 random questionnaires; the learner learns; opinions and spoken answers are understood; the Supabase calls, buckets and mappings are right (against a fake client) |
+| `npm test` | 62 Node tests: engine, learning, NLU and the Supabase adapter | Coffee rules on 1500 random questionnaires; the learner learns; opinions and spoken answers are understood; the Supabase calls, buckets and mappings are right (against a fake client) |
+| `npm run test:db` | 1 database test (needs `npm ci`) | The real SQL files run on a real Postgres engine (PGlite): counters cannot be faked, reposted posts can be deleted, people can only delete their own files and data |
 | `npm run test:py` | 10 analytics tests | The report detects a real improvement and refuses to invent one |
-| `npm run e2e` | 14 browser checks (Playwright) | Questionnaire → result → rating → opinion → usage → reload |
-| `npm run test:features` | 40 browser checks | Favourites, recipe pages, usage, product and article pages, one-time speech, voice answers, audio stops when hidden, join requests approved by every member, members-only content, news feed (post, photo, like, comment, repost), all routes without errors |
+| `npm run e2e` | 17 browser checks (Playwright) | Questionnaire → result → rating → opinion → usage → reload → delete my data |
+| `npm run test:features` | 42 browser checks | Favourites, recipe pages, usage, product and article pages, one-time speech, voice answers, audio stops when hidden, join requests approved by every member, members-only content, news feed (post, photo, like, comment, repost), all routes without errors |
 | `npm run test:voice` | 5 voice checks | Never the device voice; recorded clips used; every sentence has a clip line |
 | `npm run sim` | Held-out evaluation | Regenerates the table in §13 |
 | `npm run test:all` | Everything | |
@@ -630,7 +633,7 @@ Also: **32 flavours** in 7 families (fruity 5, floral 4, sweet 5, nutty-cocoa 5,
 | Voice is the device voice until clips are rendered | Render `scripts/voice-lines.json` with VoiceTuT on Colab |
 | No moderation, report button or rate limit in the community | Report flow, per-minute message limit in an Edge Function, terms and privacy page |
 | Chat, tables and the feed poll (3-6 s) instead of using Realtime | Switch to Supabase Realtime channels |
-| Videos are not transcoded (15 MB limit, mp4/webm); deleted posts leave their file in Storage | Transcoding service and a cleanup job |
+| Videos are not transcoded (15 MB limit, mp4/webm) | Transcoding service |
 | The claude.ai preview enforces privacy in the UI only | Use the Supabase deployment for real privacy |
 | Hadota is silent until the male voice clips are rendered and committed | Run `scripts/render_voice.py` on Colab |
 | Shop has no prices or payments | Payment provider and delivery after validation |

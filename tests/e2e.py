@@ -53,9 +53,17 @@ try:
         check("usage page shows what Hadota learned", "حدوتة لاحظ إيه" in pg.inner_text("#view") and "تحميص أفتح" in pg.inner_text("#view"))
         check("control arm gets no personalisation", pg.evaluate("recommend({serve:'hot',drink:'espresso',gear:'espresso'},newModel(12),undefined).prefs.pr===0"))
         pg.evaluate("location.hash='#account'"); pg.wait_for_timeout(200); pg.fill("#an", "محمد"); pg.click("[data-a=signup]"); pg.wait_for_timeout(400)
-        check("without a server the community explains the setup", "المجتمع محتاج سيرفر" in pg.inner_text("#view"))
+        check("without a server the community says so in plain words, no developer text", "الحكواتية مش متاحة دلوقتي" in pg.inner_text("#view") and "config.js" not in pg.inner_text("#view"))
+        pg.evaluate("location.hash='#more'"); pg.wait_for_timeout(200); pg.click("[data-a=theme]"); pg.click("[data-a=big]")
         pg.reload(); pg.wait_for_timeout(800)
+        check("theme and text size are remembered", pg.evaluate("document.documentElement.dataset.theme==='dark'&&document.body.classList.contains('big')"))
         check("session and learning survive a reload", pg.evaluate("!!me()&&me().history.length>0&&me().prefs.pr<=-0.5"))
+        # deleting the taste data: the server goes first, and nothing is claimed if it fails
+        pg.on("dialog", lambda d: d.accept()); pg.click("#enter"); pg.evaluate("ACCT={id:'u',name:'محمد'};window.__del=0;Backend.deleteData=async()=>{throw new Error('offline')};location.hash='#more'"); pg.wait_for_timeout(200)
+        pg.click("[data-a=wipe]"); pg.wait_for_timeout(200)
+        check("a failed server delete keeps the local data and says so", pg.evaluate("!!me()") and "مقدرناش" in pg.inner_text("#toast"))
+        pg.evaluate("Backend.deleteData=async()=>{window.__del++};0"); pg.click("[data-a=wipe]"); pg.wait_for_timeout(300)
+        check("delete removes the data from the account and the device", pg.evaluate("window.__del===1&&!me()&&Object.keys(DB.users).length===0"))
         check("no JavaScript errors", not errs, "; ".join(errs[:2]))
         b.close()
 finally:

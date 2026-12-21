@@ -67,7 +67,10 @@ function fake(fixtures = {}) {
       })
     },
     from: builder,
-    rpc: async () => ({ data: [{ word: "هيل", n: "3" }], error: null }),
+    rpc: async (name) => {
+      ops.push({ rpc: name });
+      return { data: [{ word: "هيل", n: "3" }], error: fixtures["rpc:error"] ?? null };
+    },
     functions: {
       invoke: async (name, options) => ({
         data: { text: "رد:" + options.body.rules },
@@ -437,4 +440,45 @@ test("a successfully persisted image is kept in storage", async () => {
     client.storageCalls.some((call) => Array.isArray(call.remove)),
     false
   );
+});
+
+test("chat and comments load the NEWEST 100 and show them oldest first", async () => {
+  const row = (id) => ({ id, body: "m" + id, created_at: "x", user_id: "A", profiles: { name: "ن" } });
+  // the database answers newest first
+  const { B, client } = await load({ messages: [row(3), row(2), row(1)], post_comments: [row(3), row(2), row(1)] });
+  const once = (watch) => new Promise((resolve) => { const stop = watch((l) => { stop(); resolve(l); }); });
+  assert.deepEqual((await once((cb) => B.watchMessages("T1", cb))).map((m) => m.id), [1, 2, 3]);
+  assert.deepEqual((await once((cb) => B.watchComments("P1", cb))).map((m) => m.id), [1, 2, 3]);
+  for (const table of ["messages", "post_comments"]) {
+    const op = client.ops.find((o) => o.table === table);
+    assert.deepEqual(op.filters.find((f) => f[0] === "order"), ["order", "created_at", { ascending: false }]);
+  }
+});
+
+test("deleting a post also deletes its file, from the right bucket", async () => {
+  for (const [table_id, bucket] of [[null, "media"], ["T1", "media-private"]]) {
+    const { B, client } = await load({ posts: [{ media_path: "p/x.jpg", table_id }] });
+    await B.deletePost("P1");
+    assert.deepEqual(client.storageCalls, [{ bucket, remove: ["p/x.jpg"] }]);
+  }
+});
+
+test("a refused post delete never touches the file", async () => {
+  const { B, client } = await load({ "posts:error": { message: "denied" }, posts: [{ media_path: "p/x.jpg" }] });
+  await assert.rejects(B.deletePost("P1"));
+  assert.equal(client.storageCalls.length, 0);
+});
+
+test("deleteData calls the database function and reports failure", async () => {
+  const good = await load();
+  await good.B.deleteData();
+  assert.equal(good.client.ops.at(-1).rpc, "delete_my_data");
+  const bad = await load({ "rpc:error": { message: "missing function" } });
+  await assert.rejects(bad.B.deleteData());
+});
+
+test("index.html has no leftover merge text and does not load from node_modules", () => {
+  const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
+  assert.ok(!/node_modules|vercel\/install/.test(html));
+  assert.ok(html.includes("/_vercel/insights/script.js"));
 });
