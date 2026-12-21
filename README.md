@@ -150,7 +150,7 @@ sequenceDiagram
 | Client storage | `localStorage` | Profile, model matrices, history, usage log (guests stay fully local). |
 | PWA | `manifest.webmanifest`, `sw.js` | Installable app, offline fallback. Network-first so updates always arrive. |
 | Audio | **Web Audio API** | Looping café ambience (recorded loop, base64 or file). |
-| Voice out | Recordings of one Egyptian man (not chosen yet), optional Azure Shakir for new sentences | Never a random device voice (§15) |
+| Voice out | Recordings of one Egyptian man (ElevenLabs, Khaled) | Never a random device voice (§15) |
 | Voice in | Web Speech API (`SpeechRecognition`, `ar-EG`) | 🎤 on every question (spoken answers are matched to options by `matchOptions`) and in the chat. Chrome/Edge send audio to the vendor's servers. |
 | Backend | **Supabase**: Auth, Postgres, Row Level Security, RPC, Edge Functions, Storage | Accounts, tables, join requests and votes, chat, news-feed posts/likes/comments/reposts, photo and video storage, usage events, trending topics. |
 | Hosting | **Vercel** (static) | Global CDN, HTTPS (required for install/service worker), preview deploys. |
@@ -328,7 +328,7 @@ Design choices that matter: **cold start is the rules** (trust = 0), **nothing t
 | Control-group A/B | Experiment design | **Active** (10 %) | `HOLDOUT` in `app.js` |
 | Understanding (`brain.js`) | Mixture of experts + attention retrieval, trained on 449 sentences | **Active** | 14 KB, on the phone, offline |
 | Browser STT | Web Speech `SpeechRecognition` (`ar-EG`) | **Active** (Chrome) | Audio is processed by the browser vendor |
-| Egyptian male voice | To be chosen | **Not included yet** | The app is ready for it (§15) |
+| Egyptian male voice | **ElevenLabs** `eleven_v4`, voice Khaled | **Active** for the 40 short lines | Free plan: non-commercial, credit required (§15) |
 | Chat LLM | Any OpenAI-compatible model; default Gemini Flash-Lite | **Optional** | Used only when the phone is not sure. Needs `LLM_KEY` |
 | Claude (`sample`) | LLM | Only inside the claude.ai preview | Not part of the deployed app |
 | Alternative TTS | Habibi-TTS (EGY), MMS-TTS-ara | Evaluated | MMS-TTS-ara reads Modern Standard Arabic and its licence is non-commercial (check before use) |
@@ -548,11 +548,11 @@ sequenceDiagram
 
 Hadota has **one voice: an Egyptian-accented man**. He is chosen in this order, and nothing else is ever used:
 
-1. **Recordings** in `assets/voice/` for every fixed line and every answer in `knowledge.js`. **None are included yet:** the first set did not sound naturally Egyptian and was removed. Until a real Egyptian voice is chosen, he is silent and his words are shown.
-2. **`hadota-voice`**, an optional server function that speaks new sentences with Azure's `ar-EG-ShakirNeural`. It needs `AZURE_SPEECH_KEY` and `AZURE_SPEECH_REGION`.
-3. The device's own *Shakir* voice, if it has one. Otherwise he stays silent and the caption is enough.
+1. **Recordings** in `assets/voice/` for every fixed line and every answer in `knowledge.js`. The 40 short lines (welcome, questions, reactions) are included: ElevenLabs, model `eleven_v4`, voice *Khaled - Egyptian storyteller* (`vH0eogIcZsW3TIhM0JK6`). They were made on the free plan, so they are for **non-commercial use with credit to elevenlabs.io** (shown in the menu). Record them again on a paid plan before earning money with the app. The long chat answers have no recording yet and are shown as text.
+2. **`hadota-voice`** (off unless `liveVoice: true` is set in `config.js`), an optional server function that speaks new sentences with Azure's `ar-EG-ShakirNeural`. It needs `AZURE_SPEECH_KEY` and `AZURE_SPEECH_REGION`.
+3. Only if there are no recordings at all: the device's own *Shakir* voice. Otherwise he stays silent and the caption is enough.
 
-The recordings are made by `scripts/make_voice.mjs` with ElevenLabs, on GitHub: add the secret `ELEVENLABS_API_KEY`, set the voice in `scripts/voice.json`, and push. After changing a line or an answer, run `node scripts/voice-lines.mjs` first; only new lines cost credits.
+`node scripts/voice-lines.mjs` lists everything that can be recorded; `assets/voice/manifest.json` maps each line to its mp3.
 
 ### 15b. How Hadota understands people
 

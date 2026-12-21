@@ -134,6 +134,6 @@ const B={get kind(){return pick().kind},get needsEmail(){return pick().needsEmai
 ["signUp","signIn","signOut","loadData","saveData","deleteData","watchTables","watchMessages","create","request","cancelRequest","vote","leave","remove","say","watchFeed","post","like","unlike","comment","watchComments","deletePost","myActivity"].forEach(m=>{B[m]=(...a)=>pick()[m](...a)});
 B.init=async()=>{const p=pick(),a=await p.init();return a||(p===PV?LC.init():null)};
 /* only a real server can do these; the app checks that the method exists before using it */
-if(SB)["topics","ask","voice","track","sendFeedback","watchAlerts","readAlerts","mutedAlerts","muteAlerts","pushKey","savePush","dropPush","rateRecipe","tastePrior","voteAnswer","answerScores","knowledge"].forEach(m=>{B[m]=(...a)=>SB[m](...a)});
+if(SB)["topics","ask",...(CFG.liveVoice?["voice"]:[]),"track","sendFeedback","watchAlerts","readAlerts","mutedAlerts","muteAlerts","pushKey","savePush","dropPush","rateRecipe","tastePrior","voteAnswer","answerScores","knowledge"].forEach(m=>{B[m]=(...a)=>SB[m](...a)});
 return B;
 })();

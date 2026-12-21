@@ -170,7 +170,7 @@ try{localStorage.removeItem(KEY)}catch(e){}DB={users:{}};S.started=false;sv();to
 async send(){const ta=$("#ci"),q=ta.value.trim().slice(0,400);if(!q||WAIT)return;CH.push({u:1,text:q});CH=CH.slice(-60);WAIT=true;render();Hadota.react("think");const t0=Date.now();
 let r;try{r=await answer(q)}catch(e){console.error("Hadota:",e);r={text:"حصلت مشكلة وأنا بفكر. ابعتها تاني.",eng:"unsure"}}
 const w=calm()?0:450-(Date.now()-t0);if(w>0)await new Promise(k=>setTimeout(k,w));   // a beat, so his thinking face is seen
-r.q=q;CH.push(r);WAIT=false;track("chat_answered",{expert:r.x,engine:r.eng,kb:r.kb||null,order:!!r.order});if(page()==="chat"){render();Hadota.react(r.eng==="unsure"?"no":"yes");if(!mute&&r.eng!=="unsure")speak(r.text,r.kb?"kb:"+r.kb:r.clip)}},
+r.q=q;CH.push(r);WAIT=false;track("chat_answered",{expert:r.x,engine:r.eng,kb:r.kb||null,order:!!r.order});if(page()==="chat"){render();Hadota.react(r.eng==="unsure"?"no":"yes");if(!mute&&r.eng!=="unsure")speak(r.order&&r.eng==="device"?"فهمتك. الخلطة دي على كلامك بالظبط.":r.text,r.kb?"kb:"+r.kb:r.clip)}},
 hear(t){const m=CH[+t.dataset.i];if(m)speak(m.text,m.kb?"kb:"+m.kb:m.clip,true)},
 aup(t){voteA(t,1)},adown(t){voteA(t,-1)},
 make(t){const o=CH[+t.dataset.i].order;startOrder(o,true)},tune(t){startOrder(CH[+t.dataset.i].order,false)},
@@ -198,9 +198,9 @@ const spoken=t=>{const n=rn();return t.split("يا "+n).join("").split(n).join("
 const sentences=t=>spoken(t).split(/(?<=[.!؟?])\s+/).map(x=>x.trim()).filter(Boolean);
 function stopVoice(){vk++;_clips.forEach(a=>{try{a.pause()}catch(e){}});_clips=[];try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}if(speaking)hold(false)}
 function playClips(l,my){let i=0;const nx=()=>{if(my!==vk)return;if(i>=l.length){hold(false);return}const a=new Audio(l[i++]);_clips.push(a);a.onended=nx;a.onerror=()=>my===vk&&hold(false);hold(true);a.play().catch(()=>my===vk&&hold(false))};nx()}
-/* One man speaks: (1) his recorded clips, (2) the same kind of Egyptian male voice from the server for new sentences, (3) the device's
-   Egyptian male voice if it has one. No other voice is ever used; without one of these the caption is enough. */
-const SHAKIR=()=>{try{return speechSynthesis.getVoices().find(v=>/^ar[-_]EG/i.test(v.lang)&&/shakir/i.test(v.name))||null}catch(e){return null}};
+/* One man speaks: (1) his recorded clips, (2) the same kind of Egyptian male voice from the server for new sentences, (3) only when there are no
+   recordings at all, the device's Egyptian male voice if it has one. No other voice is ever used; without one of these the caption is enough. */
+const SHAKIR=()=>{if(VM&&Object.keys(VM).length)return null;try{return speechSynthesis.getVoices().find(v=>/^ar[-_]EG/i.test(v.lang)&&/shakir/i.test(v.name))||null}catch(e){return null}};
 let vk=0,VOFF=0;
 /* a "listen" button is shown only when he really has a voice for it */
 const canSay=key=>!!(VM&&key&&VM[key]||SHAKIR()||Backend.voice&&ACCT&&Date.now()>VOFF);
@@ -314,7 +314,7 @@ function loadAct(){const el=$("#act");if(!el||!ACCT)return;Backend.myActivity().
 V.more=()=>{const u=me(),row=(h,i,l,n)=>`<a class="row" href="${h}">${ic(i)}<span>${l}</span>${n?`<span class="n">${n}</span>`:""}${ic("go")}</a>`,sw=(a,l,on)=>`<button class="row" role="switch" aria-checked="${on}" data-a="${a}"><span>${l}</span><i class="sw"></i></button>`;
 return`${head("القايمة")}<div class="split even"><div class="list">${row("#favorites","heart","المفضلة",u&&(u.favs||[]).length)}${row("#shoplist","list","قايمة التسوق",u&&(u.bag||[]).length)}${row("#usage","chart","وصفاتي وذوقي <span class='mute'>استخدامي ونشاطي</span>")}${row("#chat","talk","اسأل حدوتة عن القهوة")}${row("#guide","book","دليل القهوة <span class='mute'>مصر والعالم العربي: وصفات وماركات وأماكن</span>")}${row("#alerts","bell","الإشعارات",unread()||"")}${row("#account","user",ACCT?esc(ACCT.name):"سجّل دخول أو اعمل حساب")}</div>
 <div><h3>${T.app.settings}</h3><div class="stack"><div class="list">${sw("mute","الصوت"+`<span class="mute">${VM&&Object.keys(VM).length?"صوت حدوتة والقهوة حواليه":"صوت القهوة. كلام حدوتة بيظهر مكتوب"}</span>`,!mute)}<div class="row"><span><label for="vl">${T.app.ambience}</label><input type="range" min="0" max="100" value="${vol*100}" id="vl"></span></div>${sw("theme","الوضع الليلي",isDark())}${sw("big",T.app.largeText,!!UI.big)}${window._ip?`<button class="row" data-a="install">${ic("down")}<span>ثبّت حدوتة على جهازك</span></button>`:""}</div>
-${u?`<div class="list"><button class="row" data-a="out">${ic("user")}<span>مش ${nm()}؟ غيّر الاسم<span class="mute">وصفات ${nm()} هتفضل محفوظة على الجهاز</span></span></button><button class="row" data-a="wipe">${ic("trash")}<span>امسح وصفاتي وبيانات ذوقي<span class="mute">${ACCT?"من الجهاز ومن حسابك":"من الجهاز ده"}</span></span></button></div>`:""}</div></div></div>`};
+${u?`<div class="list"><button class="row" data-a="out">${ic("user")}<span>مش ${nm()}؟ غيّر الاسم<span class="mute">وصفات ${nm()} هتفضل محفوظة على الجهاز</span></span></button><button class="row" data-a="wipe">${ic("trash")}<span>امسح وصفاتي وبيانات ذوقي<span class="mute">${ACCT?"من الجهاز ومن حسابك":"من الجهاز ده"}</span></span></button></div>`:""}</div><p class="mute" style="margin-top:1rem">صوت حدوتة معمول بـ <a href="https://elevenlabs.io" target="_blank" rel="noopener noreferrer">ElevenLabs</a> (elevenlabs.io)</p></div></div>`};
 
 /* ---- shop: browse, product pages, shopping list (the shop itself is not open yet) ---- */
 const SHOPWARN=`<div class="warn">${ic("info")}<div><b>المتجر لسه مش جاهز للشراء</b><p>اتفرج على البن وضيف اللي يعجبك لقايمة التسوق، وانسخها وخدها معاك لأي محل بن.</p></div></div>`;
