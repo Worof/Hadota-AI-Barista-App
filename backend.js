@@ -21,7 +21,7 @@ if(ok){
  const sig=new Map();   // signed-url cache so private images do not reload on every poll
  const mediaUrls=async ps=>{const m=new Map(),need=[];for(const p of ps){if(!p.media_path)continue;if(!p.table_id){m.set(p.id,c.storage.from("media").getPublicUrl(p.media_path).data.publicUrl);continue}const h=sig.get(p.media_path);if(h&&h.exp>Date.now())m.set(p.id,h.url);else need.push(p)}
   if(need.length){const{data,error}=await c.storage.from("media-private").createSignedUrls(need.map(p=>p.media_path),3600);if(error)throw error;(data||[]).forEach((d,i)=>{if(d&&d.signedUrl){sig.set(need[i].media_path,{url:d.signedUrl,exp:Date.now()+3000e3});m.set(need[i].id,d.signedUrl)}})}return m};
- const feed=async scope=>{let qb=c.from("posts").select(PCOLS).order("created_at",{ascending:false}).limit(60);qb=scope&&scope.table?qb.eq("table_id",scope.table):qb.is("table_id",null);
+ const feed=async scope=>{let qb=c.from("posts").select(PCOLS).order("created_at",{ascending:false}).limit(60);qb=scope&&scope.post?qb.eq("id",scope.post):scope&&scope.table?qb.eq("table_id",scope.table):qb.is("table_id",null);
   const{data,error}=await qb;if(error)throw error;const ids=data.map(p=>p.id),oids=[...new Set(data.filter(p=>p.repost_of).map(p=>p.repost_of))];
   const[lk,og]=await Promise.all([ids.length?c.from("post_likes").select("post_id").eq("user_id",user.id).in("post_id",ids):{data:[]},oids.length?c.from("posts").select(PCOLS).in("id",oids):{data:[]}]);
   chk(lk);chk(og);const liked=new Set((lk.data||[]).map(x=>x.post_id)),orig=new Map((og.data||[]).map(x=>[x.id,x])),urls=await mediaUrls([...data,...(og.data||[])]);
@@ -66,8 +66,26 @@ if(ok){
   track(ev){if(!user)return;q.push({at:new Date(ev.t).toISOString(),name:ev.name,arm:ev.arm,session:ev.sid,props:ev.props});clearTimeout(qt);qt=setTimeout(flush,4000)},
   async sendFeedback(f){if(!user)return;chk(await c.from("feedback").insert({tags:f.tags,rating:f.rating,drink:f.drink,roast:f.roast}))},
   async topics(){const{data,error}=await c.rpc("trending_topics");if(error)throw error;return(data||[]).map(r=>({word:r.word,n:Number(r.n)}))},
-  /* Minimal data out: the question, the last blend and the user's taste rules leave the browser. No name, no id. */
-  async ask(q,ctx,rules){const{data,error}=await c.functions.invoke("ask-hadota",{body:{q:String(q).slice(0,300),ctx:ctx?String(ctx).slice(0,200):"",rules:rules?String(rules).slice(0,500):""}});return error?"":((data&&data.text)||"")}}
+  /* Data out: the question, the last few lines of this chat, the last blend and the taste rules. No name, no id. Returns {text,order} or {text:"",reason}. */
+  async ask(m){const cut=(x,n)=>x?String(x).slice(0,n):"",{data,error}=await c.functions.invoke("ask-hadota",{body:{q:cut(m.q,400),expert:cut(m.expert,20),ctx:cut(m.ctx,200),rules:cut(m.rules,500),history:(m.history||[]).slice(-6).map(h=>({role:h.role,text:cut(h.text,400)}))}});return error||!data?{text:"",reason:"unreachable"}:data},
+  /* a real Egyptian male voice for sentences that have no recording; null when it is not set up */
+  async voice(text){const{data,error}=await c.functions.invoke("hadota-voice",{body:{text:String(text).slice(0,600)}});return !error&&data&&typeof data==="object"&&data.size>500?new Blob([data],{type:"audio/mpeg"}):null},
+  /* notifications (004). RLS returns only my own rows. */
+  watchAlerts:(cb,onError)=>poll(async()=>{if(!user)return[];const{data,error}=await c.from("notifications").select("id,kind,body,n,post_id,table_id,created_at,read_at,actor,profiles!notifications_actor_fkey(name)").order("created_at",{ascending:false}).limit(50);if(error)throw error;
+   return data.map(a=>({id:a.id,kind:a.kind,text:a.body||"",n:a.n,post:a.post_id,table:a.table_id,at:a.created_at,read:!!a.read_at,uid:a.actor,name:(a.profiles&&a.profiles.name)||""}))},cb,20000,onError),
+  async readAlerts(){chk(await c.from("notifications").update({read_at:new Date().toISOString()}).eq("user_id",user.id).is("read_at",null))},
+  async mutedAlerts(){const{data,error}=await c.from("notification_prefs").select("muted").eq("user_id",user.id).maybeSingle();if(error)throw error;return data?data.muted:[]},
+  async muteAlerts(muted){chk(await c.from("notification_prefs").upsert({user_id:user.id,muted}))},
+  async pushKey(){const{data,error}=await c.functions.invoke("send-push",{method:"GET"});if(error||!data||!data.key)throw new Error("push-not-ready");return data.key},
+  async savePush(s){const k=s.toJSON();chk(await c.rpc("save_push",{endpoint:k.endpoint,p256dh:k.keys.p256dh,auth_key:k.keys.auth}))},
+  async dropPush(endpoint){chk(await c.from("push_subscriptions").delete().eq("endpoint",endpoint))},
+  /* learning from everybody: numbers only, never text */
+  async rateRecipe(r){if(user)chk(await c.from("recipe_ratings").upsert({user_id:user.id,recipe:r.recipe,drink:r.drink,roast:r.roast,x:r.x,reward:r.reward,at:new Date().toISOString()}))},
+  async tastePrior(){const{data,error}=await c.rpc("taste_prior");if(error)throw error;return data},
+  async voteAnswer(v){if(user)chk(await c.from("answer_feedback").insert({question:String(v.q).slice(0,300),answer:String(v.a).slice(0,1500),kb_id:v.kb||null,expert:v.expert||null,engine:v.engine,vote:v.vote}))},
+  async answerScores(){const{data,error}=await c.rpc("answer_scores");if(error)throw error;return Object.fromEntries((data||[]).map(r=>[r.kb_id,Number(r.bias)]))},
+  /* answers edited in the Table Editor reach the app without publishing it again */
+  async knowledge(){const{data,error}=await c.from("knowledge").select("id,expert,section,title,keywords,questions,answer,steps").eq("active",true).limit(500);if(error)throw error;return data}}
 }
 /* ---- preview backend (claude.ai artifact database) ---- */
 let db=null,uid=null,acct=null,rawT=[],rawF=[],tOn=false,fOn=false;
@@ -96,7 +114,7 @@ const PV={kind:"preview",needsEmail:false,
  async leave(id){need();const r=db.doc("tables/"+id),t=(await r.get()).data();t.members=t.members.filter(m=>m.id!==uid);if(t.requests)delete t.requests[uid];await r.set(t)},
  async remove(id){need();await db.doc("tables/"+id).delete()},
  async say(id,text){need();const m="m"+gid();await db.doc("tables/"+id+"/msgs/"+m).set({id:m,text,uid,name:acct.name,at:Date.now()})},
- watchFeed:(scope,cb,onError)=>{keep();return watch("feed",["at","desc"],d=>{const mt=myTables();rawF=d;const vis=d.filter(p=>scope&&scope.table?p.table===scope.table&&mt.has(p.table):!p.table);
+ watchFeed:(scope,cb,onError)=>{keep();return watch("feed",["at","desc"],d=>{const mt=myTables();rawF=d;const vis=d.filter(p=>scope&&scope.post?p.id===scope.post&&(!p.table||mt.has(p.table)):scope&&scope.table?p.table===scope.table&&mt.has(p.table):!p.table);
   cb(vis.map(p=>({...shapeP(p,d),repostOf:p.repostOf?(()=>{const o=d.find(x=>x.id===p.repostOf);return o?shapeP(o,d):{missing:true}})():null})))},onError)},
  async post({text,table,file,kind,repostOf}){need();let media=null;if(file){if(kind==="video")throw new Error("video-unsupported");if(file.size>260*1024)throw new Error("media-too-big");media={type:"image",dataUrl:await blobToUrl(file)}}
   const id="p"+gid();await db.doc("feed/"+id).set({id,uid,name:acct.name,text:text||"",at:Date.now(),table:table||null,media,repostOf:repostOf||null,likes:{},commentCount:0});return id},
@@ -115,6 +133,7 @@ const pick=()=>SB||(window.claude?PV:LC);
 const B={get kind(){return pick().kind},get needsEmail(){return pick().needsEmail},get missingLib(){return !!(CFG.supabaseUrl&&!window.supabase)}};
 ["signUp","signIn","signOut","loadData","saveData","deleteData","watchTables","watchMessages","create","request","cancelRequest","vote","leave","remove","say","watchFeed","post","like","unlike","comment","watchComments","deletePost","myActivity"].forEach(m=>{B[m]=(...a)=>pick()[m](...a)});
 B.init=async()=>{const p=pick(),a=await p.init();return a||(p===PV?LC.init():null)};
-if(SB){B.topics=SB.topics;B.ask=SB.ask;B.track=SB.track;B.sendFeedback=SB.sendFeedback}
+/* only a real server can do these; the app checks that the method exists before using it */
+if(SB)["topics","ask",...(CFG.liveVoice?["voice"]:[]),"track","sendFeedback","watchAlerts","readAlerts","mutedAlerts","muteAlerts","pushKey","savePush","dropPush","rateRecipe","tastePrior","voteAnswer","answerScores","knowledge"].forEach(m=>{B[m]=(...a)=>SB[m](...a)});
 return B;
 })();

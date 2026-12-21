@@ -10,6 +10,7 @@ create function auth.uid() returns uuid language sql stable as $$select nullif(c
 create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);
 create table storage.objects(id serial primary key,bucket_id text,name text);alter table storage.objects enable row level security;
 create function storage.foldername(n text) returns text[] language sql immutable as $$select (string_to_array(n,'/'))[1:array_length(string_to_array(n,'/'),1)-1]$$;
+create schema net;create table net.sent(u text,b jsonb,h jsonb);create function net.http_post(url text,body jsonb,headers jsonb) returns bigint language sql security definer as $$insert into net.sent values(url,body,headers);select 1::bigint$$;
 grant usage on schema auth,storage,public to authenticated,anon;grant all on storage.objects to authenticated;grant usage on all sequences in schema storage to authenticated;
 alter default privileges in schema public grant all on tables to authenticated,anon;alter default privileges in schema public grant all on sequences to authenticated;`);
 for(const f of files)await db.exec(fs.readFileSync(new URL(f,R),"utf8"));
@@ -32,4 +33,47 @@ for(const u of [a,b]){await as(u,"insert into user_data(user_id) values($1)",[u]
 await as(a,"select delete_my_data()");for(const x of ["user_data","events","feedback"])assert.deepEqual((await q("select user_id from "+x)).map(r=>r.user_id),[b]);
 await db.query("insert into storage.objects(bucket_id,name) values('media',$1),('media',$2),('media-private',$3),('media-private',$4)",[a+"/x.jpg",b+"/y.jpg",t+"/"+a+"/x.jpg",t+"/"+b+"/y.jpg"]);
 await as(a,"delete from storage.objects");assert.deepEqual((await q("select name from storage.objects order by id")).map(r=>r.name),[b+"/y.jpg",t+"/"+b+"/y.jpg"]);
+});
+
+test("004/005: notifications, push hook, shared taste, feedback and knowledge", async () => {
+  const F=["schema.sql","migrations/002_social_and_requests.sql","migrations/003_fixes.sql","migrations/004_brain_and_notifications.sql","migrations/005_knowledge_seed.sql"];
+  const{db,U:[a,b],as}=await mk([...F,F[3],F[4]]);const q=async(s,p)=>(await db.query(s,p)).rows;
+  const c="33333333-3333-3333-3333-333333333333";await db.query("insert into auth.users(id,email) values($1,'3@x.co')",[c]);
+  const mine=async(u)=>(await as(u,"select kind,n,actor,body from notifications order by id")).rows;
+  const p=(await as(a,"insert into posts(body) values('بن حلو') returning id")).rows[0].id;
+  await as(a,"insert into post_likes(post_id) values($1)",[p]);assert.equal((await mine(a)).length,0);               // not to yourself
+  await as(b,"insert into post_likes(post_id) values($1)",[p]);await as(c,"insert into post_likes(post_id) values($1)",[p]);
+  let m=await mine(a);assert.equal(m.length,1);assert.equal(m[0].kind,"like");assert.equal(m[0].n,3);assert.equal(m[0].actor,c);   // grouped
+  await as(b,"insert into post_comments(post_id,body) values($1,'تحفة')",[p]);await as(c,"insert into post_comments(post_id,body) values($1,'فعلا')",[p]);
+  assert.deepEqual((await mine(a)).map(x=>x.kind),["like","comment","comment"]);assert.deepEqual((await mine(b)).map(x=>x.kind),["reply"]);
+  await as(b,"insert into notification_prefs(muted) values('{repost,reply}')");
+  await as(b,"insert into posts(repost_of) values($1)",[p]);assert.equal((await mine(a)).at(-1).kind,"repost");
+  await as(a,"insert into post_comments(post_id,body) values($1,'شكرا')",[p]);assert.equal((await mine(b)).length,1);   // muted
+  // private to the owner; only read_at may change
+  assert.equal((await as(c,"select 1 from notifications where user_id=$1",[a])).rows.length,0);
+  await as(a,"update notifications set read_at=now()");await assert.rejects(as(a,"update notifications set body='x'"));
+  await assert.rejects(as(b,"insert into notifications(user_id,kind) values($1,'update')",[a]));await assert.rejects(as(b,"select notify($1,$2,'like',null,null,'x')",[a,b]));
+  await assert.rejects(as(b,"select * from app_secrets"));await assert.rejects(as(b,"insert into app_updates(body) values('x')"));
+  // tables: members hear about requests, the newcomer hears the answer
+  const t=(await as(a,"insert into tables(host,title,capacity) values($1,'تركي',4) returning id",[a])).rows[0].id;
+  await as(b,"insert into table_requests(table_id,user_id) values($1,$2)",[t,b]);assert.equal((await mine(a)).at(-1).kind,"join");
+  const r=(await q("select id from table_requests"))[0].id;await as(a,"insert into table_votes(request_id,voter_id,approve) values($1,$2,true)",[r,a]);
+  assert.equal((await mine(b)).at(-1).kind,"joined");await as(b,"insert into posts(body,table_id) values('سر',$1)",[t]);assert.equal((await mine(a)).at(-1).kind,"table_post");assert.ok(!(await mine(c)).some(x=>x.kind==="table_post"));
+  // push hook only when there is a device and an address; a device moves to the last person who signed in
+  assert.equal((await q("select 1 from net.sent")).length,0);await db.exec("insert into app_secrets values('functions_url','https://f')");
+  await as(a,"select save_push('https://push/1','k','a')");await as(c,"select save_push('https://push/1','k','a')");
+  await db.exec("insert into app_updates(body) values('جديد')");const sent=await q("select * from net.sent");assert.equal(sent.length,1);assert.equal(sent[0].u,"https://f/send-push");assert.ok(sent[0].h["x-hook"].length>=64);
+  // shared taste: silent for few people, sums afterwards
+  const x="{"+Array.from({length:12},(_,i)=>i===0?1:i/12).join(",")+"}";await as(a,"insert into recipe_ratings(recipe,x,reward) values('r1',$1,1)",[x]);
+  assert.equal((await as(a,"select taste_prior() p")).rows[0].p,null);
+  for(let i=4;i<9;i++){const u=String(i).repeat(8)+"-"+[4,4,4].map(()=>String(i).repeat(4)).join("-")+"-"+String(i).repeat(12);await db.query("insert into auth.users(id,email) values($1,'u@x.co')",[u]);await as(u,"insert into recipe_ratings(recipe,x,reward) values('r',$1,0.5)",[x])}
+  const pr=(await as(a,"select taste_prior() p")).rows[0].p;assert.equal(pr.n,6);assert.equal(pr.A.length,12);assert.equal(pr.A[0].length,12);assert.equal(Number(pr.A[0][0]),6);assert.equal(Number(pr.b[0]),3.5);
+  assert.equal((await as(b,"select 1 from recipe_ratings")).rows.length,0);
+  // answer feedback needs 3 voters before it moves anything
+  for(const u of [a,b]){await as(u,"insert into answer_feedback(question,answer,kb_id,engine,vote) values('q','a','wesh','device',1)")}assert.equal((await as(a,"select * from answer_scores()")).rows.length,0);
+  await as(c,"insert into answer_feedback(question,answer,kb_id,engine,vote) values('q','a','wesh','device',1)");assert.ok((await as(a,"select * from answer_scores()")).rows[0].bias>0);
+  // knowledge search, quota, delete my data
+  assert.equal((await as(a,"select id from search_knowledge('ازاي اعمل وش للقهوة',3)")).rows[0].id,"wesh");await as(a,"select * from search_knowledge($1,3)",["'); drop table x; -- ' | & !"]);
+  assert.equal((await as(a,"select use_quota('chat',1) q")).rows[0].q,true);assert.equal((await as(a,"select use_quota('chat',1) q")).rows[0].q,false);
+  await as(a,"select delete_my_data()");assert.equal((await q("select 1 from recipe_ratings where user_id=$1",[a])).length,0);
 });

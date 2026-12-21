@@ -201,13 +201,13 @@ const BEANS = [
 ];
 
 
-/** Short guides. {hours} is replaced with the freshness promise from config. */
+/** Short guides. */
 const ARTICLES = [
     {
         id: 'why-fresh', minutes: 3, title: l('ليه الطزاجة بتفرق في فنجانك؟', 'Why freshness changes your cup'),
         body: {
-            ar: ['بعد التحميص، البن بيطلّع غاز ثاني أكسيد الكربون لأيام، وده جزء طبيعي من نضج الطعم.', 'مع الوقت، الأكسجين والرطوبة والضوء والحرارة بيضعفوا الروائح والنكهات، وبيبقى الطعم مسطّح أكتر.', 'عشان كده بنحمّص ونوصّل خلال {hours} ساعة، وبنقولك تاريخ التحميص بوضوح.', 'نصيحة: خزّن البن في علبة محكمة بعيد عن الشمس والحرارة، واطحنه قبل التحضير على طول.'],
-            en: ['After roasting, beans release carbon dioxide for days, a natural part of the flavor settling in.', 'Over time oxygen, moisture, light and heat dull the aromas and flavors, and the cup tastes flatter.', 'That is why we roast and deliver within {hours} hours, and show you the roast date clearly.', 'Tip: store beans in an airtight container away from sun and heat, and grind right before brewing.'],
+            ar: ['بعد التحميص، البن بيطلّع غاز ثاني أكسيد الكربون لأيام، وده جزء طبيعي من نضج الطعم.', 'مع الوقت، الأكسجين والرطوبة والضوء والحرارة بيضعفوا الروائح والنكهات، وبيبقى الطعم مسطّح أكتر.', 'عشان كده دوّر على تاريخ التحميص قبل ما تشتري، وخد كمية تكفيك أسبوعين بس.', 'نصيحة: خزّن البن في علبة محكمة بعيد عن الشمس والحرارة، واطحنه قبل التحضير على طول.'],
+            en: ['After roasting, beans release carbon dioxide for days, a natural part of the flavor settling in.', 'Over time oxygen, moisture, light and heat dull the aromas and flavors, and the cup tastes flatter.', 'So look for the roast date before you buy, and only take what you will drink in two weeks.', 'Tip: store beans in an airtight container away from sun and heat, and grind right before brewing.'],
         },
     },
     {

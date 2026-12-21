@@ -19,3 +19,5 @@ jobs:
       - run: playwright install --with-deps chromium
       - run: python tests/e2e.py
       - run: python tests/features.py
+      - run: python tests/voice.py
+      - run: python tests/smart.py

@@ -2,12 +2,12 @@
    His layers come from scripts/cut_hadota.py. Poses are CSS classes (style.css, "Hadota moves"); this file decides when.
    Any element with [data-h] is a place he can stand; the first visible one gets him. */
 const Hadota=(()=>{
-const DIR="assets/hadota/",PARTS={head:[36.667,0,23.69],jaw:[38.69,19.565,14.405],brows:[38.452,7.437,14.167],"arm-r":[67.262,42.22,32.738],"arm-l":[.119,18.879,24.881],"leg-l":[19.643,81.465,19.881],"leg-r":[55.357,81.236,17.262],back:[18.929,19.565,54.881],stream:[17.262,31.236,6.071],body:[0,17.506,77.619]};
+const DIR="assets/hadota/",PARTS={head:[36.905,0.0,23.175],jaw:[38.73,19.603,14.286],brows:[38.492,7.475,14.048],"arm-r":[67.302,42.258,32.698],"arm-l":[0.476,18.917,24.444],"leg-l":[20.0,81.465,19.206],"leg-r":[55.635,81.236,16.587],back:[18.968,19.603,54.762],stream:[17.302,31.274,5.952],body:[0.0,17.773,76.032]};
 const img=n=>`<img class="p p-${n}" src="${DIR}${n}.webp" alt="" draggable="false" style="left:${PARTS[n][0]}%;top:${PARTS[n][1]}%;width:${PARTS[n][2]}%">`;
 const EYE=[["168,54 171,50 176,50 180,54 181,58 178,60 172,60 169,57",174,55.500],["195,59 198,56 204,54 209,57 212,62 206,64 200,64",202.500,59.500]];
 const el=document.createElement("button");el.type="button";el.className="chr";el.dataset.a="hop";
 el.innerHTML=`<span class="sh"></span><span class="walker"><span class="legs">${img("leg-l")}${img("leg-r")}</span><span class="up">${img("back")}${img("arm-l")}${img("stream")}${img("arm-r")}${img("body")}<i class="st s1"></i><i class="st s2"></i><i class="st s3"></i>
-<span class="hd">${img("head")}${img("jaw")}<svg class="p eyes" viewBox="0 0 420 437"><defs>${EYE.map((e,i)=>`<clipPath id="hdE${i}"><polygon points="${e[0]}"/></clipPath>`).join("")}</defs>${EYE.map((e,i)=>`<g clip-path="url(#hdE${i})"><g class="pu"><circle cx="${e[1]}" cy="${e[2]}" r="4.300" fill="#20120c"/><circle cx="${e[1]-1.400}" cy="${e[2]-1.600}" r="1.250" fill="#fff"/></g></g><polygon class="lid" points="${e[0]}" fill="#a4582f" stroke="#a4582f" stroke-width="2"/><path class="lash" d="${i?"M195 61Q203 66 212 62":"M168 57Q174 62 181 58"}" fill="none" stroke="#2b1710" stroke-width="1.800" stroke-linecap="round"/>`).join("")}</svg>${img("brows")}</span></span></span><span class="beans" aria-hidden="true"></span><span class="hit"></span>`;
+<span class="hd">${img("head")}${img("jaw")}<svg class="p eyes" viewBox="0 0 420 437"><defs>${EYE.map((e,i)=>`<clipPath id="hdE${i}"><polygon points="${e[0]}"/></clipPath>`).join("")}</defs>${EYE.map((e,i)=>`<g clip-path="url(#hdE${i})"><g class="pu"><circle cx="${e[1]}" cy="${e[2]}" r="4.300" fill="#20120c"/><circle cx="${e[1]-1.400}" cy="${e[2]-1.600}" r="1.250" fill="#fff"/></g></g><polygon class="lid" points="${e[0]}" fill="#b8622a" stroke="#b8622a" stroke-width="2"/><path class="lash" d="${i?"M195 61Q203 66 212 62":"M168 57Q174 62 181 58"}" fill="none" stroke="#2b1710" stroke-width="1.800" stroke-linecap="round"/>`).join("")}</svg>${img("brows")}</span></span></span><span class="beans" aria-hidden="true"></span><span class="hit"></span>`;
 const still=()=>matchMedia("(prefers-reduced-motion:reduce)").matches;
 let slot=null,mood="",mt=0,x=0,wt=0,lastSeen=0,last="";
 
@@ -46,7 +46,7 @@ const TRICKS=[["wave","يا أهلاً!"],["pour","أحلى فنجان ليك"],
 function poke(){const[t,l]=TRICKS[ti++%TRICKS.length];react(t);return l}
 
 /* ---- answers to what the user does ---- */
-const ON={start:"wave",fresh:"yes",quick:"yes",cont:"yes",again:"yes",share:"love",bag:"yes",order:"yes",fbsend:"yes",ppost:"yes",mk:"party",vote:"yes",rjoin:"wave",vans:"think",mic:"think"};
+const ON={start:"wave",fresh:"yes",quick:"yes",cont:"yes",again:"yes",share:"love",bag:"yes",order:"yes",fbsend:"yes",ppost:"yes",mk:"party",vote:"yes",rjoin:"wave",vans:"think",wish:"think",aup:"love",adown:"sad",pushon:"party",tune:"yes",mic:"think"};
 function on(act,t){if(act==="rate"){const n=+t.dataset.n;return react(n>=4?"party":n===3?"yes":"sad")}
  if(act==="pick"){const id=t.dataset.id;return react(id==="iced"?"shiver":id==="hot"?"pour":["sweet","kick","strong"].includes(id)?"laugh":"yes")}
  if(act==="fav")return react(t.getAttribute("aria-pressed")==="true"?"no":"love");if(ON[act])react(ON[act])}
