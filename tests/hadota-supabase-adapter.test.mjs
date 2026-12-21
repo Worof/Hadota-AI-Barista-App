@@ -312,8 +312,17 @@ test("telemetry and feedback carry no free text; ask() passes the taste rules bu
     ["drink", "rating", "roast", "tags"]
   );
 
-  const response = await B.ask("سؤال", "قهوة", "بتتجنّب نكهات فواكه");
-  assert.ok(response.includes("بتتجنّب"));
+  const response = await B.ask({ q: "سؤال", ctx: "قهوة", rules: "بتتجنّب نكهات فواكه" });
+  assert.ok(JSON.stringify(response).includes("بتتجنّب"));
+});
+
+test("notifications, learning and votes: right tables, only my own rows", async () => {
+  const { B, client } = await load({ notifications: [{ id: 7, kind: "like", body: null, n: 3, post_id: "P", table_id: null, created_at: "2026-12-22T00:00:00Z", read_at: null, actor: "U2", profiles: { name: "سارة" } }] });
+  const list = await new Promise((ok) => { const stop = B.watchAlerts((l) => { ok(l); setTimeout(() => stop(), 0); }); });
+  assert.deepEqual(list[0], { id: 7, kind: "like", text: "", n: 3, post: "P", table: null, at: "2026-12-22T00:00:00Z", read: false, uid: "U2", name: "سارة" });
+  await B.readAlerts(); let op = client.ops.at(-1); assert.equal(op.op, "update"); assert.deepEqual(Object.keys(op.args[0]), ["read_at"]); assert.ok(op.filters.some((f) => f[0] === "eq" && f[1] === "user_id" && f[2] === "U1"));
+  await B.rateRecipe({ recipe: "r", drink: "latte", roast: "dark", x: Array(12).fill(0), reward: 1 }); op = client.ops.at(-1); assert.equal(op.table, "recipe_ratings"); assert.equal(op.args[0].user_id, "U1");
+  await B.voteAnswer({ q: "س", a: "ج", kb: "wesh", expert: "brew", engine: "device", vote: 1 }); assert.deepEqual(client.ops.at(-1).args[0], { question: "س", answer: "ج", kb_id: "wesh", expert: "brew", engine: "device", vote: 1 });
 });
 
 test("every Backend method the app calls exists on all three implementations", () => {

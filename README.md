@@ -91,7 +91,7 @@ flowchart LR
     ENG["Engine · engine.js<br/>rules → LinUCB → taste offsets"]
     LS[("localStorage<br/>profile · model · log")]
     SW["Service worker<br/>offline cache"]
-    WA["Web Audio café loop<br/>Web Speech voice + mic"]
+    WA["Web Audio café loop<br/>recorded voice + mic"]
   end
   subgraph Vercel["Vercel"]
     ST["Static files + CDN"]
@@ -150,7 +150,7 @@ sequenceDiagram
 | Client storage | `localStorage` | Profile, model matrices, history, usage log (guests stay fully local). |
 | PWA | `manifest.webmanifest`, `sw.js` | Installable app, offline fallback. Network-first so updates always arrive. |
 | Audio | **Web Audio API** | Looping café ambience (recorded loop, base64 or file). |
-| Voice out | **Recorded clips only** (one male Egyptian voice, rendered once with VoiceTuT-TTS) | The app never uses a device voice, so Hadota sounds the same on every phone and PC. No clips yet = silent, captions still type. |
+| Voice out | **Recorded Egyptian male voice** (Supertonic 3), optional Azure Shakir for new sentences | One man on every device, never a random device voice (§15) |
 | Voice in | Web Speech API (`SpeechRecognition`, `ar-EG`) | 🎤 on every question (spoken answers are matched to options by `matchOptions`) and in the chat. Chrome/Edge send audio to the vendor's servers. |
 | Backend | **Supabase**: Auth, Postgres, Row Level Security, RPC, Edge Functions, Storage | Accounts, tables, join requests and votes, chat, news-feed posts/likes/comments/reposts, photo and video storage, usage events, trending topics. |
 | Hosting | **Vercel** (static) | Global CDN, HTTPS (required for install/service worker), preview deploys. |
@@ -170,14 +170,16 @@ data.js                        Egyptian-Arabic strings (T) and constants
 backend.js                     One interface, three backends: Supabase · claude.ai preview · local-only
 config.js                      Supabase URL + anon key (public by design)
 sw.js · manifest.webmanifest   PWA
-assets/                        character (webp), café loop (mp3), optional recorded voice clips
+assets/                        character (webp), café loop (mp3), recorded voice clips
 supabase/schema.sql            base: 8 tables, RLS, triggers, trending_topics()
 supabase/migrations/002_*.sql  members-only tables, join requests approved by all members, social news feed, media buckets
 supabase/migrations/003_*.sql  counters that cannot be faked, deletable reposted posts, media deletion, delete_my_data()
+supabase/migrations/004_*.sql  notifications, push, shared learning, answer votes, knowledge base, daily limits
+supabase/migrations/005_*.sql  the coffee knowledge itself (generated from knowledge.js)
 supabase/functions/ask-hadota  Edge Function: server-side LLM call
 tests/                         engine · learning · simulator · e2e (Playwright) · voice
 analytics/                     Python package: metrics, charts, HTML report
-scripts/                       demo event generator, voice-lines.mjs (61 sentences) + render_voice.py (Colab, male voice)
+scripts/                       demo event generator, voice-lines.mjs + speak_egyptian.py (voice), train_router.mjs (brain), seed_knowledge.mjs, cut_hadota.py (character)
 docs/                          LEARNING.md · TESTING.md · DEPLOY.ar.md · animated assets
 reference-src/                 original TypeScript sources (archive)
 ```
@@ -316,7 +318,7 @@ Design choices that matter: **cold start is the rules** (trust = 0), **nothing t
 
 ## 10. Models: what is used and what is not
 
-> Honest inventory: **no neural network runs inside the app, and nothing is fine-tuned.** With a handful of ratings per person, a small interpretable online model beats a large one, and it runs on a phone with no server.
+> Honest inventory: **no large neural network runs inside the app, and no language model is fine-tuned.** With a handful of ratings per person, a small interpretable online model beats a large one, and it runs on a phone with no server.
 
 | Component | Type | Status | Notes |
 |---|---|---|---|
@@ -324,10 +326,10 @@ Design choices that matter: **cold start is the rules** (trust = 0), **nothing t
 | LinUCB per user | Contextual bandit (online ridge regression + UCB) | **Active** | Custom ~40-line implementation, no library |
 | Taste offsets + Arabic keyword reader | Heuristic online adaptation, regex NLU | **Active** | Only produces tags a user could tap |
 | Control-group A/B | Experiment design | **Active** (10 %) | `HOLDOUT` in `app.js` |
-| Device TTS | Web Speech `speechSynthesis` | **Active** | Prefers a male Egyptian voice (e.g. *Microsoft Shakir*); lowers pitch if only a female voice exists |
+| Understanding (`brain.js`) | Mixture of experts + attention retrieval, trained on 449 sentences | **Active** | 14 KB, on the phone, offline |
 | Browser STT | Web Speech `SpeechRecognition` (`ar-EG`) | **Active** (Chrome) | Audio is processed by the browser vendor |
-| Egyptian male TTS clips | **VoiceTuT-TTS** (Apache-2.0 per its model card), built-in speaker "Mohammed" | **Pipeline ready, clips not rendered by default** | Render once on free Colab with `scripts/render_voice.py` |
-| Egyptian chat LLM | **Nile-Chat-4B**, or ALLaM-7B / Jais-2-8B | **Optional, off by default** | Needs a provider that hosts the model and three Edge Function secrets |
+| Egyptian male voice | **Supertonic 3** (MIT), voice 6 | **Active** | Recorded once, stored as mp3 |
+| Chat LLM | Any OpenAI-compatible model; default Gemini Flash-Lite | **Optional** | Used only when the phone is not sure. Needs `LLM_KEY` |
 | Claude (`sample`) | LLM | Only inside the claude.ai preview | Not part of the deployed app |
 | Alternative TTS | Habibi-TTS (EGY), MMS-TTS-ara | Evaluated | MMS-TTS-ara reads Modern Standard Arabic and its licence is non-commercial (check before use) |
 
@@ -544,7 +546,36 @@ sequenceDiagram
 
 ## 15. Voice and sound
 
-* ** ⚠️STILL UNDER DEVELOPMENT * **
+Hadota has **one voice: an Egyptian-accented man**. He is chosen in this order, and nothing else is ever used:
+
+1. **Recordings** in `assets/voice/` for every fixed line and every answer in `knowledge.js`. Made by `scripts/speak_egyptian.py` with Supertonic 3 (MIT licence). A speech recogniser scores several takes of each sentence and the clearest is kept.
+2. **`hadota-voice`**, an optional server function that speaks new sentences with Azure's `ar-EG-ShakirNeural`. It needs `AZURE_SPEECH_KEY` and `AZURE_SPEECH_REGION`.
+3. The device's own *Shakir* voice, if it has one. Otherwise he stays silent and the caption is enough.
+
+After changing a line or an answer: `node scripts/voice-lines.mjs && python3 scripts/speak_egyptian.py FOLDER` (only new sentences are recorded).
+
+### 15b. How Hadota understands people
+
+```mermaid
+flowchart LR
+  Q["What the user typed"] --> G["Gate: 14 experts<br/>softmax, 14 KB"]
+  G --> A["Attention over the knowledge base<br/>words, letters, rare words, last answer"]
+  G --> O["Order reader<br/>drink, sugar, milk, flavour"]
+  A -->|sure| R["Answer + source"]
+  O --> B["Blend, made in one tap"]
+  A -->|not sure| S["ask-hadota on the server<br/>expert prompt + facts found by search"]
+  S --> R
+  R --> F["Thumbs up / down"] --> A
+```
+
+- `brain.js` runs on the phone, offline. It is a small mixture of experts with attention over 65 checked entries. **It is not a large language model**; open conversation comes from the model behind `ask-hadota`, which needs an `LLM_KEY`.
+- On 20 questions written after it was finished it answered 14 correctly the first time. Those questions then joined `tests/questions.txt`, so later scores on that file are a regression check, not proof of accuracy.
+- Ratings from signed-in people are stored as 12 numbers. Once 5 people have rated, newcomers start from the average taste (`taste_prior`) instead of from zero.
+- After editing `knowledge.js`: `npm run brain:train`, then run `005_knowledge_seed.sql` again.
+
+### 15c. Notifications
+
+Database triggers write a row for each like, comment, reply, repost, join request, decision and table post. The app shows them under the bell. If the person allowed it, `send-push` delivers them with the app closed. To tell everybody about an update, add one row to `app_updates` in the Table Editor.
 
 ## 16. PWA and offline
 
@@ -560,22 +591,23 @@ flowchart LR
   S --> A["Auth URL config<br/>Site URL = Vercel URL"]
 ```
 
-1. **Supabase:** create a project, run `supabase/schema.sql` and then `supabase/migrations/002_social_and_requests.sql` and `supabase/migrations/003_fixes.sql`, in that order, in the SQL editor (002 and 003 are safe to re-run), disable *Confirm email* for the MVP (or configure SMTP), copy the Project URL and the anon key into `config.js`. Under *Authentication → URL Configuration* set the Site URL to your Vercel URL.
+1. **Supabase:** create a project, run `supabase/schema.sql` and then `supabase/migrations/002_social_and_requests.sql` then `003_fixes.sql`, `004_brain_and_notifications.sql` and `005_knowledge_seed.sql`, in that order, in the SQL editor (002 to 005 are safe to re-run), disable *Confirm email* for the MVP (or configure SMTP), copy the Project URL and the anon key into `config.js`. Under *Authentication → URL Configuration* set the Site URL to your Vercel URL.
 2. **Vercel:** import the GitHub repo, framework preset **Other**, no build command, output directory the repo root. Every push redeploys.
 3. **`vercel.json`:** a recommended file is in `docs/vercel.example.json` (no-cache for `sw.js`, basic security headers, clean URLs). Use it as a reference for your own.
-4. **Optional LLM:** `supabase functions deploy ask-hadota`, then `supabase secrets set LLM_URL=… LLM_KEY=… LLM_MODEL=…`.
-5. **Optional voice:** render and commit `assets/voice/` (see §15).
+4. **Functions:** `supabase functions deploy ask-hadota`, `supabase functions deploy hadota-voice`, `supabase functions deploy send-push --no-verify-jwt`. Then open `https://<project>.supabase.co/functions/v1/send-push` once, so it makes its push keys.
+5. **Keys (optional, in Edge Functions > Secrets):** `LLM_KEY` for the chat model; `AZURE_SPEECH_KEY` and `AZURE_SPEECH_REGION` for the live voice.
 
 ## 18. Testing
 
 | Command | Suite | What it proves |
 |---|---|---|
-| `npm test` | 62 Node tests: engine, learning, NLU and the Supabase adapter | Coffee rules on 1500 random questionnaires; the learner learns; opinions and spoken answers are understood; the Supabase calls, buckets and mappings are right (against a fake client) |
-| `npm run test:db` | 1 database test (needs `npm ci`) | The real SQL files run on a real Postgres engine (PGlite): counters cannot be faked, reposted posts can be deleted, people can only delete their own files and data |
+| `npm test` | 77 Node tests: engine, learning, NLU, the brain, the server functions and the Supabase adapter | Coffee rules on 1500 random questionnaires; the learner learns; opinions and spoken answers are understood; the Supabase calls, buckets and mappings are right (against a fake client) |
+| `npm run test:db` | 2 database tests (needs `npm ci`) | The real SQL files run on a real Postgres engine (PGlite): counters cannot be faked, reposted posts can be deleted, people can only delete their own files and data |
 | `npm run test:py` | 10 analytics tests | The report detects a real improvement and refuses to invent one |
 | `npm run e2e` | 21 browser checks (Playwright) | Questionnaire → result → rating → opinion → usage → reload → delete my data |
 | `npm run test:features` | 42 browser checks | Favourites, recipe pages, usage, product and article pages, one-time speech, voice answers, audio stops when hidden, join requests approved by every member, members-only content, news feed (post, photo, like, comment, repost), all routes without errors |
-| `npm run test:voice` | 5 voice checks | Never the device voice; recorded clips used; every sentence has a clip line |
+| `npm run test:voice` | 6 voice checks | Recordings first, only an Egyptian male device voice after that, every line recorded |
+| `npm run test:smart` | 32 browser checks | Chat, blends from plain words, notifications, push, guide, voice order, mute |
 | `npm run sim` | Held-out evaluation | Regenerates the table in §13 |
 | `npm run test:all` | Everything | |
 
@@ -629,14 +661,12 @@ Also: **32 flavours** in 7 families (fruity 5, floral 4, sweet 5, nutty-cocoa 5,
 |---|---|
 | Real-user learning is unproven until the A/B arm has enough users | Collect about 30 users per arm, run the report, tune `REC_CFG` |
 | Simulation uses the author's model of taste | Replace with real rating logs as they arrive |
-| Free-text understanding is keyword-based | Add an LLM tag extractor behind the Edge Function, still mapped to the nine tags |
+| The on-device brain misses about 3 in 10 questions it has never seen | Add an `LLM_KEY`; add missed questions from `answer_feedback` to `knowledge.js` |
 | Bean data and tahweeg ratios are not roaster-verified | Cupping review; store attributes in the database |
-| Voice is the device voice until clips are rendered | Render `scripts/voice-lines.json` with VoiceTuT on Colab |
 | No moderation, report button or rate limit in the community | Report flow, per-minute message limit in an Edge Function, terms and privacy page |
 | Chat, tables and the feed poll (3-6 s) instead of using Realtime | Switch to Supabase Realtime channels |
 | Videos are not transcoded (15 MB limit, mp4/webm) | Transcoding service |
 | The claude.ai preview enforces privacy in the UI only | Use the Supabase deployment for real privacy |
-| Hadota is silent until the male voice clips are rendered and committed | Run `scripts/render_voice.py` on Colab |
 | Shop has no prices or payments | Payment provider and delivery after validation |
 | Guests are not tracked remotely | By design: privacy first |
 

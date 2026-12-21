@@ -1,15 +1,14 @@
-"""Cuts assets/hadota.webp into the layers that hadota.js animates, and prints their positions.
+"""Cuts scripts/art/hadota-hd.webp into the layers that hadota.js animates, and prints their positions.
 Run: python3 scripts/cut_hadota.py   (needs: pip install pillow numpy opencv-python-headless)
-All coordinates are in the original 420 x 437 picture."""
+All coordinates are in the original 420 x 437 picture; the artwork is the same drawing at four times that size."""
 import json, os
 import cv2, numpy as np
 from PIL import Image, ImageDraw
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); K = 2; W, H = 420, 437; SS = 4
-src = Image.open(os.path.join(ROOT, "assets/hadota.webp")).convert("RGBA")
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); K = 3; W, H = 420, 437; SS = 6
+src = Image.open(os.path.join(ROOT, "scripts/art/hadota-hd.webp")).convert("RGBA")
 a = np.array(src).astype(np.float32); al = a[..., 3:] / 255
-pm = cv2.resize(np.concatenate([a[..., :3] * al, a[..., 3:]], 2), (W * K, H * K), interpolation=cv2.INTER_LANCZOS4)
+pm = cv2.resize(np.concatenate([a[..., :3] * al, a[..., 3:]], 2), (W * K, H * K), interpolation=cv2.INTER_AREA)
 A = np.clip(pm[..., 3], 0, 255); rgb = np.clip(pm[..., :3] / np.maximum(A[..., None] / 255, .02), 0, 255)
-rgb = np.clip(rgb * 1.55 - cv2.GaussianBlur(rgb, (0, 0), 1.6) * .55, 0, 255)      # a little crisper after enlarging
 
 def mask(poly, grow=0):
     m = Image.new("L", (W * SS, H * SS)); ImageDraw.Draw(m).polygon([(x * SS, y * SS) for x, y in poly], fill=255)
@@ -38,11 +37,11 @@ def paint(color, m, c): return color * (1 - m[..., None]) + np.array(c, np.float
 
 # --- face: brows lifted off, pupils removed (hadota.js draws live ones)
 face = rgb.copy(); bm = np.maximum(mask(BROWS[0], 1.4), mask(BROWS[1], 1.4))
-flat = cv2.inpaint(np.clip(face, 0, 255).astype(np.uint8), (bm > .2).astype(np.uint8) * 255, 6, cv2.INPAINT_TELEA).astype(np.float32)
+flat = cv2.inpaint(np.clip(face, 0, 255).astype(np.uint8), (bm > .2).astype(np.uint8) * 255, 9, cv2.INPAINT_TELEA).astype(np.float32)
 face = face * (1 - bm[..., None]) + flat * bm[..., None]
 for e in EYES: face = paint(face, mask(e), (246, 241, 232))
 save("head", face, A * mask(HEAD, 1)); save("jaw", rgb, A * mask(JAW))
-dark = (rgb.mean(2) < 118).astype(np.float32); dark = cv2.GaussianBlur(cv2.dilate(dark, np.ones((3, 3))), (0, 0), .8)
+dark = (rgb.mean(2) < 118).astype(np.float32); dark = cv2.GaussianBlur(cv2.dilate(dark, np.ones((5, 5))), (0, 0), 1.2)
 save("brows", rgb, A * np.maximum(mask(BROWS[0], 1), mask(BROWS[1], 1)) * np.clip(dark * 1.3, 0, 1))
 
 # --- arms, coffee, legs
@@ -53,11 +52,11 @@ save("stream", rgb, A * mask(STREAM, 1))
 # --- body: everything else, with a neck under the chin and a calm cup of coffee
 body = rgb.copy(); hole = np.max([mask(p) for p in (HEAD, ARM_R, ARM_L, STREAM, LEG_L, LEG_R)], 0)
 cup = mask([(84,186.5),(97,186.5),(97,196),(84,196)])
-body8 = cv2.inpaint(np.clip(body, 0, 255).astype(np.uint8), (cup > .5).astype(np.uint8) * 255, 4, cv2.INPAINT_TELEA).astype(np.float32); body = body * (1 - cup[..., None]) + body8 * cup[..., None]
+body8 = cv2.inpaint(np.clip(body, 0, 255).astype(np.uint8), (cup > .5).astype(np.uint8) * 255, 6, cv2.INPAINT_TELEA).astype(np.float32); body = body * (1 - cup[..., None]) + body8 * cup[..., None]
 balpha = A * (1 - hole); neck = mask([(168,96),(226,90),(229,99),(222,108),(212,114),(200,119),(188,120),(176,117),(166,109)])
 body = np.where((balpha[..., None] < 250) & (neck[..., None] > 0), np.array((112, 56, 34), np.float32), body); balpha = np.maximum(balpha, 255 * neck)
 n, lab, st, _ = cv2.connectedComponentsWithStats((balpha > 3).astype(np.uint8))       # drop the crumbs left along the cuts
 for i in range(1, n):
-    if st[i, cv2.CC_STAT_AREA] < 900: balpha[lab == i] = 0
+    if st[i, cv2.CC_STAT_AREA] < 2000: balpha[lab == i] = 0
 save("body", body, balpha)
 print("PARTS =", json.dumps(out))

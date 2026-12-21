@@ -222,12 +222,22 @@ article.read{padding:clamp(1.5rem,4vw,3rem);font-size:1.08rem;line-height:2}arti
 .compose textarea{border:0;padding:0;min-height:3.6rem;background:none;resize:none}.compose textarea:focus{outline:none}.compose:focus-within{border-color:var(--pri)}
 .chat{height:max(260px,calc(100dvh - 500px));overflow-y:auto;overscroll-behavior:contain;background:var(--surf);border:1px solid var(--line);border-radius:var(--r);padding:var(--s3);display:flex;flex-direction:column}
 .m{align-self:flex-start;max-width:min(84%,34rem);margin:.35rem 0;padding:.6rem 1rem;border-radius:16px;border-start-start-radius:4px;background:var(--soft);overflow-wrap:anywhere}.m.me{align-self:flex-end;background:var(--pri);color:var(--onpri);border-radius:16px;border-end-end-radius:4px}.m small{opacity:.8;display:block}
+.m ol{margin:.5rem 0;padding-inline-start:1.3rem}.m li{margin:.2rem 0}.mb{display:flex;flex-wrap:wrap;gap:.5rem;margin:.75rem 0 .25rem}.src{font-size:.85rem;color:var(--mute);margin-top:.6rem}.m .src{margin-bottom:0;color:var(--ink)}
+.mf{display:flex;margin:.35rem -.5rem -.35rem}.mf button{display:grid;place-items:center;width:44px;height:44px;border:0;background:none;color:var(--mute);border-radius:50%;cursor:pointer}.mf button:hover{color:var(--ink)}.mf [aria-pressed=true]{color:var(--link)}.mf [aria-pressed=true] svg{fill:currentColor;fill-opacity:.25}
+.dots{display:flex;gap:6px;padding:1rem 1.1rem}.dots i{width:9px;height:9px;border-radius:50%;background:var(--mute);animation:dot 1s infinite alternate}.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}@keyframes dot{from{opacity:.25}to{opacity:1}}
+.wish{margin-top:var(--s5);padding-top:var(--s4);border-top:1px solid var(--line)}.wish label{font-weight:600}
+#bell{position:relative;text-decoration:none}#bn{position:absolute;top:3px;inset-inline-end:2px;min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:var(--brand);color:#fff;font:600 .75rem/20px Plex,sans-serif;text-align:center}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.al{position:relative}.al .aic{flex:none!important;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--soft);color:var(--olive)}.al>span:nth-child(2){flex:1;min-width:0}.al b{font-weight:400}.al.new b{font-weight:600}.al.new .aic{background:var(--pri);color:var(--onpri)}.al small{color:var(--mute)}.al .mute{overflow-wrap:anywhere}
+.duo{display:grid;gap:clamp(1rem,2vw,1.5rem);grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}.duo a{color:var(--ink);text-decoration:none;transition:border-color .15s}.duo a:hover{border-color:var(--pri)}.duo svg{width:2rem;height:2rem;color:var(--link)}.duo h3{margin:.5rem 0 .25rem}
+.gs{margin-bottom:var(--s3);max-width:34rem}nav.tabs{overflow-x:auto}nav.tabs .tab{text-decoration:none;display:grid;place-items:center;flex:1 0 auto;padding-inline:.6rem;white-space:nowrap}.gl{display:grid;gap:var(--s3)}.gd ol{padding-inline-start:1.3rem;margin:0 0 var(--s3)}.gd .acts .btn{flex:0 1 auto}.gd p{max-width:44em}.gd .src{margin:var(--s3) 0 0}
+@media(min-width:900px){.gl{grid-template-columns:1fr 1fr;align-items:start}}
 .seats{display:flex;gap:6px;margin:var(--s2) 0}.seats i{width:18px;height:18px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--line)}.seats i.f{background:var(--olive);box-shadow:none}
 .tcard{display:flex;flex-direction:column;align-items:flex-start}.tcard h3{margin-bottom:.15rem}.tcard>.acts{width:100%;margin-top:auto;padding-top:var(--s2)}.tcard .danger{margin-top:var(--s1)}
 details summary{cursor:pointer;font-weight:600;font-size:1.1rem;min-height:30px}details[open] summary{margin-bottom:var(--s3)}details>.btn{margin-top:var(--s4)}
 
 @media(max-width:859px){:root{--tabs:calc(74px + env(safe-area-inset-bottom,0px))}}
-@media(max-width:380px){.lv{grid-template-columns:6.2rem 1fr auto}.lv b{min-width:5.2rem}.star{width:48px}}
+@media(max-width:380px){nav.tabs .tab{padding-inline:.35rem;font-size:.88rem}.lv{grid-template-columns:6.2rem 1fr auto}.lv b{min-width:5.2rem}.star{width:48px}}
 @media(min-width:600px){
  .steps3{grid-template-columns:repeat(3,1fr);gap:var(--s5)}.steps3 li{grid-template-columns:1fr;gap:var(--s1)}
  .quick,.opts:not(.two){grid-template-columns:repeat(3,1fr)}.arts{grid-template-columns:repeat(2,1fr)}
