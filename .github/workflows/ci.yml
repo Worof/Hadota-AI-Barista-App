@@ -10,9 +10,12 @@ jobs:
         with: { node-version: 20 }
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
+      - run: npm ci
       - run: npm test
-      - run: pip install -r analytics/requirements.txt playwright
+      - run: npm run test:db
+      - run: pip install -r analytics/requirements.txt playwright pillow
       - run: python -m unittest discover -s analytics/tests -t .
       - run: python -m analytics.report --demo
       - run: playwright install --with-deps chromium
       - run: python tests/e2e.py
+      - run: python tests/features.py
