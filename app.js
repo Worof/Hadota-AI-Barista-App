@@ -206,7 +206,8 @@ let vk=0,VOFF=0;
 const canSay=key=>!!(VM&&key&&VM[key]||SHAKIR()||Backend.voice&&ACCT&&Date.now()>VOFF);
 function hold(on){speaking=on;Hadota.talk(on);if(gain&&!mute)gain.gain.setTargetAtTime(on?vol*.3:vol,ac.currentTime,.25)}
 async function speak(t,key,forced){stopVoice();const my=vk,go=l=>playClips(l,my);
- if(VM&&key&&VM[key])return go(["assets/voice/"+VM[key]]);const ss=sentences(t);if(VM&&ss.length&&ss.every(x=>VM[x]))return go(ss.map(x=>"assets/voice/"+VM[x]));
+ if(VM&&key&&VM[key])return go(["assets/voice/"+VM[key]]);/* "طيب، ..." and "قولّي، ..." may use the recording of the plain question */
+ const ss=sentences(t).map(x=>VM&&!VM[x]?x.replace(/^(طيب|قولّي)، /,""):x);if(VM&&ss.length&&ss.every(x=>VM[x]))return go(ss.map(x=>"assets/voice/"+VM[x]));
  if(Backend.voice&&ACCT&&Date.now()>VOFF)try{const b=await Backend.voice(spoken(t));if(my!==vk)return;if(b)return go([URL.createObjectURL(b)]);VOFF=Date.now()+6e5}catch(e){VOFF=Date.now()+6e5}
  const v=SHAKIR();if(v&&my===vk){const u=new SpeechSynthesisUtterance(spoken(t));u.voice=v;u.lang=v.lang;u.pitch=.95;u.onstart=()=>my===vk&&hold(true);u.onend=u.onerror=()=>my===vk&&hold(false);speechSynthesis.speak(u);return}
  if(forced)toast("الرد ده لسه مالوش تسجيل صوتي")}
