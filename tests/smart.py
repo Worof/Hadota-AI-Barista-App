@@ -12,7 +12,7 @@ try:
     with sync_playwright() as p:
         b = p.chromium.launch(); ctx = b.new_context(viewport={"width": 420, "height": 900}, service_workers="block")
         ctx.route("**/config.js", lambda r: r.fulfill(content_type="application/javascript", body="window.HADOTA_CONFIG = {};"))     # never the real project
-        pg = ctx.new_page(); pg.on("pageerror", lambda e: errs.append(str(e))); pg.add_init_script(AUDIO); pg.goto(URL); pg.wait_for_timeout(500); pg.click("#enter"); pg.evaluate("signIn('محمد');0")
+        pg = ctx.new_page(); pg.on("pageerror", lambda e: errs.append(str(e))); pg.add_init_script(AUDIO); pg.goto(URL); pg.wait_for_timeout(500); pg.evaluate("VM=Object.fromEntries(KB.map(k=>['kb:'+k.id,'t/'+k.id+'.mp3']));0"); pg.click("#enter"); pg.evaluate("signIn('محمد');0")
         go = lambda h, w=300: (pg.evaluate(f"location.hash='{h}'"), pg.wait_for_timeout(w))
         def ask(q): pg.fill("#ci", q); pg.click("#sb"); pg.wait_for_timeout(900); return pg.query_selector_all("#chl .m:not(.me)")[-1].inner_text()
         # ---------- chat ----------
@@ -42,7 +42,7 @@ try:
         # ---------- guide ----------
         go("#guide/eg"); chk("the guide lists Egypt first", len(pg.query_selector_all("#gl details")) >= 5); pg.fill("#gq", "الفيشاوي"); pg.wait_for_timeout(150); chk("search finds a place", "الفيشاوي" in pg.inner_text("#gl")); pg.click("#gl summary"); pg.evaluate("window.__audio.length=0"); pg.click("[data-a=ghear]"); pg.wait_for_timeout(100); chk("he reads it aloud", pg.evaluate("window.__audio.length") == 1)
         go("#more"); go("#guide/recipe"); chk("leaving clears the search", pg.input_value("#gq") == "" and "تركي" in pg.inner_text("#gl"))
-        miss = pg.evaluate("KB.map(k=>'kb:'+k.id).concat('off').filter(k=>!VM[k])"); chk("every answer has a recording", not miss, str(miss[:5]))
+        pg.evaluate("window.__vm=VM;VM={};0"); go("#guide/eg"); chk("without a voice there is no listen button", pg.query_selector("[data-a=ghear]") is None); pg.evaluate("VM=window.__vm;0")
         # ---------- voice order ----------
         pg.evaluate("window.__audio.length=0;window.__vq=[];Backend.voice=async t=>{window.__vq.push(t);return new Blob(['x'.repeat(900)],{type:'audio/mpeg'})};0"); pg.evaluate("speak('جملة جديدة مالهاش تسجيل يا محمد.')"); pg.wait_for_timeout(200)
         chk("a new sentence uses the server's Egyptian voice, without the user's name", pg.evaluate("window.__audio.length===1&&window.__audio[0].startsWith('blob:')&&!window.__vq[0].includes('محمد')"))

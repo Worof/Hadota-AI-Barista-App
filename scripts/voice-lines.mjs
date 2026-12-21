@@ -1,5 +1,5 @@
 // Lists every sentence Hadota can say, WITHOUT the user's name (recorded clips are name-free; the caption still shows the name).
-// Output: scripts/voice-lines.json -> scripts/speak_egyptian.py records them. Coffee answers are keyed "kb:<id>".
+// Output: scripts/voice-lines.json. Coffee answers are keyed "kb:<id>".
 import fs from "node:fs"; import crypto from "node:crypto"; import path from "node:path"; import { fileURLToPath } from "node:url";
 const here = path.dirname(fileURLToPath(import.meta.url)), root = path.join(here, "..");
 const T = new Function(fs.readFileSync(path.join(root, "data.js"), "utf8") + ";return T")();

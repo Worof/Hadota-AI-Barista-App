@@ -24,7 +24,7 @@ try:
         miss = pg.evaluate("(have)=>{const S=new Set(have),out=[];for(const q of Object.keys(T.q)){if(!T.q[q].ask)continue;for(const c of T.callouts){for(const s of sentences(c.replace('{{name}}',rn())+T.q[q].ask)) if(!S.has(s)) out.push(s)}}for(const c of T.cheers)for(const s of sentences(T.result.intro.replace('{{name}}',rn())+' '+c))if(!S.has(s))out.push(s);for(const s of sentences(T.lines.intro.replace('{{name}}',rn())))if(!S.has(s))out.push(s);return out}", [i["text"] for i in lines])
         chk("every sentence the app can speak has a line in voice-lines.json (so one rendered voice covers it)", not miss, json.dumps(miss[:3], ensure_ascii=False))
         man = json.load(open(os.path.join(ROOT, "assets/voice/manifest.json"), encoding="utf8"))
-        chk("every line has its recording on disk", all(i["text"] in man and os.path.getsize(os.path.join(ROOT, "assets/voice", man[i["text"]])) > 1500 for i in lines))
+        chk("the voice is complete or absent, never half recorded", not man or all(i["text"] in man and os.path.getsize(os.path.join(ROOT, "assets/voice", man[i["text"]])) > 1500 for i in lines))
         b.close()
 finally: srv.terminate()
 print("ALL PASSED" if all(res) else "FAILURES"); sys.exit(0 if all(res) else 1)

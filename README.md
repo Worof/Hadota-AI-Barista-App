@@ -150,7 +150,7 @@ sequenceDiagram
 | Client storage | `localStorage` | Profile, model matrices, history, usage log (guests stay fully local). |
 | PWA | `manifest.webmanifest`, `sw.js` | Installable app, offline fallback. Network-first so updates always arrive. |
 | Audio | **Web Audio API** | Looping café ambience (recorded loop, base64 or file). |
-| Voice out | **Recorded Egyptian male voice** (Supertonic 3), optional Azure Shakir for new sentences | One man on every device, never a random device voice (§15) |
+| Voice out | Recordings of one Egyptian man (not chosen yet), optional Azure Shakir for new sentences | Never a random device voice (§15) |
 | Voice in | Web Speech API (`SpeechRecognition`, `ar-EG`) | 🎤 on every question (spoken answers are matched to options by `matchOptions`) and in the chat. Chrome/Edge send audio to the vendor's servers. |
 | Backend | **Supabase**: Auth, Postgres, Row Level Security, RPC, Edge Functions, Storage | Accounts, tables, join requests and votes, chat, news-feed posts/likes/comments/reposts, photo and video storage, usage events, trending topics. |
 | Hosting | **Vercel** (static) | Global CDN, HTTPS (required for install/service worker), preview deploys. |
@@ -179,7 +179,7 @@ supabase/migrations/005_*.sql  the coffee knowledge itself (generated from knowl
 supabase/functions/ask-hadota  Edge Function: server-side LLM call
 tests/                         engine · learning · simulator · e2e (Playwright) · voice
 analytics/                     Python package: metrics, charts, HTML report
-scripts/                       demo event generator, voice-lines.mjs + speak_egyptian.py (voice), train_router.mjs (brain), seed_knowledge.mjs, cut_hadota.py (character)
+scripts/                       demo event generator, voice-lines.mjs (lines to record), train_router.mjs (brain), seed_knowledge.mjs, cut_hadota.py (character)
 docs/                          LEARNING.md · TESTING.md · DEPLOY.ar.md · animated assets
 reference-src/                 original TypeScript sources (archive)
 ```
@@ -328,7 +328,7 @@ Design choices that matter: **cold start is the rules** (trust = 0), **nothing t
 | Control-group A/B | Experiment design | **Active** (10 %) | `HOLDOUT` in `app.js` |
 | Understanding (`brain.js`) | Mixture of experts + attention retrieval, trained on 449 sentences | **Active** | 14 KB, on the phone, offline |
 | Browser STT | Web Speech `SpeechRecognition` (`ar-EG`) | **Active** (Chrome) | Audio is processed by the browser vendor |
-| Egyptian male voice | **Supertonic 3** (MIT), voice 6 | **Active** | Recorded once, stored as mp3 |
+| Egyptian male voice | To be chosen | **Not included yet** | The app is ready for it (§15) |
 | Chat LLM | Any OpenAI-compatible model; default Gemini Flash-Lite | **Optional** | Used only when the phone is not sure. Needs `LLM_KEY` |
 | Claude (`sample`) | LLM | Only inside the claude.ai preview | Not part of the deployed app |
 | Alternative TTS | Habibi-TTS (EGY), MMS-TTS-ara | Evaluated | MMS-TTS-ara reads Modern Standard Arabic and its licence is non-commercial (check before use) |
@@ -548,11 +548,11 @@ sequenceDiagram
 
 Hadota has **one voice: an Egyptian-accented man**. He is chosen in this order, and nothing else is ever used:
 
-1. **Recordings** in `assets/voice/` for every fixed line and every answer in `knowledge.js`. Made by `scripts/speak_egyptian.py` with Supertonic 3 (MIT licence). A speech recogniser scores several takes of each sentence and the clearest is kept.
+1. **Recordings** in `assets/voice/` for every fixed line and every answer in `knowledge.js`. **None are included yet:** the first set did not sound naturally Egyptian and was removed. Until a real Egyptian voice is chosen, he is silent and his words are shown.
 2. **`hadota-voice`**, an optional server function that speaks new sentences with Azure's `ar-EG-ShakirNeural`. It needs `AZURE_SPEECH_KEY` and `AZURE_SPEECH_REGION`.
 3. The device's own *Shakir* voice, if it has one. Otherwise he stays silent and the caption is enough.
 
-After changing a line or an answer: `node scripts/voice-lines.mjs && python3 scripts/speak_egyptian.py FOLDER` (only new sentences are recorded).
+`node scripts/voice-lines.mjs` lists everything to record, and `manifest.json` maps each line to its mp3.
 
 ### 15b. How Hadota understands people
 
@@ -606,7 +606,7 @@ flowchart LR
 | `npm run test:py` | 10 analytics tests | The report detects a real improvement and refuses to invent one |
 | `npm run e2e` | 21 browser checks (Playwright) | Questionnaire → result → rating → opinion → usage → reload → delete my data |
 | `npm run test:features` | 42 browser checks | Favourites, recipe pages, usage, product and article pages, one-time speech, voice answers, audio stops when hidden, join requests approved by every member, members-only content, news feed (post, photo, like, comment, repost), all routes without errors |
-| `npm run test:voice` | 6 voice checks | Recordings first, only an Egyptian male device voice after that, every line recorded |
+| `npm run test:voice` | 6 voice checks | Recordings first, only an Egyptian male device voice after that, never half a voice |
 | `npm run test:smart` | 32 browser checks | Chat, blends from plain words, notifications, push, guide, voice order, mute |
 | `npm run sim` | Held-out evaluation | Regenerates the table in §13 |
 | `npm run test:all` | Everything | |
