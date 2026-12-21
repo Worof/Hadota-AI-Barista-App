@@ -552,7 +552,7 @@ Hadota has **one voice: an Egyptian-accented man**. He is chosen in this order, 
 2. **`hadota-voice`**, an optional server function that speaks new sentences with Azure's `ar-EG-ShakirNeural`. It needs `AZURE_SPEECH_KEY` and `AZURE_SPEECH_REGION`.
 3. The device's own *Shakir* voice, if it has one. Otherwise he stays silent and the caption is enough.
 
-`node scripts/voice-lines.mjs` lists everything to record, and `manifest.json` maps each line to its mp3.
+The recordings are made by `scripts/make_voice.mjs` with ElevenLabs, on GitHub: add the secret `ELEVENLABS_API_KEY`, set the voice in `scripts/voice.json`, and push. After changing a line or an answer, run `node scripts/voice-lines.mjs` first; only new lines cost credits.
 
 ### 15b. How Hadota understands people
 

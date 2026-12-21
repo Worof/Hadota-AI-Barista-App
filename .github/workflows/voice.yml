@@ -1,0 +1,23 @@
+# Records Hadota's voice when scripts/voice.json changes. Needs the repository secret ELEVENLABS_API_KEY.
+name: voice
+on:
+  push:
+    branches-ignore: [main, voice-samples]
+    paths: [scripts/voice.json]
+permissions: { contents: write }
+concurrency: voice
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: node scripts/make_voice.mjs
+        env: { ELEVENLABS_API_KEY: "${{ secrets.ELEVENLABS_API_KEY }}" }
+      - name: Save the recordings
+        if: always()
+        run: |
+          git config user.name "hadota-voice"; git config user.email "actions@users.noreply.github.com"
+          if [ -d voice-samples ]; then git checkout -B voice-samples; git add voice-samples; T=voice-samples; F=--force; else git add assets/voice; T=$GITHUB_REF_NAME; F=; fi
+          git diff --cached --quiet || { git commit -m "Voice recordings"; git push $F origin HEAD:$T; }
