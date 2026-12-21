@@ -573,7 +573,7 @@ flowchart LR
 | `npm test` | 62 Node tests: engine, learning, NLU and the Supabase adapter | Coffee rules on 1500 random questionnaires; the learner learns; opinions and spoken answers are understood; the Supabase calls, buckets and mappings are right (against a fake client) |
 | `npm run test:db` | 1 database test (needs `npm ci`) | The real SQL files run on a real Postgres engine (PGlite): counters cannot be faked, reposted posts can be deleted, people can only delete their own files and data |
 | `npm run test:py` | 10 analytics tests | The report detects a real improvement and refuses to invent one |
-| `npm run e2e` | 20 browser checks (Playwright) | Questionnaire → result → rating → opinion → usage → reload → delete my data |
+| `npm run e2e` | 21 browser checks (Playwright) | Questionnaire → result → rating → opinion → usage → reload → delete my data |
 | `npm run test:features` | 42 browser checks | Favourites, recipe pages, usage, product and article pages, one-time speech, voice answers, audio stops when hidden, join requests approved by every member, members-only content, news feed (post, photo, like, comment, repost), all routes without errors |
 | `npm run test:voice` | 5 voice checks | Never the device voice; recorded clips used; every sentence has a clip line |
 | `npm run sim` | Held-out evaluation | Regenerates the table in §13 |

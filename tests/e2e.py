@@ -39,6 +39,8 @@ try:
         check("home renders with the animated character", pg.query_selector("#view .chr img") is not None)
         pg.evaluate("Hadota.react('')"); pg.mouse.move(5, 600); pg.wait_for_timeout(250); lx = pg.evaluate("parseFloat(Hadota.el.style.getPropertyValue('--ex'))"); pg.mouse.move(415, 600); pg.wait_for_timeout(250)
         check("Hadota's eyes follow the pointer", lx < 0 < pg.evaluate("parseFloat(Hadota.el.style.getPropertyValue('--ex'))"))
+        bx = pg.evaluate("(()=>{const r=document.querySelector('#view .hs').getBoundingClientRect();return [r.left+12,r.bottom-8]})()"); pg.mouse.click(*bx); pg.wait_for_timeout(100)
+        check("clicking the floor makes Hadota walk there", pg.evaluate("Hadota.el.classList.contains('walk')&&parseFloat(Hadota.el.style.getPropertyValue('--x'))<0"))
         pg.click("#view .chr"); pg.wait_for_timeout(100)
         check("tapping Hadota makes him react", pg.evaluate("[...Hadota.el.classList].some(c=>c.startsWith('m-'))"))
         pg.fill("#nm", "محمد"); pg.click("[data-a=start]"); pg.wait_for_timeout(300)

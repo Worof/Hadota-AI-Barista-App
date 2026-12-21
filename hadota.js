@@ -7,7 +7,7 @@ const img=n=>`<img class="p p-${n}" src="${DIR}${n}.webp" alt="" draggable="fals
 const EYE=[["168,54 171,50 176,50 180,54 181,58 178,60 172,60 169,57",174,55.500],["195,59 198,56 204,54 209,57 212,62 206,64 200,64",202.500,59.500]];
 const el=document.createElement("button");el.type="button";el.className="chr";el.dataset.a="hop";
 el.innerHTML=`<span class="sh"></span><span class="walker"><span class="legs">${img("leg-l")}${img("leg-r")}</span><span class="up">${img("back")}${img("arm-l")}${img("stream")}${img("arm-r")}${img("body")}<i class="st s1"></i><i class="st s2"></i><i class="st s3"></i>
-<span class="hd">${img("head")}${img("jaw")}<svg class="p eyes" viewBox="0 0 420 437"><defs>${EYE.map((e,i)=>`<clipPath id="hdE${i}"><polygon points="${e[0]}"/></clipPath>`).join("")}</defs>${EYE.map((e,i)=>`<g clip-path="url(#hdE${i})"><g class="pu"><circle cx="${e[1]}" cy="${e[2]}" r="4.300" fill="#20120c"/><circle cx="${e[1]-1.400}" cy="${e[2]-1.600}" r="1.250" fill="#fff"/></g></g><polygon class="lid" points="${e[0]}" fill="#a4582f" stroke="#a4582f" stroke-width="2"/><path class="lash" d="${i?"M195 61Q203 66 212 62":"M168 57Q174 62 181 58"}" fill="none" stroke="#2b1710" stroke-width="1.800" stroke-linecap="round"/>`).join("")}</svg>${img("brows")}</span></span></span><span class="beans" aria-hidden="true"></span>`;
+<span class="hd">${img("head")}${img("jaw")}<svg class="p eyes" viewBox="0 0 420 437"><defs>${EYE.map((e,i)=>`<clipPath id="hdE${i}"><polygon points="${e[0]}"/></clipPath>`).join("")}</defs>${EYE.map((e,i)=>`<g clip-path="url(#hdE${i})"><g class="pu"><circle cx="${e[1]}" cy="${e[2]}" r="4.300" fill="#20120c"/><circle cx="${e[1]-1.400}" cy="${e[2]-1.600}" r="1.250" fill="#fff"/></g></g><polygon class="lid" points="${e[0]}" fill="#a4582f" stroke="#a4582f" stroke-width="2"/><path class="lash" d="${i?"M195 61Q203 66 212 62":"M168 57Q174 62 181 58"}" fill="none" stroke="#2b1710" stroke-width="1.800" stroke-linecap="round"/>`).join("")}</svg>${img("brows")}</span></span></span><span class="beans" aria-hidden="true"></span><span class="hit"></span>`;
 const still=()=>matchMedia("(prefers-reduced-motion:reduce)").matches;
 let slot=null,mood="",mt=0,x=0,wt=0,lastSeen=0,last="";
 
@@ -39,7 +39,7 @@ function stop(){clearTimeout(wt);el.classList.remove("walk")}
 function walkTo(clientX){if(!slot||bust()||still())return;/* the floor runs from the edge of the room to the end of his own column, so he never walks over the text */
  const r=slot.getBoundingClientRect(),room=(slot.closest(".room")||slot).getBoundingClientRect(),w=el.offsetWidth,c=r.left+r.width/2,lo=Math.min(0,room.left+10+w/2-c),hi=Math.max(0,r.right-w/2-c+(slot.closest(".stage")?-10:0)),to=Math.max(lo,Math.min(hi,clientX-c));if(Math.abs(to-x)<14)return;
  const s=Math.max(.450,Math.abs(to-x)/(w*.550));x=to;el.style.setProperty("--wt",s.toFixed(2)+"s");el.style.setProperty("--x",to.toFixed(0)+"px");el.classList.add("walk");clearTimeout(wt);wt=setTimeout(stop,s*1000)}
-document.addEventListener("click",e=>{const s=e.target.closest("[data-h],.room");if(!s||e.target.closest("button,a,input,label,textarea"))return;if(s.contains(el))walkTo(e.clientX)});
+document.addEventListener("click",e=>{const s=e.target.closest("[data-h],.room");if(!s||e.target.closest("button,a,input,label,textarea,.tx"))return;if(s.contains(el))walkTo(e.clientX)});
 
 /* ---- tapping him: a different trick each time ---- */
 const TRICKS=[["wave","يا أهلاً!"],["pour","أحلى فنجان ليك"],["laugh","بتزغزغني!"],["hop","صحصحت؟"],["yes","عينيا ليك"]];let ti=0;
