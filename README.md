@@ -144,7 +144,7 @@ sequenceDiagram
 | Layer | Tool | Role |
 |---|---|---|
 | Language | **Vanilla JavaScript (ES2020)**, HTML, CSS | No framework and no build step: the whole app is a handful of static files, easy to host and to audit. |
-| UI | Hand-written CSS with design tokens, RTL layout, dark mode | `style.css`: cream, espresso, brick-red, olive and gold palette with a cement-tile floor; fonts Lalezar (headings) and IBM Plex Sans Arabic (body), self-hosted in `assets/fonts` so they work offline. |
+| UI | Hand-written CSS with design tokens, RTL layout, dark mode | `style.css`: cream, espresso, brick-red, olive and gold palette, one spacing scale, layouts for phone, tablet and desktop; fonts Lalezar (headings) and IBM Plex Sans Arabic (body), self-hosted in `assets/fonts` so they work offline. |
 | Engine | **`engine.js`** (pure functions) | Question flow, expert scoring, bandit learner, feedback tags. Deterministic and unit-testable in plain Node. |
 | Content | `data.js`, catalog in `engine.js` | Egyptian-Arabic strings; 25 beans, 33 drinks, 32 flavours, 37 add-ons. |
 | Client storage | `localStorage` | Profile, model matrices, history, usage log (guests stay fully local). |
@@ -164,6 +164,7 @@ sequenceDiagram
 ```text
 index.html · app.js            UI, routing, community, feedback box, learning panel, A/B arm, telemetry
 style.css                      design tokens, light and dark themes, every component
+hadota.js                      the animated character: looks, walks, reacts (layers cut by scripts/cut_hadota.py)
 engine.js                      QUESTIONS, nextQuestion, recommend, LinUCB (newModel/learn/stats), taste offsets, tags
 data.js                        Egyptian-Arabic strings (T) and constants
 backend.js                     One interface, three backends: Supabase · claude.ai preview · local-only
@@ -195,7 +196,7 @@ reference-src/                 original TypeScript sources (archive)
 | 6 | Test suites, simulator, analytics package, CI | "Master full-stack" quality bar |
 | 7 | PWA, male-first voice picker, recorded-voice pipeline | Installable app and the right voice |
 
-**Runtime construction.** `index.html` loads `config.js`, the Supabase UMD script, then `engine.js`, `data.js`, `backend.js`, `app.js`. These are classic scripts sharing one global scope, which keeps the engine importable in Node tests with a two-line loader (`new Function(src + "return {…}")`).
+**Runtime construction.** `index.html` loads `config.js`, the Supabase UMD script, then `engine.js`, `data.js`, `backend.js`, `hadota.js`, `app.js`. These are classic scripts sharing one global scope, which keeps the engine importable in Node tests with a two-line loader (`new Function(src + "return {…}")`).
 
 **State.** One user object per account, in `localStorage` and (when signed in) mirrored to `user_data`:
 
@@ -572,7 +573,7 @@ flowchart LR
 | `npm test` | 62 Node tests: engine, learning, NLU and the Supabase adapter | Coffee rules on 1500 random questionnaires; the learner learns; opinions and spoken answers are understood; the Supabase calls, buckets and mappings are right (against a fake client) |
 | `npm run test:db` | 1 database test (needs `npm ci`) | The real SQL files run on a real Postgres engine (PGlite): counters cannot be faked, reposted posts can be deleted, people can only delete their own files and data |
 | `npm run test:py` | 10 analytics tests | The report detects a real improvement and refuses to invent one |
-| `npm run e2e` | 17 browser checks (Playwright) | Questionnaire → result → rating → opinion → usage → reload → delete my data |
+| `npm run e2e` | 21 browser checks (Playwright) | Questionnaire → result → rating → opinion → usage → reload → delete my data |
 | `npm run test:features` | 42 browser checks | Favourites, recipe pages, usage, product and article pages, one-time speech, voice answers, audio stops when hidden, join requests approved by every member, members-only content, news feed (post, photo, like, comment, repost), all routes without errors |
 | `npm run test:voice` | 5 voice checks | Never the device voice; recorded clips used; every sentence has a clip line |
 | `npm run sim` | Held-out evaluation | Regenerates the table in §13 |

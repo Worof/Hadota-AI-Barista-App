@@ -1,7 +1,7 @@
 
 
 
-const CAFE="url:assets/cafe.mp3",IMG="assets/hadota.webp";
+const CAFE="url:assets/cafe.mp3";
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const f=(s,v={})=>String(s).replace(/\{\{(\w+)\}\}/g,(_,k)=>v[k]??"");
 const A=x=>x&&x.ar!==undefined?x.ar:x;
@@ -31,12 +31,12 @@ if(UI.big)document.body.classList.add("big");
 const IP={home:'<path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/>',people:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-4 2.500-6 6-6s6 2 6 6M16 5.200a3 3 0 0 1 0 5.600M18 14.500c2 .8 3 2.700 3 5.500"/>',bag:'<path d="M7 4h10l1 4c1.200 4 1.200 8-.5 12h-11C4.800 16 4.800 12 6 8zM7 8h10"/><ellipse cx="12" cy="14" rx="2.200" ry="3"/><path d="M12 11c-.8 2 .8 4 0 6"/>',book:'<path d="M12 6c-2-1.500-5-2-8-1.500v13.500c3-.5 6 0 8 1.500 2-1.500 5-2 8-1.500V4.500C17 4 14 4.500 12 6zM12 6v13.500"/>',pot:'<path d="M9 8h8l-1 3.500c1.800 1.500 2.500 3.500 2 6L17 20H9l-1-2.500c-.5-2.500.2-4.500 2-6zM9.500 10 2 6M11.500 5c-1-1 1-1.700 0-3M14.500 5c-1-1 1-1.700 0-3"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.500 3-7 8-7s8 2.500 8 7"/>',menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',sound:'<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/>',muted:'<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM16 9.500l5 5M21 9.500l-5 5"/>',heart:'<path d="M12 20C5 15 3 11.500 3.500 8.500 4.200 4.500 9.500 3.500 12 7.500c2.500-4 7.800-3 8.500 1 .5 3-1.500 6.500-8.500 11.500z"/>',talk:'<path d="M4 5h16v11h-8l-5 4v-4H4z"/>',repeat:'<path d="M5 11V8.500A2.500 2.500 0 0 1 7.500 6H18M15 3l3 3-3 3M19 13v2.500a2.500 2.500 0 0 1-2.500 2.500H6M9 21l-3-3 3-3"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>',photo:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.500" cy="10" r="1.600"/><path d="m4 18 5.500-5 3.500 3 3-2.500 5 4"/>',film:'<rect x="3" y="6" width="12" height="12" rx="2"/><path d="m15 11 6-3.500v9L15 13"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11.500a7 7 0 0 0 14 0M12 18.500V21"/>',back:'<path d="m9 5 7 7-7 7"/>',go:'<path d="m15 5-7 7 7 7"/>',lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',list:'<path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/>',chart:'<path d="M4 4v16h16M8 15l4-5 3 3 5-6"/>',share:'<path d="M12 15V4M8 7.500 12 3.500l4 4M5 12v8h14v-8"/>',check:'<path d="m5 12.500 4.500 4.500L19 7.500"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',hot:'<path d="M5 10h12v5a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5zM17 11.500h1.500a2.500 2.500 0 0 1 0 5H17M9 7c-1.200-1.300 1.200-2.200 0-4M13 7c-1.200-1.300 1.200-2.200 0-4"/>',iced:'<path d="M6 8h12l-1.500 13h-9zM5 8h14M13 8l2-6M9 12h3v3H9zM12.500 15.500h3v3h-3"/>',plus:'<path d="M12 5v14M5 12h14"/>',star:'<path d="m12 2.500 2.900 6.100 6.700.8-4.900 4.600 1.300 6.600-6-3.300-6 3.300 1.300-6.600L2.400 9.400l6.700-.8z"/>',down:'<path d="M12 4v11M7.500 11 12 15.500 16.500 11M5 20h14"/>'};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${IP[n]}</svg>`;
 const backTo=(href,label,at="")=>`<a class="back" href="${href}" ${at}>${ic("back")}${label}</a>`;
-const FACE='<span class="face" aria-hidden="true"></span>';
+const FACE='<span class="face" data-h></span>';
 const calm=()=>matchMedia("(prefers-reduced-motion:reduce)").matches;
 
 /* say(): speaks `t`; the caption types `shown` (the question itself is always on screen at once, nobody waits for it) */
-let mute=!!UI.mute,vol=typeof UI.vol==="number"?UI.vol:.35,ac,gain,tk=0;const talk=o=>document.querySelectorAll(".chr").forEach(c=>c.classList.toggle("talk",o));
-function say(t,el,shown){if(!el)return;const my=++tk,c=shown===undefined?t:shown;if(!mute)speak(t);if(calm()){el.textContent=c;return}el.textContent="";talk(true);let i=0;const iv=setInterval(()=>{if(my!==tk||!el.isConnected){clearInterval(iv);return}el.textContent=c.slice(0,++i);if(i>=c.length){clearInterval(iv);talk(false)}},32)}
+let mute=!!UI.mute,vol=typeof UI.vol==="number"?UI.vol:.35,ac,gain,tk=0;const talk=o=>Hadota.talk(o);
+function say(t,el,shown){if(!el)return;const my=++tk,c=shown===undefined?t:shown;if(!mute)speak(t);if(calm()){el.textContent=c;return}el.textContent="";talk(true);let i=0;const iv=setInterval(()=>{if(my!==tk||!el.isConnected){clearInterval(iv);return}el.textContent=c.slice(0,++i);if(i>=c.length){clearInterval(iv);if(my===tk)talk(false)}},32)}
 async function cafe(){try{ac=new(window.AudioContext||window.webkitAudioContext)();gain=ac.createGain();gain.gain.value=0;gain.connect(ac.destination);const raw=CAFE.startsWith("url:")?await (await fetch(CAFE.slice(4))).arrayBuffer():Uint8Array.from(atob(CAFE),c=>c.charCodeAt(0)).buffer;const b=await ac.decodeAudioData(raw);const s=ac.createBufferSource();s.buffer=b;s.loop=true;s.connect(gain);s.start();gain.gain.setTargetAtTime(mute?0:vol,ac.currentTime,.6)}catch(e){try{const a=new Audio(CAFE.startsWith("url:")?CAFE.slice(4):"data:audio/mpeg;base64,"+CAFE);a.loop=true;a.volume=mute?0:vol;a.play();window._a=a}catch(_){}}}
 function audio(){if(gain)gain.gain.setTargetAtTime(mute?0:vol,ac.currentTime,.2);if(window._a)window._a.volume=mute?0:vol;if(mute)stopVoice();UI.mute=mute;UI.vol=vol;uiSave();soundBtn()}
 function soundBtn(){const b=$("#mb");b.innerHTML=ic(mute?"muted":"sound");b.setAttribute("aria-label",mute?T.app.unmute:T.app.mute)}
@@ -59,19 +59,26 @@ const page=()=>(location.hash||"#home").slice(1).split("/")[0];
 const lab=(q,o)=>o.key?o.key.split(".").reduce((a,k)=>a&&a[k],T):A(o.label);
 function nxt(){const r=nextQuestion(S.ans);S.ans=r.answers;S.q=r.question||null;S.sel=[];S.R=null;S.fbSel=[];if(!S.q&&S.ans.drink){const m=me(),lr=armOf(m)==="learner";S.R=recommend(S.ans,lr?m.model:newModel(12),lr?m.prefs:undefined);S.e={id:uid2(),at:Date.now(),recipe:snap(S.R),drink:S.ans.drink,answers:S.ans,blend:S.R.blend.map(p=>({bean:p.bean.id,percent:p.percent})),x:S.R.x,explored:S.R.explored,roast:S.R.roast,method:S.R.method,pred:lr&&m.model.n?Math.round(stats(m.model,S.R.x,0).mean*100)/100:null};m.history=[...m.history,S.e].slice(-50);sv();track("result_shown",{drink:S.e.drink,method:S.e.method,roast:S.e.roast,beans:S.e.blend.map(b=>b.bean),explored:S.R.explored,pred:S.e.pred,n_rated:m.model.n})}}
 function reset(){S={ans:{},stack:[],q:null,sel:[],R:null,e:null,started:true};nxt()}
-const CHR=()=>`<button type="button" class="chr" data-a="hop" aria-label="${T.hadota.alt}"><img src="${IMG}" alt="" width="420" height="437"><i class="st s1"></i><i class="st s2"></i><i class="st s3"></i></button>`;
+/* a place for Hadota to stand (hadota.js puts the one living character in it) */
+const SPOT='<div class="hs" data-h></div><div class="floor" aria-hidden="true"></div>';
+const stage=(cls="",line="")=>`<aside class="stage room ${cls}" aria-label="${T.hadota.alt}"><div class="bub" id="hb" aria-live="polite">${line}</div>${SPOT}</aside>`;
+const split=(main,side=stage(),cls="")=>`<div class="split ${cls}"><div>${main}</div>${side}</div>`;
+const head=(t,sub="",act="")=>`<div class="ph"><div><h2>${t}</h2>${sub?`<p class="lead">${sub}</p>`:""}</div>${act}</div>`;
+const wide=()=>matchMedia("(min-width:1024px)").matches;
 const lvl=(k,i)=>T.result.levels[k][i];
 
 /* ---- views ---- */
 const V={};
+const QUICK=[["hot","turkish"],["hot","latte"],["hot","cappuccino"],["hot","pour-over"],["iced","spanish-latte"],["iced","cold-brew"]];
 V.home=()=>{const c=[...new Set(BEANS.map(b=>A(b.origin)))].length,u=me(),last=u&&u.history[u.history.length-1],mid=S.started&&S.q&&S.stack.length;
 return`<section class="hero room"><div class="tx"><h1>${T.site.hero.title}</h1>
-${u?`<p>${f(T.site.hero.welcomeBack,{name:nm()})} نعمل قهوة إيه النهارده؟</p>${mid?`<a class="btn" href="#ask">كمّل خلطتك</a><button class="txtbtn" data-a="fresh">ابدأ من الأول</button>`:`<button class="btn" data-a="fresh">${ic("pot")}اعمل خلطة جديدة</button>`}`
+${u?`<p>${f(T.site.hero.welcomeBack,{name:nm()})} نعمل قهوة إيه النهارده؟</p><div class="go">${mid?`<a class="btn" href="#ask">كمّل خلطتك</a><button class="txtbtn" data-a="fresh">ابدأ من الأول</button>`:`<button class="btn" data-a="fresh">${ic("pot")}اعمل خلطة جديدة</button>`}</div>`
 :`<p>${T.site.hero.sub}</p><label for="nm">${T.site.hero.nameLabel}</label><div class="go"><input type="text" id="nm" maxlength="30" autocomplete="given-name" enterkeyhint="go" placeholder="${T.site.hero.namePlaceholder}"><button class="btn" data-a="start">${T.site.hero.start}</button></div>`}</div>
-<div class="cast"><div id="hb" aria-live="polite"></div>${CHR()}</div><div class="floor" aria-hidden="true"><i></i></div></section>
+<div class="cast"><div class="bub" id="hb" aria-live="polite"></div>${SPOT.split("<div class=\"floor")[0]}</div><div class="floor" aria-hidden="true"></div></section>
 ${last?`<section class="sec"><h2>آخر خلطة ليك</h2><div class="list">${recipeRow(last)}${u.history.length>1?`<a class="row" href="#usage"><span>كل وصفاتك</span><span class="n">${u.history.length}</span>${ic("go")}</a>`:""}</div></section>`:""}
+<section class="sec"><h2>عارف عايز إيه؟ ابدأ من مشروبك</h2><div class="quick">${QUICK.map(([sv,id])=>`<button data-a="quick" data-s="${sv}" data-id="${id}">${ic(sv)}<span>${A(drinkById(id).name).replace(/\s*\(.*\)/,"")}</span></button>`).join("")}</div></section>
 <section class="sec"><h2>${T.site.how.title}</h2><ol class="steps3">${T.site.how.steps.map(x=>`<li><div><h3>${x.title}</h3><p class="mute">${x.text}</p></div></li>`).join("")}</ol></section>
-<section class="sec"><p class="count"><b>${BEANS.length}</b> نوع بن من <b>${c}</b> بلد، و<b>${DRINKS.length}</b> مشروب، و<b>${FLAVORS.length}</b> نكهة.</p><a class="btn alt sm" href="#shop">اتفرج على أنواع البن</a></section>
+<section class="sec band"><p class="count"><b>${BEANS.length}</b> نوع بن من <b>${c}</b> بلد، و<b>${DRINKS.length}</b> مشروب، و<b>${FLAVORS.length}</b> نكهة.</p><a class="btn" href="#shop">اتفرج على أنواع البن</a></section>
 <footer>${T.site.footer.tagline} ${T.site.footer.privacy}<br>${f(T.site.footer.rights,{year:2026,brand:"حدوتة"})}</footer>`};
 
 let ACCT=null,TB=[],MS=[],unsubs=[];
@@ -83,18 +90,18 @@ const TOPICS=["هيل","تركي","كولد برو","إسبريسو","V60","فر
 let TP=[],FT="";
 const chall=()=>`<div class="warn">${ic("pot")}<div><b>${T.community.challenge.title}</b><p>${T.community.challenges[Math.floor(Date.now()/6048e5)%T.community.challenges.length]}</p></div></div>`;
 const acctNote=()=>Backend.kind==="supabase"?"بالحساب خلطاتك تتحفظ وتلاقيها على أي جهاز، وتقدر تنشر وتقعد على ترابيزة في الحكواتية.":Backend.kind==="preview"?"اكتب اسمك وفعّل حسابك، وبعدها تدخل الحكواتية.":"خلطاتك محفوظة على الجهاز ده. الحكواتية مش متاحة دلوقتي.";
-const setupCard=()=>`<h2>${T.nav.community}</h2><p class="lead">${T.community.tagline}</p><div class="card empty"><h3>الحكواتية مش متاحة دلوقتي</h3><p class="mute">مش قادرين نوصل للترابيزات والمنشورات. اتأكد من النت وأعد تحميل الصفحة. خلطاتك ووصفاتك شغالة عادي.</p><a class="btn" href="#ask">اعمل خلطة</a></div>${chall()}`;
-V.account=()=>{const em=Backend.needsEmail;if(ACCT)return`<div class="narrow"><h2>حسابك</h2><div class="card"><div class="phd">${avatar(ACCT.name,ACCT.id)}<div><b>${esc(ACCT.name)}</b><span class="mute">خلطاتك وتقييماتك محفوظة على حسابك.</span></div></div></div><div class="list"><a class="row" href="#usage">${ic("chart")}<span>وصفاتي وذوقي</span>${ic("go")}</a><a class="row" href="#community">${ic("people")}<span>${T.nav.community}</span>${ic("go")}</a></div><button class="btn alt" data-a="logout">تسجيل خروج</button></div>`;
-return`<div class="narrow"><h2>حسابك في حدوتة</h2><p class="lead">${acctNote()}</p><div class="card"><label class="fl" for="an">اسمك</label><input type="text" id="an" maxlength="30" autocomplete="given-name" value="${me()?esc(me().name):""}">${em?`<label class="fl" for="ae">الإيميل</label><input type="email" id="ae" dir="ltr" autocomplete="email" inputmode="email"><label class="fl" for="ap">كلمة السر</label><input type="password" id="ap" dir="ltr" autocomplete="current-password" aria-describedby="aph"><p class="mute" id="aph">٨ حروف على الأقل</p>`:""}<button class="btn" data-a="signup">${em?"اعمل حساب":"فعّل حسابي"}</button>${em?`<button class="btn alt" data-a="signin">عندي حساب، دخّلني</button>`:""}</div></div>`};
+const setupCard=()=>split(`${head(T.nav.community,T.community.tagline)}<div class="stack"><div class="card empty"><h3>الحكواتية مش متاحة دلوقتي</h3><p class="mute">مش قادرين نوصل للترابيزات والمنشورات. اتأكد من النت وأعد تحميل الصفحة. خلطاتك ووصفاتك شغالة عادي.</p><a class="btn" href="#ask">اعمل خلطة</a></div>${chall()}</div>`);
+V.account=()=>{const em=Backend.needsEmail;if(ACCT)return split(`${head("حسابك")}<div class="stack"><div class="card"><div class="phd">${avatar(ACCT.name,ACCT.id)}<div><b>${esc(ACCT.name)}</b><span class="mute">خلطاتك وتقييماتك محفوظة على حسابك.</span></div></div></div><div class="list"><a class="row" href="#usage">${ic("chart")}<span>وصفاتي وذوقي</span>${ic("go")}</a><a class="row" href="#community">${ic("people")}<span>${T.nav.community}</span>${ic("go")}</a></div><button class="btn alt" data-a="logout">تسجيل خروج</button></div>`);
+return split(`${head("حسابك في حدوتة",acctNote())}<div class="card form"><label class="fl" for="an">اسمك</label><input type="text" id="an" maxlength="30" autocomplete="given-name" value="${me()?esc(me().name):""}">${em?`<label class="fl" for="ae">الإيميل</label><input type="email" id="ae" dir="ltr" autocomplete="email" inputmode="email"><label class="fl" for="ap">كلمة السر</label><input type="password" id="ap" dir="ltr" autocomplete="current-password" aria-describedby="aph"><p class="mute" id="aph">٨ حروف على الأقل</p>`:""}<button class="btn" data-a="signup">${em?"اعمل حساب":"فعّل حسابي"}</button>${em?`<button class="btn alt" data-a="signin">عندي حساب، دخّلني</button>`:""}</div>`,stage("","سيبلي اسمك وأنا أفتكر قهوتك"))};
 async function afterAuth(a){ACCT=a;if(!me()||me().name!==a.name)signIn(a.name);try{const d=await Backend.loadData();if(d&&d.history&&d.history.length>=me().history.length){DB.users[DB.current]={...d,name:a.name};sv()}}catch(e){}render()}
 
 let CH=[];
 const gold=q=>{const n=rn();return/حموض/.test(q)?"لو بتحب الحموضة العالية خد تحميص فاتح يا "+n+"، والغامق أهدى وأتقل.":/هيل|تحويج|مستك|قرفة|قرنفل/.test(q)?"التحويجة بتتطحن مع البن مش بتتضاف بعدين. هيل للشوكولاتة والتوابل، ومستكة وقرفة للكراميل.":/طحن/.test(q)?"تركي: ناعم جداً. إسبريسو: ناعم. فلتر: وسط. كولد برو: خشن.":/تحميص|روست/.test(q)?"فاتح: حموضة وفواكه. وسط: متوازن. غامق: تقل وشوكولاتة.":/كولد|ساقع/.test(q)?"الكولد برو بياخد ١٢ لـ ١٦ ساعة في التلاجة بطحن خشن، وطعمه أهدى وأحلى.":/لبن/.test(q)?"اللبن الكامل أحلى وأكرم، والشوفان أقرب طعم ليه من غير لاكتوز.":"سؤال حلو يا "+n+"! ادخل على «خلطتك» وأنا أظبطلك واحدة على ذوقك."};
 const ASKS=["أطحن البن إزاي للكنكة؟","إيه الفرق بين التحميص الفاتح والغامق؟","أحط إيه في التحويجة؟","أعمل كولد برو إزاي؟"];
 let WAIT=false;
-V.chat=()=>`<div class="narrow"><h2>اسأل حدوتة</h2><div class="say">${FACE}<div><p>اسألني في أي حاجة عن القهوة${me()?" يا "+nm():""}.</p></div></div>
+V.chat=()=>split(`${head("اسأل حدوتة")}<div class="say sm-only">${FACE}<div><p>اسألني في أي حاجة عن القهوة${me()?" يا "+nm():""}.</p></div></div>
 ${CH.length?`<div class="chat" id="chl" aria-live="polite">${CH.map(m=>`<div class="m ${m[0]==="u"?"me":""}">${esc(m[1])}</div>`).join("")}${WAIT?`<div class="m">حدوتة بيفكر…</div>`:""}</div>`:`<div class="tags">${ASKS.map(a=>`<button class="tag" data-a="askq">${a}</button>`).join("")}</div>`}
-<div class="crow"><textarea id="ci" rows="1" placeholder="اكتب سؤالك" aria-label="سؤالك"></textarea><button class="btn alt" data-a="mic" aria-label="اتكلم بدل ما تكتب">${ic("mic")}</button><button class="btn" data-a="send" id="sb" ${WAIT?"disabled":""}>ابعت</button></div></div>`;
+<div class="crow"><textarea id="ci" rows="1" placeholder="اكتب سؤالك" aria-label="سؤالك"></textarea><button class="btn alt" data-a="mic" aria-label="اتكلم بدل ما تكتب">${ic("mic")}</button><button class="btn" data-a="send" id="sb" ${WAIT?"disabled":""}>ابعت</button></div>`,stage("",CH.length?"":"اسألني في أي حاجة عن القهوة"));
 
 /* ---- router ---- */
 const NAV=[["home",T.nav.home,"home"],["community","الحكواتية","people"],["ask","خلطتك","pot"],["shop","البن","bag"],["blog",T.nav.blog,"book"]];
@@ -107,7 +114,7 @@ mic(){const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){to
 async signup(){const n=$("#an").value.trim();if(!n){$("#an").focus();return}try{const em=Backend.needsEmail;await afterAuth(await Backend.signUp(em?$("#ae").value.trim():"",em?$("#ap").value:"",n));location.hash="#community"}catch(e){toast(errMsg(e))}},
 async signin(){try{await afterAuth(await Backend.signIn($("#ae").value.trim(),$("#ap").value));location.hash="#community"}catch(e){toast(errMsg(e))}},
 async logout(){await Backend.signOut();ACCT=null;unwatch();location.hash="#home";render()},
-hop(t){t.classList.remove("hop");void t.offsetWidth;t.classList.add("hop");say(T.hadota.greeting,$("#hb")||$("#bb"))},
+hop(){const l=Hadota.poke(),b=$("#hb");if(b)say(l,b)},
 async mk(){const t=$("#tt").value.trim();if(t.length<2){$("#tt").focus();return}try{const id=await Backend.create({title:t,vibe:$("#tv").value,when:$("#tw").value.trim(),cap:+$("#tc").value});if(!id)throw new Error("table-create-no-id");$("#tt").value="";clearCommunityError("tables");TT="feed";LASTT=id;location.hash="#table/"+id;toast("الترابيزة اتفتحت")}catch(e){toast(errMsg(e))}},
 async join(t){try{await Backend.join(t.dataset.id);location.hash="#table/"+t.dataset.id}catch(e){toast(errMsg(e));watchT()}},
 async leave(t){try{await Backend.leave(t.dataset.id);watchT()}catch(e){toast(errMsg(e))}},
@@ -128,6 +135,7 @@ bag(t){const m=me();if(!m)return;m.bag=[...new Set([...(m.bag||[]),t.dataset.id]
 unbag(t){const m=me();m.bag=m.bag.filter(x=>x!==t.dataset.id);sv();render()},
 copy(){const m=me();cp(T.shop.orderHeader+"\n"+m.bag.map(id=>"- "+A(BEANS.find(b=>b.id===id).name)).join("\n"))},
 mute(){mute=!mute;audio();if(page()==="more")render()},theme(){document.documentElement.dataset.theme=UI.theme=isDark()?"light":"dark";uiSave();if(page()==="more")render()},big(){UI.big=document.body.classList.toggle("big");uiSave();if(page()==="more")render()},
+quick(t){if(!me()){toast("اكتب اسمك الأول، وحدوتة هيبدأ معاك على طول");const n=$("#nm");if(n)n.focus();return}S={ans:{serve:t.dataset.s,drink:t.dataset.id},stack:["{}"],q:null,sel:[],R:null,e:null,started:true};nxt();location.hash="#ask"},
 fresh(){reset();if(page()==="ask")render();else location.hash="#ask"},
 askq(t){$("#ci").value=t.textContent;ACT.send()},
 async install(){if(!window._ip)return;window._ip.prompt();window._ip=null;render()},
@@ -135,15 +143,15 @@ out(){delete DB.current;S.started=false;sv();location.hash="#home";render()},
 async wipe(){if(!confirm("هنمسح وصفاتك وتقييماتك وكل اللي حدوتة اتعلمه عن ذوقك"+(ACCT?"، من الجهاز ده ومن حسابك":" من الجهاز ده")+". منشوراتك في الحكواتية هتفضل. مفيش رجوع بعد المسح."))return;
 clearTimeout(sv.t);if(ACCT)try{await Backend.deleteData()}catch(e){console.error("Hadota:",e);toast("مقدرناش نمسح بياناتك من حسابك، فممسحناش حاجة. جرّب تاني.");return}
 try{localStorage.removeItem(KEY)}catch(e){}DB={users:{}};S.started=false;sv();toast("اتمسحت كل وصفاتك وبيانات ذوقك");location.hash="#home";render()},
-async send(){const ta=$("#ci"),q=ta.value.trim();if(!q||WAIT)return;CH.push(["u",q]);WAIT=true;render();let ans="";const last=S.R?A(S.R.drink.name)+" ببن "+S.R.blend.map(p=>A(p.bean.name)).join(" و "):"";
+async send(){const ta=$("#ci"),q=ta.value.trim();if(!q||WAIT)return;CH.push(["u",q]);WAIT=true;render();Hadota.react("think");let ans="";const last=S.R?A(S.R.drink.name)+" ببن "+S.R.blend.map(p=>A(p.bean.name)).join(" و "):"";
 try{if(Backend.ask)ans=await Backend.ask(q,last,ruleLines(me()&&me().prefs).join("، "))||""}catch(e){}
 if(!ans)try{const sm=window.claude?await claude.use("sample"):null;if(sm){const r=await sm([{role:"user",content:"أنت حدوتة، باريستا مصري ودود بيتكلم بالعامية المصرية وبيخدم مدمني القهوة. رد في ٣ جمل بالكتير. "+(last?"آخر خلطة اتقترحت عليه: "+last+". ":"")+(ruleLines(me()&&me().prefs).length?"تفضيلات العميل: "+ruleLines(me()&&me().prefs).join("، ")+". ":"")+"سؤاله: "+q}],{cache:false,modelTier:"quick"});ans=r.text}}catch(e){}
 if(!ans)ans=gold(q);
-CH.push(["b",ans]);WAIT=false;if(page()==="chat")render()}};
+CH.push(["b",ans]);WAIT=false;Hadota.react("yes");if(page()==="chat")render()}};
 function cp(t){const no=()=>toast("المتصفح منع النسخ. جرّب تاني.");try{navigator.clipboard.writeText(t).then(()=>toast("اتنسخت. الصقها وابعتها."),no)}catch(e){no()}}
-document.addEventListener("click",e=>{const t=e.target.closest("[data-a]");if(t&&ACT[t.dataset.a]&&!t.disabled)ACT[t.dataset.a](t)});
+document.addEventListener("click",e=>{const t=e.target.closest("[data-a]");if(t&&ACT[t.dataset.a]&&!t.disabled){Hadota.on(t.dataset.a,t);ACT[t.dataset.a](t)}});
 $("#enter").textContent="ادخل القهوة";soundBtn();
-const enter=()=>{$("#splash").classList.add("hide");cafe();window._greet=T.hadota.greeting+(me()?"! "+f(T.lines.welcomeBack,{name:rn()}):"");render()};
+const enter=()=>{$("#splash").classList.add("hide");cafe();Hadota.react("wave");window._greet=T.hadota.greeting+(me()?"! "+f(T.lines.welcomeBack,{name:rn()}):"");render()};
 $("#enter").onclick=()=>{if(mute){mute=false;audio()}enter()};$("#quiet").onclick=()=>{mute=true;audio();enter()};
 /* ================= v2 features: recipes, favourites, usage, shop pages, articles, community news feed, voice =================
    This block is appended to app.js. It re-defines views (V.*) and adds actions (ACT.*). */
@@ -187,13 +195,13 @@ const sw=R.sweetness.tsp?f(T.result.sugarSome,{tsp:R.sweetness.tsp,type:R.sweetn
 const adn=R.addons.map(x=>A(ADDONS.find(y=>y.id===x).name));
 const meter=(k,v)=>`<div class="lv"><span>${T.result[k]}</span><span class="mt" aria-hidden="true">${[0,1,2,3].map(i=>`<i class="${i<=v?"f":""}"></i>`).join("")}</span><b>${lvl(k,v)}</b></div>`;
 const tags=l=>`<div class="tags">${l.map(x=>`<span class="tag">${x}</span>`).join("")}</div>`;
-return`<section class="slip"><div class="hd"><h2>${A(R.drink.name)}</h2><p>${R.serve==="hot"?T.result.hot:T.result.iced}</p></div><div class="bd">
+return`<div class="stack"><section class="slip"><div class="hd0"><h2>${A(R.drink.name)}</h2><p>${R.serve==="hot"?T.result.hot:T.result.iced}</p></div><div class="bd">
 <h3>${T.result.blend}</h3><div class="mix" aria-hidden="true">${R.blend.map(p=>`<i style="flex:${p.percent}"></i>`).join("")}</div>${R.blend.map((p,i)=>`<div class="pct k${i}"><i class="sq"></i><span>${A(p.bean.name)} <span class="mute">${T.result.species[p.bean.species]}</span></span><b>${p.percent}%</b></div>`).join("")}
 <dl class="facts"><div><dt>${T.result.roast}</dt><dd>${A(ROAST_NAMES[R.roast])}</dd></div><div><dt>${T.result.grind}</dt><dd>${A(GRIND_NAMES[R.grind])}</dd></div><div><dt>المقدار</dt><dd>${d.grams} ${T.result.unit.g} بن<br>${d.waterMl} ${T.result.unit.ml} ميّه</dd></div></dl>
 <h3>طعمها</h3>${meter("acidity",R.profile.acidity)}${meter("body",R.profile.body)}${meter("sweet",R.profile.sweet)}
 <p class="kv"><span>${T.result.aroma}:</span> ${R.aroma.map(x=>A(FAMILIES.find(y=>y.id===x).name)).join("، ")}</p><p class="kv"><span>${T.result.notes}:</span> ${R.notes.map(x=>{const o=FLAVORS.find(y=>y.id===x);return o?A(o.name):x}).join("، ")}</p>
 <h3>التحويجة اللي بتتطحن مع البن</h3>${tw.length?tags(tw.map(t=>`${t.n} ${t.g} جم`))+`<p class="mute">المقادير لكل ١٠٠ جم بن، وبتتطحن معاه قبل التحضير.</p>`:`<p class="mute">من غير تحويجة المرة دي. الطعم اللي اخترته أحلى مع بن صافي.</p>`}</div></section>
-<section class="card"><h3>${T.result.recipe}</h3><ol class="make">${[...steps,...(mk?[mk]:[]),sw,...(adn.length?[f(T.extra.addons,{list:adn.join("، ")})]:[])].map(x=>`<li><span>${x}</span></li>`).join("")}</ol></section>`}
+<section class="card"><h3>${T.result.recipe}</h3><ol class="make">${[...steps,...(mk?[mk]:[]),sw,...(adn.length?[f(T.extra.addons,{list:adn.join("، ")})]:[])].map(x=>`<li><span>${x}</span></li>`).join("")}</ol></section></div>`}
 
 /* ---- opinions: anything the user wants to say, any time; Hadota turns it into taste rules ---- */
 const noteHTML=n=>`<div class="note"><small>${tstr(n.at)}</small>${n.recipe&&findE(n.recipe)?` <a href="#recipe/${n.recipe}"><small>${esc(recipeTitle(findE(n.recipe)))}</small></a>`:""}${n.text?`<p>${esc(n.text)}</p>`:""}${(n.tags||[]).length?`<div class="tags">${n.tags.map(x=>`<span class="tag">${(FEEDBACK_TAGS.find(t=>t.id===x)||{}).ar||x}</span>`).join("")}</div>`:""}${n.acts&&n.acts.length?`<p class="mute">حدوتة سجّل: ${n.acts.map(esc).join("، ")}</p>`:""}</div>`;
@@ -213,14 +221,14 @@ const DGROUP=[["بلدي",d=>d.family==="traditional"],["إسبريسو بالل
 const optBtn=(q,o)=>`<button class="opt ${S.sel.includes(o.id)?"on":""}" data-a="pick" data-id="${esc(o.id)}" ${q.multi?`aria-pressed="${S.sel.includes(o.id)}"`:""}>${q.id==="serve"?ic(o.id):""}<span>${esc(lab(q,o).replace(/\s*[☕🧊]/gu,""))}</span>${q.multi?ic("check"):""}</button>`;
 /* 30+ drinks in one flat list are hard to scan, so they are shown in groups */
 const optsHTML=q=>{const os=q.options(S.ans);if(q.id!=="drink")return os.map(o=>optBtn(q,o)).join("");const g=DGROUP.map(()=>[]);os.forEach(o=>g[DGROUP.findIndex(x=>x[1](drinkById(o.id)))].push(o));return g.map((l,i)=>l.length?`<div class="gh">${DGROUP[i][0]}</div>${l.map(o=>optBtn(q,o)).join("")}`:"").join("")};
-V.ask=()=>{if(!me())return`<div class="narrow"><h2>${T.site.hero.nameLabel}</h2><p class="lead">${T.site.hero.nameRequired}</p><input type="text" id="nm" maxlength="30" autocomplete="given-name" enterkeyhint="go" placeholder="${T.site.hero.namePlaceholder}" aria-label="${T.site.hero.nameLabel}"><button class="btn" data-a="start">${T.site.hero.start}</button></div>`;
+V.ask=()=>{if(!me())return split(`${head(T.site.hero.nameLabel,T.site.hero.nameRequired)}<div class="form"><input type="text" id="nm" maxlength="30" autocomplete="given-name" enterkeyhint="go" placeholder="${T.site.hero.namePlaceholder}" aria-label="${T.site.hero.nameLabel}"><button class="btn" data-a="start">${T.site.hero.start}</button></div>`);
 if(!S.started)reset();
 if(!S.q)return res();
 const q=S.q,n=S.stack.length+1,pc=Math.min(95,n*8);
-return`<div class="qz"><div class="qtop">${S.stack.length?`<button class="back" data-a="back">${ic("back")}رجوع</button>`:""}<div class="bar" role="progressbar" aria-label="تقدمك في الأسئلة" aria-valuenow="${pc}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pc}%"></i></div><span class="mute">${f(T.app.progress,{n})}</span></div>
-<div class="say">${FACE}<div><p id="bb"></p><h2 id="qh" tabindex="-1">${T.q[q.id].ask}</h2></div></div>
+return split(`<div class="qtop">${S.stack.length?`<button class="back" data-a="back">${ic("back")}رجوع</button>`:""}<div class="bar" role="progressbar" aria-label="تقدمك في الأسئلة" aria-valuenow="${pc}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pc}%"></i></div><span class="mute">${f(T.app.progress,{n})}</span></div>
+<div class="say">${FACE}<div><p id="bb" class="sm-only"></p><h2 id="qh" tabindex="-1">${T.q[q.id].ask}</h2></div></div>
 <div class="opts ${q.id==="serve"?"two":""}" id="ops">${optsHTML(q)}</div>
-<div class="qfoot">${q.multi?`<button class="btn" id="ct" data-a="cont" ${S.sel.length?"":"disabled"}>${T.app.continue} <span id="pk">(${S.sel.length} من ${q.max})</span></button>`:""}<button class="btn alt" data-a="vans" ${q.multi?`aria-label="جاوب بصوتك"`:""}>${ic("mic")}${q.multi?"":"جاوب بصوتك"}</button></div></div>`};
+<div class="qfoot">${q.multi?`<button class="btn" id="ct" data-a="cont" ${S.sel.length?"":"disabled"}>${T.app.continue} <span id="pk">(${S.sel.length} من ${q.max})</span></button>`:""}<button class="btn alt" data-a="vans" ${q.multi?`aria-label="جاوب بصوتك"`:""}>${ic("mic")}${q.multi?"":"جاوب بصوتك"}</button></div>`)};
 function uiSel(){document.querySelectorAll("#ops .opt").forEach(b=>{const on=S.sel.includes(b.dataset.id);b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});const pk=$("#pk"),ct=$("#ct");if(pk&&S.q)pk.textContent=`(${S.sel.length} من ${S.q.max})`;if(ct)ct.disabled=!S.sel.length}
 function togglePick(q,id){const ex=["any","none"];if(ex.includes(id))S.sel=[id];else{S.sel=S.sel.filter(x=>!ex.includes(x));if(S.sel.includes(id))S.sel=S.sel.filter(x=>x!==id);else if(S.sel.length<q.max)S.sel=[...S.sel,id];else toast(`آخرك ${q.max}. شيل واحدة عشان تختار دي.`)}uiSel()}
 function listen(cb){const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){toast("المتصفح ده مش بيدعم تسجيل الصوت. جرّب Chrome أو Edge.");return}const r=new R();r.lang="ar-EG";r.interimResults=false;r.maxAlternatives=3;
@@ -228,7 +236,7 @@ function listen(cb){const R=window.SpeechRecognition||window.webkitSpeechRecogni
 
 /* ---- result page ---- */
 function res(){const R=S.R;if(!R)return`<p>…</p>`;const m=me(),e=S.e,rt=e.rating||0;
-return`<div class="say">${FACE}<div><p id="bb"></p><h2 id="qh" tabindex="-1">قهوتك جاهزة</h2></div></div><div class="duo"><div>${recipeCards(R,S.ans)}</div><div>
+return`<div class="say">${FACE}<div><p id="bb" class="sm-only"></p><h2 id="qh" tabindex="-1">قهوتك جاهزة</h2></div></div><div class="split"><div>${recipeCards(R,S.ans)}</div><div class="stack">${stage("mini lg")}
 <section class="card"><h3>${T.extras.rate}</h3><div class="stars" role="group" aria-label="${T.extras.rate}">${[1,2,3,4,5].map(n=>`<button class="star ${n<=rt?"on":""}" data-a="rate" data-n="${n}" aria-label="${n} من 5" aria-pressed="${n===rt}">${ic("star")}</button>`).join("")}</div>${rt?`<p role="status">${T.extras[rt>=4?"thanksHigh":"thanksLow"]}</p>`:""}
 <p class="mute">${R.explored?T.learn.explored+" ":""}${m.model.n?f(T.learn.n,{n:m.model.n}):T.learn.none}</p></section>
 <div class="acts">${favBtn(e)}<button class="btn alt" data-a="share">${ic("share")}${T.extras.share}</button><a class="btn alt" href="#shoplist" data-a="order">${ic("list")}ضيف البن لقايمة التسوق</a><button class="btn" data-a="again">${ic("pot")}جرّب خلطة تانية</button></div>${opinionBox(e)}</div></div>`}
@@ -236,20 +244,20 @@ return`<div class="say">${FACE}<div><p id="bb"></p><h2 id="qh" tabindex="-1">ق�
 /* ---- favourites and recipe pages ---- */
 const recipeRow=e=>`<a class="rrow" href="#recipe/${rid(e)}"><span><b>${esc(recipeTitle(e))}</b><span class="mute">${dstr(e.at)}${e.roast?"، تحميص "+A(ROAST_NAMES[e.roast]):""}${e.rating?`، قيّمتها ${e.rating} من 5`:""}</span></span><span class="chev">${ic("go")}</span></a>`;
 V.favorites=()=>{const u=me();if(!u)return V.ask();const l=(u.favs||[]).map(findE).filter(Boolean).reverse();
-return`<div class="narrow">${backTo("#more","القايمة")}<h2>المفضلة</h2>${l.length?`<div class="list">${l.map(recipeRow).join("")}</div>`:`<div class="card empty"><h3>لسه مفيش وصفات في المفضلة</h3><p class="mute">لما تعجبك خلطة، دوس «ضيف للمفضلة» وهتلاقيها هنا.</p><a class="btn" href="#ask">اعمل خلطة</a></div>`}</div>`};
+return split(`${backTo("#more","القايمة")}${head("المفضلة")}${l.length?`<div class="list">${l.map(recipeRow).join("")}</div>`:`<div class="card empty"><h3>لسه مفيش وصفات في المفضلة</h3><p class="mute">لما تعجبك خلطة، دوس «ضيف للمفضلة» وهتلاقيها هنا.</p><a class="btn" href="#ask">اعمل خلطة</a></div>`}`)};
 V.recipe=()=>{const u=me();if(!u)return V.ask();const e=findE(tid());if(!e)return`<div class="card empty"><h3>الوصفة دي مش موجودة</h3><a class="btn" href="#usage">وصفاتي</a></div>`;const R=hydrate(e);
-return`${backTo("#usage","وصفاتي")}<p class="mute">اتعملت ${tstr(e.at)}</p><div class="duo"><div>${R?recipeCards(R,e.answers||{}):"<p>مقدرتش أرجّع تفاصيل الوصفة.</p>"}</div><div>
-<div class="acts" style="margin-top:.9rem">${favBtn(e)}<a class="btn alt" href="#shoplist" data-a="orderE" data-id="${rid(e)}">${ic("list")}ضيف البن لقايمة التسوق</a></div>${opinionBox(e)}</div></div>`};
+return`${backTo("#usage","وصفاتي")}<p class="mute">اتعملت ${tstr(e.at)}</p><div class="split"><div>${R?recipeCards(R,e.answers||{}):"<p>مقدرتش أرجّع تفاصيل الوصفة.</p>"}</div><div class="stack">
+<div class="acts">${favBtn(e)}<a class="btn alt" href="#shoplist" data-a="orderE" data-id="${rid(e)}">${ic("list")}ضيف البن لقايمة التسوق</a></div>${opinionBox(e)}</div></div>`};
 
 /* ---- usage page (replaces the old profile) ---- */
 function curve(u){const r=u.history.filter(h=>h.rating);if(r.length<2)return`<p class="mute">محتاج وصفتين متقيّمتين على الأقل عشان يظهر المنحنى.</p>`;
 const W=300,H=130,px=i=>20+i*(W-40)/(r.length-1),py=v=>H-20-(v-1)*(H-40)/4;
 return`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="منحنى رضاك عن الخلطات">${[1,2,3,4,5].map(v=>`<line x1="20" x2="${W-20}" y1="${py(v)}" y2="${py(v)}" stroke="var(--line)"/><text x="4" y="${py(v)+4}" font-size="9" fill="var(--mute)">${v}</text>`).join("")}<polyline fill="none" stroke="var(--link)" stroke-width="2.5" points="${r.map((h,i)=>px(i).toFixed(1)+","+py(h.rating).toFixed(1)).join(" ")}"/>${r.map((h,i)=>`<circle cx="${px(i).toFixed(1)}" cy="${py(h.rating).toFixed(1)}" r="3.5" fill="var(--link)"/>`).join("")}</svg>`}
 V.usage=()=>{const u=me();if(!u)return V.ask();const rl=ruleLines(u.prefs),notes=[...(u.notes||[])].reverse(),hist=[...u.history].reverse();
-return`<h2>وصفاتي وذوقي</h2><div class="stats"><div><b>${u.history.length}</b>وصفة</div><div><b>${notes.length}</b>رأي</div><div><b>${(u.favs||[]).length}</b>مفضلة</div></div>
-<div class="duo"><div><h3>وصفاتك</h3>${hist.length?`<div class="list">${hist.map(recipeRow).join("")}</div>`:`<div class="card empty"><p class="mute">لسه مفيش وصفات.</p></div>`}<a class="btn" href="#ask" data-a="fresh">${ic("pot")}اعمل خلطة جديدة</a>
+return`${head("وصفاتي وذوقي","",`<a class="btn sm" href="#ask" data-a="fresh">${ic("pot")}اعمل خلطة جديدة</a>`)}<div class="stats"><div><b>${u.history.length}</b>وصفة</div><div><b>${notes.length}</b>رأي</div><div><b>${(u.favs||[]).length}</b>مفضلة</div></div>
+<div class="split"><div><h3>وصفاتك</h3>${hist.length?`<div class="list">${hist.map(recipeRow).join("")}</div>`:`<div class="card empty"><p class="mute">لسه مفيش وصفات.</p></div>`}
 <section class="sec"><h3>آراؤك وتعليقاتك</h3>${notes.length?notes.map(noteHTML).join(""):`<p class="mute">لسه مكتبتش آراء.</p>`}</section><div id="act"></div></div>
-<div><section class="card"><h3>حدوتة لاحظ إيه على ذوقك</h3>${rl.length?`<ul>${rl.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:`<p class="mute">لسه مفيش ملاحظات. قيّم خلطة أو اكتب رأيك، وهتلاقي هنا اللي حدوتة فهمه.</p>`}</section>
+<div class="stack"><section class="card"><h3>حدوتة لاحظ إيه على ذوقك</h3>${rl.length?`<ul>${rl.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:`<p class="mute">لسه مفيش ملاحظات. قيّم خلطة أو اكتب رأيك، وهتلاقي هنا اللي حدوتة فهمه.</p>`}</section>
 <section class="card"><h3>منحنى رضاك عن الخلطات</h3>${curve(u)}</section>${opinionBox(null)}</div></div>`};
 V.profile=V.usage;
 function loadAct(){const el=$("#act");if(!el||!ACCT)return;Backend.myActivity().then(a=>{const e2=$("#act");if(!e2)return;
@@ -257,9 +265,9 @@ function loadAct(){const el=$("#act");if(!el||!ACCT)return;Backend.myActivity().
 
 /* ---- menu ---- */
 V.more=()=>{const u=me(),row=(h,i,l,n)=>`<a class="row" href="${h}">${ic(i)}<span>${l}</span>${n?`<span class="n">${n}</span>`:""}${ic("go")}</a>`,sw=(a,l,on)=>`<button class="row" role="switch" aria-checked="${on}" data-a="${a}"><span>${l}</span><i class="sw"></i></button>`;
-return`<div class="narrow"><h2>القايمة</h2><div class="list">${row("#favorites","heart","المفضلة",u&&(u.favs||[]).length)}${row("#shoplist","list","قايمة التسوق",u&&(u.bag||[]).length)}${row("#usage","chart","وصفاتي وذوقي <span class='mute'>استخدامي ونشاطي</span>")}${row("#chat","talk","اسأل حدوتة عن القهوة")}${row("#account","user",ACCT?esc(ACCT.name):"سجّل دخول أو اعمل حساب")}</div>
-<h3 class="sec">${T.app.settings}</h3><div class="list">${sw("mute","الصوت"+(VM?"":`<span class="mute">صوت حدوتة المسجّل لسه مش متاح، فكلامه بيظهر مكتوب</span>`),!mute)}<div class="row"><span><label for="vl">${T.app.ambience}</label><input type="range" min="0" max="100" value="${vol*100}" id="vl"></span></div>${sw("theme","الوضع الليلي",isDark())}${sw("big",T.app.largeText,!!UI.big)}${window._ip?`<button class="row" data-a="install">${ic("down")}<span>ثبّت حدوتة على جهازك</span></button>`:""}</div>
-${u?`<div class="list"><button class="row" data-a="out">${ic("user")}<span>مش ${nm()}؟ غيّر الاسم<span class="mute">وصفات ${nm()} هتفضل محفوظة على الجهاز</span></span></button><button class="row" data-a="wipe">${ic("trash")}<span>امسح وصفاتي وبيانات ذوقي<span class="mute">${ACCT?"من الجهاز ومن حسابك":"من الجهاز ده"}</span></span></button></div>`:""}</div>`};
+return`${head("القايمة")}<div class="split even"><div class="list">${row("#favorites","heart","المفضلة",u&&(u.favs||[]).length)}${row("#shoplist","list","قايمة التسوق",u&&(u.bag||[]).length)}${row("#usage","chart","وصفاتي وذوقي <span class='mute'>استخدامي ونشاطي</span>")}${row("#chat","talk","اسأل حدوتة عن القهوة")}${row("#account","user",ACCT?esc(ACCT.name):"سجّل دخول أو اعمل حساب")}</div>
+<div><h3>${T.app.settings}</h3><div class="stack"><div class="list">${sw("mute","الصوت"+(VM?"":`<span class="mute">صوت حدوتة المسجّل لسه مش متاح، فكلامه بيظهر مكتوب</span>`),!mute)}<div class="row"><span><label for="vl">${T.app.ambience}</label><input type="range" min="0" max="100" value="${vol*100}" id="vl"></span></div>${sw("theme","الوضع الليلي",isDark())}${sw("big",T.app.largeText,!!UI.big)}${window._ip?`<button class="row" data-a="install">${ic("down")}<span>ثبّت حدوتة على جهازك</span></button>`:""}</div>
+${u?`<div class="list"><button class="row" data-a="out">${ic("user")}<span>مش ${nm()}؟ غيّر الاسم<span class="mute">وصفات ${nm()} هتفضل محفوظة على الجهاز</span></span></button><button class="row" data-a="wipe">${ic("trash")}<span>امسح وصفاتي وبيانات ذوقي<span class="mute">${ACCT?"من الجهاز ومن حسابك":"من الجهاز ده"}</span></span></button></div>`:""}</div></div></div>`};
 
 /* ---- shop: browse, product pages, shopping list (the shop itself is not open yet) ---- */
 const SHOPWARN=`<div class="warn">${ic("info")}<div><b>المتجر لسه مش جاهز للشراء</b><p>اتفرج على البن وضيف اللي يعجبك لقايمة التسوق، وانسخها وخدها معاك لأي محل بن.</p></div></div>`;
@@ -267,22 +275,23 @@ const roasts=b=>`<div class="rst" aria-label="التحميص المتاح">${b.r
 const noteTags=l=>`<div class="tags">${l.map(x=>{const o=FLAVORS.find(y=>y.id===x);return`<span class="tag">${o?A(o.name):x}</span>`}).join("")}</div>`;
 let SPF="arabica";
 V.shop=()=>{const u=me(),bag=u?u.bag||[]:[];
-return`<h2>أنواع البن</h2>${SHOPWARN}<a class="btn alt sm" href="#shoplist">${ic("list")}قايمة التسوق (${bag.length})</a>
+return`${head("أنواع البن","",`<a class="btn alt sm" href="#shoplist">${ic("list")}قايمة التسوق (${bag.length})</a>`)}
 <div class="tabs" role="group" aria-label="نوع البن">${["arabica","robusta","liberica","excelsa"].map(sp=>`<button class="tab ${SPF===sp?"on":""}" data-a="spf" data-t="${sp}" aria-pressed="${SPF===sp}">${T.result.species[sp]}</button>`).join("")}</div>
-<div class="grid">${BEANS.filter(b=>b.species===SPF).map(b=>`<div class="card bean"><h3><a href="#product/${b.id}">${A(b.name)}</a></h3><span class="mute">${A(b.origin)}</span>${roasts(b)}${noteTags(b.notes.slice(0,3))}<div class="acts"><a class="btn alt sm" href="#product/${b.id}">التفاصيل</a>${bagBtn(b,bag,"sm")}</div></div>`).join("")}</div>`};
+<div class="grid">${BEANS.filter(b=>b.species===SPF).map(b=>`<div class="card bean"><h3><a href="#product/${b.id}">${A(b.name)}</a></h3><span class="mute">${A(b.origin)}</span>${roasts(b)}${noteTags(b.notes.slice(0,3))}<div class="acts"><a class="btn alt sm" href="#product/${b.id}">التفاصيل</a>${bagBtn(b,bag,"sm")}</div></div>`).join("")}</div><div class="sec">${SHOPWARN}</div>`};
 const bagBtn=(b,bag,c="")=>bag.includes(b.id)?`<button class="btn alt ${c}" data-a="unbag" data-id="${b.id}">${ic("check")}في القايمة</button>`:`<button class="btn ${c}" data-a="bag" data-id="${b.id}">${ic("plus")}ضيف للقايمة</button>`;
 V.product=()=>{const b=BEANS.find(x=>x.id===tid());if(!b)return`<div class="card empty"><h3>البن ده مش موجود</h3><a class="btn" href="#shop">كل أنواع البن</a></div>`;const bag=(me()&&me().bag)||[],m=(l,v,t)=>`<div class="lv"><span>${l}</span><span class="mt" aria-hidden="true">${[0,1,2,3].map(i=>`<i class="${i<=v?"f":""}"></i>`).join("")}</span><b>${t}</b></div>`;
-return`<div class="narrow">${backTo("#shop","أنواع البن")}<section class="slip"><div class="hd"><h2>${A(b.name)}</h2><p>${A(b.origin)}، ${T.result.species[b.species]}</p></div><div class="bd">
+const more=BEANS.filter(x=>x.id!==b.id&&x.species===b.species&&x.aroma.some(y=>b.aroma.includes(y))).slice(0,3);
+return`${backTo("#shop","أنواع البن")}<div class="split"><section class="slip"><div class="hd0"><h2>${A(b.name)}</h2><p>${A(b.origin)}، ${T.result.species[b.species]}</p></div><div class="bd">
 <h3>طعمه</h3>${m(T.result.acidity,b.acidity,lvl("acidity",b.acidity))}${m(T.result.body,b.body,lvl("body",b.body))}${m(T.result.sweet,b.sweet,lvl("sweet",b.sweet))}${m("الكافيين",b.caffeine,["قليل","متوسط","عالي","عالي جداً"][b.caffeine]||"—")}
-${noteTags(b.notes)}<p class="kv"><span>${T.result.aroma}:</span> ${b.aroma.map(x=>A(FAMILIES.find(y=>y.id===x).name)).join("، ")}</p><h3>التحميص المتاح</h3>${roasts(b)}
-${bagBtn(b,bag)}</div></section><div class="warn">${ic("info")}<div><b>المتجر لسه مش جاهز للشراء</b><p>الوصف الكامل: لسه جاي، ومعاه الصور والأسعار.</p></div></div></div>`};
+${noteTags(b.notes)}<p class="kv"><span>${T.result.aroma}:</span> ${b.aroma.map(x=>A(FAMILIES.find(y=>y.id===x).name)).join("، ")}</p><h3>التحميص المتاح</h3>${roasts(b)}</div></section><div class="stack">${bagBtn(b,bag)}<div class="warn">${ic("info")}<div><b>المتجر لسه مش جاهز للشراء</b><p>الوصف الكامل: لسه جاي، ومعاه الصور والأسعار.</p></div></div>${more.length?`<div><h3>أنواع قريبة منه</h3><div class="list">${more.map(x=>`<a class="rrow" href="#product/${x.id}"><span><b>${A(x.name)}</b><span class="mute">${A(x.origin)}</span></span><span class="chev">${ic("go")}</span></a>`).join("")}</div></div>`:""}</div></div>`};
 V.shoplist=()=>{const u=me(),bag=u?u.bag||[]:[];
-return`<div class="narrow">${backTo("#shop","أنواع البن")}<h2>قايمة التسوق</h2>${bag.length?`<div class="list">${bag.map(id=>`<div class="rrow"><span><a href="#product/${id}"><b>${beanName(id)}</b></a></span><button class="btn alt sm" data-a="unbag" data-id="${id}" aria-label="شيل ${beanName(id)}">${T.shop.remove}</button></div>`).join("")}</div><button class="btn" data-a="copy">انسخ القايمة</button>${SHOPWARN}`:`<div class="card empty"><h3>القايمة فاضية</h3><p class="mute">ضيف البن اللي يعجبك وارجعله هنا.</p><a class="btn" href="#shop">اتفرج على البن</a></div>`}</div>`};
+return split(`${backTo("#shop","أنواع البن")}${head("قايمة التسوق")}${bag.length?`<div class="stack"><div class="list">${bag.map(id=>`<div class="rrow"><span><a href="#product/${id}"><b>${beanName(id)}</b></a></span><button class="btn alt sm" data-a="unbag" data-id="${id}" aria-label="شيل ${beanName(id)}">${T.shop.remove}</button></div>`).join("")}</div><button class="btn" data-a="copy">انسخ القايمة</button>${SHOPWARN}</div>`:`<div class="card empty"><h3>القايمة فاضية</h3><p class="mute">ضيف البن اللي يعجبك وارجعله هنا.</p><a class="btn" href="#shop">اتفرج على البن</a></div>`}`)};
 
 /* ---- blog: every article has its own page ---- */
-V.blog=()=>`<div class="narrow"><h2>${T.blog.title}</h2><p class="lead">${T.blog.sub}</p><div class="list">${ARTICLES.map(a=>`<a class="rrow" href="#article/${a.id}"><span><b>${A(a.title)}</b><span class="mute">${f(T.blog.min,{n:a.minutes})}</span></span><span class="chev">${ic("go")}</span></a>`).join("")}</div></div>`;
+const APIC=["bag","star","pot","list","hot"];
+V.blog=()=>`${head(T.blog.title,T.blog.sub)}<div class="arts">${ARTICLES.map((a,i)=>`<a class="art" href="#article/${a.id}"><span class="pic">${ic(APIC[i%APIC.length])}</span><span class="t"><h3>${A(a.title)}</h3><span class="mute">${f(T.blog.min,{n:a.minutes})}</span></span></a>`).join("")}</div>`;
 V.article=()=>{const i=ARTICLES.findIndex(x=>x.id===tid()),a=ARTICLES[i];if(!a)return`<div class="card empty"><h3>المقال مش موجود</h3><a class="btn" href="#blog">كل المقالات</a></div>`;
-return`<div class="narrow">${backTo("#blog",T.blog.title)}<article class="card read"><h2>${A(a.title)}</h2><p class="mute">${f(T.blog.min,{n:a.minutes})}</p>${a.body.ar.map(p=>`<p>${f(p.replace(/\{hours\}/g,HOURS))}</p>`).join("")}</article>${ARTICLES[i+1]?`<div class="list"><a class="rrow" href="#article/${ARTICLES[i+1].id}"><span><span class="mute">المقال الجاي</span><b>${A(ARTICLES[i+1].title)}</b></span><span class="chev">${ic("go")}</span></a></div>`:""}</div>`};
+return`${backTo("#blog",T.blog.title)}<div class="split"><article class="card read"><h2>${A(a.title)}</h2><p class="mute">${f(T.blog.min,{n:a.minutes})}</p>${a.body.ar.map(p=>`<p>${f(p.replace(/\{hours\}/g,HOURS))}</p>`).join("")}</article><div class="sticky"><h3>مقالات تانية</h3><div class="list">${ARTICLES.filter(x=>x!==a).map(x=>`<a class="rrow" href="#article/${x.id}"><span><b>${A(x.title)}</b><span class="mute">${f(T.blog.min,{n:x.minutes})}</span></span><span class="chev">${ic("go")}</span></a>`).join("")}</div></div></div>`};
 
 /* ---- community: news feed (آخر الأخبار) for everybody + member-approved tables ---- */
 
@@ -297,7 +306,7 @@ const avatar=(n,id)=>`<span class="av" aria-hidden="true" style="background:${HU
 const seatDots=t=>`<div class="seats" aria-hidden="true">${Array.from({length:t.cap},(_,i)=>`<i class="${i<t.n?"f":""}"></i>`).join("")}</div>`;
 const reqBtns=t=>t.myReq==="pending"?`<p>طلبك مستني موافقة كل الأعضاء.</p><button class="btn alt sm" data-a="creq" data-id="${t.id}">الغي الطلب</button>`:t.myReq==="rejected"?`<p>الطلب اترفض.</p><button class="btn alt sm" data-a="creq" data-id="${t.id}">امسح الطلب</button>`:`<button class="btn sm" data-a="rjoin" data-id="${t.id}" ${t.cap-t.n>0?"":"disabled"}>اطلب الانضمام</button>`;
 const tcard=t=>{const m=mine(t),free=t.cap-t.n;
-return`<div class="card"><h3>${esc(t.title)}</h3><span class="mute">${[t.vibe,t.when].filter(Boolean).map(esc).join("، ")}</span>${!m&&scoreT(t)>0?` <span class="tag">قريبة من ذوقك</span>`:""}${seatDots(t)}<p>${free>0?(free===1?"فاضل مكان واحد":"فاضل "+free+" أماكن")+" من "+t.cap:"الترابيزة كاملة"}</p>
+return`<div class="card tcard"><h3>${esc(t.title)}</h3><span class="mute">${[t.vibe,t.when].filter(Boolean).map(esc).join("، ")}</span>${!m&&scoreT(t)>0?` <span class="tag">قريبة من ذوقك</span>`:""}${seatDots(t)}<p>${free>0?(free===1?"فاضل مكان واحد":"فاضل "+free+" أماكن")+" من "+t.cap:"الترابيزة كاملة"}</p>
 ${m?`<p class="mute">${t.members.map(x=>esc(x.name)).join("، ")}</p>${t.pending.length?`<p><span class="dot">${t.pending.length}</span> طلب انضمام مستني ردك</p>`:""}<div class="acts"><a class="btn sm" href="#table/${t.id}">افتح الترابيزة</a><button class="btn alt sm" data-a="leave" data-id="${t.id}">سيب الترابيزة</button></div>`:reqBtns(t)}
 ${t.host===ACCT.id?`<button class="btn alt sm danger" data-a="rmtable" data-id="${t.id}">امسح الترابيزة</button>`:""}</div>`};
 const tsec=(h,l)=>l.length?`<section class="sec"><h3>${h}</h3><div class="grid">${l.map(tcard).join("")}</div></section>`:"";
@@ -320,25 +329,28 @@ const composer=tbl=>`<div class="card compose"><textarea id="pt" rows="2" maxlen
 const paOpts=()=>`<option value="">للكل</option>${TB.filter(mine).map(t=>`<option value="${t.id}">ترابيزة: ${esc(t.title)}</option>`).join("")}`;
 const tabs=(cur,list,act)=>`<div class="tabs" role="group">${list.map(([k,l])=>`<button class="tab ${cur===k?"on":""}" data-a="${act}" data-t="${k}" aria-pressed="${cur===k}">${l}</button>`).join("")}</div>`;
 let NT=false;
-function tabTables(){return`<details class="card" id="nt" ${NT||!TB.length?"open":""}><summary>افتح ترابيزة جديدة</summary><label class="fl" for="tt">اسم الترابيزة</label><input type="text" id="tt" maxlength="60" placeholder="مثلاً: تركي بالهيل"><label class="fl" for="tv">نوع القعدة</label><select id="tv"><option>قعدة هادية</option><option>قهوة مختصة</option><option>تذوق وكبّينج</option><option>تركي وتحويجة</option><option>شباب وألعاب</option></select><label class="fl" for="tw">الميعاد</label><input type="text" id="tw" maxlength="60" placeholder="مثلاً: الخميس 9 مساءً"><label class="fl" for="tc">عدد الأماكن</label><select id="tc">${[2,3,4,5,6,8,10,12].map(n=>`<option ${n===6?"selected":""}>${n}</option>`).join("")}</select><button class="btn" data-a="mk">افتح الترابيزة</button></details>
-<div id="tp">${tph()}</div><div id="tl">${tl()}</div>`}
-V.community=()=>{const C=T.community;if(Backend.kind==="local"||(ACCT&&ACCT.id==="local"))return setupCard();if(!ACCT)return`<div class="narrow"><h2>${T.nav.community}</h2><p class="lead">${C.tagline}</p><div class="card empty"><h3>ادخل بحسابك</h3><p class="mute">الحساب بيخلي باقي الأعضاء يعرفوا اسمك لما تنشر أو تقعد على ترابيزة.</p><a class="btn" href="#account">سجّل دخول أو اعمل حساب</a></div>${chall()}</div>`;
-return`<div class="${CT==="feed"?"narrow":""}">${communityStatus()}<h2>${T.nav.community}</h2>${tabs(CT,[["feed","آخر الأخبار"],["tables","الترابيزات"]],"ctab")}${CT==="feed"?`${composer(null)}${chall()}<div id="fd">${feedHTML()}</div>`:tabTables()}</div>`};
+function newTable(){return`<details class="card" id="nt" ${NT||!TB.length||wide()?"open":""}><summary>افتح ترابيزة جديدة</summary><label class="fl" for="tt">اسم الترابيزة</label><input type="text" id="tt" maxlength="60" placeholder="مثلاً: تركي بالهيل"><label class="fl" for="tv">نوع القعدة</label><select id="tv"><option>قعدة هادية</option><option>قهوة مختصة</option><option>تذوق وكبّينج</option><option>تركي وتحويجة</option><option>شباب وألعاب</option></select><label class="fl" for="tw">الميعاد</label><input type="text" id="tw" maxlength="60" placeholder="مثلاً: الخميس 9 مساءً"><label class="fl" for="tc">عدد الأماكن</label><select id="tc">${[2,3,4,5,6,8,10,12].map(n=>`<option ${n===6?"selected":""}>${n}</option>`).join("")}</select><button class="btn" data-a="mk">افتح الترابيزة</button></details>`}
+V.community=()=>{const C=T.community;if(Backend.kind==="local"||(ACCT&&ACCT.id==="local"))return setupCard();if(!ACCT)return split(`${head(T.nav.community,C.tagline)}<div class="stack"><div class="card empty"><h3>ادخل بحسابك</h3><p class="mute">الحساب بيخلي باقي الأعضاء يعرفوا اسمك لما تنشر أو تقعد على ترابيزة.</p><a class="btn" href="#account">سجّل دخول أو اعمل حساب</a></div>${chall()}</div>`);
+const ct=tabs(CT,[["feed","آخر الأخبار"],["tables","الترابيزات"]],"ctab");
+return`${communityStatus()}${head(T.nav.community)}<div class="split">${CT==="feed"?`<div>${ct}${composer(null)}<div class="sm-only" style="margin-top:1rem">${chall()}</div><div id="fd">${feedHTML()}</div></div><aside class="lg sticky"><div class="stack">${chall()}<div><h3>ترابيزاتك</h3><div id="myt">${myTables()}</div></div></div></aside>`
+:`<div>${ct}<div class="sm-only" style="margin-bottom:1.500rem">${wide()?"":newTable()}</div><div id="tp">${tph()}</div><div id="tl">${tl()}</div></div><aside class="lg sticky">${wide()?newTable():""}</aside>`}</div>`};
+const myTables=()=>{const l=TB.filter(mine);return l.length?`<div class="list">${l.map(t=>`<a class="rrow" href="#table/${t.id}"><span><b>${esc(t.title)}</b><span class="mute">${t.n} من ${t.cap}</span></span>${t.pending.length?`<span class="dot">${t.pending.length}</span>`:""}<span class="chev">${ic("go")}</span></a>`).join("")}</div>`:`<div class="card"><p class="mute">لسه مش قاعد على ترابيزة.</p><button class="btn alt sm" data-a="ctab" data-t="tables">شوف الترابيزات</button></div>`};
 const mpInner=t=>`<h3>الأعضاء (${t.n} من ${t.cap})</h3><div class="list">${t.members.map(m=>`<div class="row">${avatar(m.name,m.id)}<span>${esc(m.name)}</span>${m.id===t.host?`<span class="n">صاحب الترابيزة</span>`:""}</div>`).join("")}</div><section class="sec"><h3>طلبات الانضمام</h3><p class="mute">أي حد جديد لازم كل الأعضاء يوافقوا عليه.</p>${t.pending.length?t.pending.map(r=>{const yes=Object.values(r.votes).filter(v=>v===true).length,my=r.votes[ACCT.id];return`<div class="card"><div class="phd">${avatar(r.name,r.uid)}<div><b>${esc(r.name)}</b><small>وافق ${yes} من ${t.n}</small></div></div>${my===undefined?`<div class="acts" style="margin-top:.8rem"><button class="btn sm" data-a="vote" data-id="${t.id}" data-u="${r.uid}" data-v="1">أوافق</button><button class="btn alt sm" data-a="vote" data-id="${t.id}" data-u="${r.uid}" data-v="0">أرفض</button></div>`:`<p class="mute">${my?"انت وافقت.":"انت رفضت."}</p>`}</div>`}).join(""):`<p class="mute">مفيش طلبات دلوقتي.</p>`}</section>`;
 const tableHead=t=>`<h2>${esc(t.title)}</h2><p class="mute">${[t.vibe,t.when].filter(Boolean).map(esc).join("، ")}</p>`;
+const tside=t=>`<h3>${t.n} من ${t.cap} قاعدين</h3>${seatDots(t)}${t.members.map(m=>`<div class="phd" style="margin-top:.750rem">${avatar(m.name,m.id)}<div><b>${esc(m.name)}</b>${m.id===t.host?`<small>صاحب الترابيزة</small>`:""}</div></div>`).join("")}`;
 V.table=()=>{if(!ACCT)return V.community();const t=TB.find(x=>x.id===tid()),back=backTo("#community","الترابيزات",'data-a="ctab" data-t="tables"'),status=communityStatus();
- if(!t){TBK="n";return`<div class="narrow">${back}${status}<p class="mute">بندوّر على الترابيزة…</p></div>`}
- const head=`<div id="th">${tableHead(t)}</div>`;
- if(!mine(t)){TBK="o";return`<div class="narrow">${back}${status}${head}${seatDots(t)}<div class="card"><h3>الترابيزة دي للأعضاء بس</h3><p class="mute">الشات والمنشورات بيظهروا للأعضاء. ابعت طلب انضمام، ولما كل الأعضاء يوافقوا هتقعد معاهم.</p>${reqBtns(t)}</div></div>`}
+ if(!t){TBK="n";return split(`${back}${status}<p class="mute">بندوّر على الترابيزة…</p>`)}
+ const hd=`<div id="th" class="ph"><div>${tableHead(t)}</div></div>`;
+ if(!mine(t)){TBK="o";return split(`${back}${status}${hd}${seatDots(t)}<div class="card"><h3>الترابيزة دي للأعضاء بس</h3><p class="mute">الشات والمنشورات بيظهروا للأعضاء. ابعت طلب انضمام، ولما كل الأعضاء يوافقوا هتقعد معاهم.</p>${reqBtns(t)}</div>`)}
  TBK="m";const body=TT==="chat"?`<div class="chat" id="msgs">${msgsHTML()}</div><div class="crow"><textarea id="mi" rows="1" maxlength="500" placeholder="اكتب رسالتك" aria-label="رسالتك"></textarea><button class="btn" data-a="sendm">ابعت</button></div>`:TT==="feed"?`${composer(t.id)}<div id="fd">${feedHTML()}</div>`:`<div id="mp">${mpInner(t)}</div>`;
- return`<div class="narrow">${back}${status}${head}${tabs(TT,[["chat","الشات"],["feed","المنشورات"],["members",`الأعضاء${t.pending.length?` <span class="dot">${t.pending.length}</span>`:""}`]],"ttab")}${body}</div>`};
+ return`${back}${status}${hd}<div class="split"><div>${tabs(TT,[["chat","الشات"],["feed","المنشورات"],["members",`الأعضاء${t.pending.length?` <span class="dot">${t.pending.length}</span>`:""}`]],"ttab")}${body}</div><aside class="lg card sticky" id="tha">${tside(t)}</aside></div>`};
 
 /* subscriptions: one slot per kind, so re-subscribing one never kills another */
 function sub(k,un){SUB[k]&&SUB[k]();SUB[k]=un}
 function unsubAll(){Object.values(SUB).forEach(u=>u&&u());SUB={};Object.values(CMW).forEach(u=>u&&u());CMW={};OC={};FW&&FW();FW=null}
 const watchT=()=>sub("t",Backend.watchTables(l=>{clearCommunityError("tables");TB=l;
- if(page()==="table"){const t=TB.find(x=>x.id===tid()),key=t?(mine(t)?"m":"o"):"n";if(key!==TBK){render();return}if(t){const h=$("#th");if(h)h.innerHTML=tableHead(t);const mp=$("#mp");if(mp)mp.innerHTML=mpInner(t)}}
- const e=$("#tl");if(e)e.innerHTML=tl();if(!Backend.topics)TP=topicsLocal();const pp=$("#tp");if(pp)pp.innerHTML=tph();
+ if(page()==="table"){const t=TB.find(x=>x.id===tid()),key=t?(mine(t)?"m":"o"):"n";if(key!==TBK){render();return}if(t){const h=$("#th");if(h)h.innerHTML=`<div>${tableHead(t)}</div>`;const mp=$("#mp");if(mp)mp.innerHTML=mpInner(t)}}
+ const e=$("#tl");if(e)e.innerHTML=tl();const my=$("#myt");if(my)my.innerHTML=myTables();const ta=$("#tha");if(ta&&page()==="table"){const t=TB.find(x=>x.id===tid());if(t)ta.innerHTML=tside(t)}if(!Backend.topics)TP=topicsLocal();const pp=$("#tp");if(pp)pp.innerHTML=tph();
  const sel=$("#pa");if(sel&&page()==="community"){const v=sel.value;sel.innerHTML=paOpts();sel.value=v}},e=>showCommunityError("tables",e)));
 const watchM=()=>sub("m",Backend.watchMessages(tid(),l=>{clearCommunityError("messages");MS=l;const e=$("#msgs");if(e){const at=!e.dataset.r||e.scrollTop+e.clientHeight>=e.scrollHeight-40;e.dataset.r=1;e.innerHTML=msgsHTML();if(at)e.scrollTop=e.scrollHeight}},e=>showCommunityError("messages",e)));
 const watchF=scope=>{FS=scope;FW&&FW();FW=Backend.watchFeed(scope,l=>{clearCommunityError("feed");FEED=l;updF()},e=>showCommunityError("feed",e))};
@@ -355,20 +367,20 @@ function render(){const p=page(),k=V[p]?p:"home";
  $("#top").innerHTML=NAV.map(n=>`<a href="#${n[0]}" class="${n[0]===nav?"on":""}" ${n[0]===nav?`aria-current="page"`:""}>${n[1]}</a>`).join("");
  $("#tabs").innerHTML=NAV.map(n=>`<a href="#${n[0]}" class="${n[0]===nav?"on":""} ${n[0]==="ask"?"mid":""}" ${n[0]===nav?`aria-current="page"`:""}><span>${ic(n[2])}</span>${n[1]}</a>`).join("");
  if(k==="table"&&tid()!==LASTT){LASTT=tid();TT="chat"}
- unsubAll();$("#view").innerHTML=V[k]();talk(false);
+ unsubAll();$("#view").innerHTML=V[k]();talk(false);Hadota.place();
  if(ACCT&&k==="community"){watchT();loadTopics();if(CT==="feed")watchF({table:null})}
  if(ACCT&&k==="table"){watchT();const t=TB.find(x=>x.id===tid());if(t&&mine(t)){if(TT==="chat")watchM();if(TT==="feed")watchF({table:t.id})}}
  if(k==="usage")loadAct();
  for(const[id,go]of[["#mi","sendm"],["#ci","send"],["#nm","start"],["#ap","signin"]]){const el=$(id);if(el)el.onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();ACT[go]()}}}
  const nt=$("#nt");if(nt)nt.ontoggle=()=>{NT=nt.open};const cl=$("#chl");if(cl)cl.scrollTop=cl.scrollHeight;
- const b=$("#bb");
+ const b=wide()&&["ask"].includes(k)&&$("#hb")||$("#bb");   // on wide screens he says it himself
  if(b&&S.q&&k==="ask"){const q=S.q;if(S.saidQ!==q.id){const first=!S.saidQ;S.saidQ=q.id;const ask=T.q[q.id].ask;S.line=first?f(T.lines.intro,{name:rn()}):T.callouts[Math.floor(Math.random()*T.callouts.length)].replace("{{name}}",rn()).trim();say(S.line+" "+ask,b,S.line.replace(/،$/,""));newStep()}else b.textContent=S.line.replace(/،$/,"")}
  if(b&&!S.q&&S.R&&k==="ask"){if(S.saidR!==S.e.id){S.saidR=S.e.id;S.line=T.cheers[Math.floor(Math.random()*2)];say(f(T.result.intro,{name:rn()})+" "+S.line,b,S.line);newStep()}else b.textContent=S.line}
- const hb=$("#hb");if(hb&&!hb.textContent&&window._greet){say(window._greet,hb);window._greet=0}
+ const hb=$("#hb");if(hb&&hb!==b&&!hb.textContent&&window._greet){say(window._greet,hb);window._greet=0}
  const vl=$("#vl");if(vl)vl.oninput=()=>{vol=vl.value/100;audio()}}
 /* a new question or a result starts at the top, with focus on its heading (keyboard and screen readers) */
-function newStep(){const v=$("#view"),h=$("#qh");v.scrollTop=0;if(h)h.focus({preventScroll:true})}
-let RT=location.hash;addEventListener("hashchange",()=>{if(location.hash==="#ask"&&RT==="#ask")return;RT=location.hash;render();$("#view").scrollTop=0});
+function newStep(){const h=$("#qh");scrollTo(0,0);if(S.R&&!S.q)Hadota.react("party");if(h)h.focus({preventScroll:true})}
+let RT=location.hash;addEventListener("hashchange",()=>{if(location.hash==="#ask"&&RT==="#ask")return;RT=location.hash;render();scrollTo(0,0)});
 
 /* ---- actions ---- */
 Object.assign(ACT,{
