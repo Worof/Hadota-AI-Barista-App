@@ -14,6 +14,9 @@ window.claude={use:async n=>{if(n==='user')return{id:async()=>window.__uid};if(n
 window.__says=[];window.__spoken=[];
 Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{getVoices:()=>[],cancel(){},speak(u){window.__spoken.push(u.text)}}});
 """ % uid
+def isolate(ctx):
+    """Never talk to the real Supabase project from tests: empty config, so the in-memory preview backend is used."""
+    ctx.route("**/config.js", lambda r: r.fulfill(status=200, content_type="application/javascript", body="window.HADOTA_CONFIG = {};")); return ctx
 res = []; errs = []
 def chk(name, ok, extra=""):
     print(("PASS " if ok else "FAIL ") + name + (f"  [{extra}]" if extra else "")); res.append(bool(ok))
@@ -42,7 +45,7 @@ def tab(pg, hashv):
     pg.evaluate(f"location.hash='{hashv}'"); pg.wait_for_timeout(500)
 try:
     with sync_playwright() as p:
-        b = p.chromium.launch(); ctx = b.new_context(viewport={"width": 420, "height": 900}); ctx.grant_permissions([])
+        b = p.chromium.launch(); ctx = isolate(b.new_context(viewport={"width": 420, "height": 900})); ctx.grant_permissions([])
         # ---------- single user: ask flow, recipes, favourites, opinions, usage, shop, blog ----------
         pg = ctx.new_page(); pg.on("pageerror", lambda e: errs.append(str(e))); pg.add_init_script(STUB("solo"))
         pg.add_init_script("window.SpeechRecognition=function(){this.start=()=>setTimeout(()=>this.onresult({results:[[{transcript:'عايزها سخنة'}]]}),10)};")
@@ -99,7 +102,7 @@ try:
         chk("the device voice was never used", pg.evaluate("window.__spoken.length")==0)
         pg.close()
         # ---------- recorded voice clips ----------
-        ctxv = b.new_context(); pg = ctxv.new_page(); pg.add_init_script(STUB("v1"))
+        ctxv = isolate(b.new_context()); pg = ctxv.new_page(); pg.add_init_script(STUB("v1"))
         pg.add_init_script("window.__audio=[];window.Audio=function(s){this.src=s;window.__audio.push(s);this.play=()=>{setTimeout(()=>this.onended&&this.onended(),5);return Promise.resolve()};this.pause=()=>{}};")
         pg.route("**/assets/voice/manifest.json", lambda r: r.fulfill(body=json.dumps({"أيوة جاااي": "ar-EG/a.mp3"}), content_type="application/json"))
         pg.goto(URL); pg.wait_for_timeout(500); pg.click("#enter"); pg.wait_for_timeout(800)
@@ -157,7 +160,7 @@ try:
         tab(A_, "#usage"); A_.wait_for_timeout(600); chk("usage shows my community activity", "نشاطك في المجتمع" in A_.inner_text("#view") and "أول منشور" in A_.inner_text("#act"))
         # ---------- every route opens without errors, signed in or not ----------
         for who in ("guest", "user"):
-            ctxr = b.new_context(viewport={"width": 420, "height": 900}); pr = ctxr.new_page(); e2 = []
+            ctxr = isolate(b.new_context(viewport={"width": 420, "height": 900})); pr = ctxr.new_page(); e2 = []
             pr.on("pageerror", lambda e, l=e2: l.append(str(e))); pr.add_init_script(STUB("r1")); pr.goto(URL); pr.wait_for_timeout(300); pr.click("#enter")
             if who == "user": pr.fill("#nm", "رنا"); pr.click("[data-a=start]"); pr.wait_for_timeout(200); finish_flow(pr)
             for r in ["#home","#ask","#favorites","#usage","#profile","#more","#shop","#shoplist","#product/"+pr.evaluate("BEANS[1].id"),"#product/nope","#blog","#article/"+pr.evaluate("ARTICLES[1].id"),"#article/nope","#chat","#community","#account","#table/nope","#recipe/nope","#recipe/"+(pr.evaluate("me()&&me().history[0]?rid(me().history[0]):'x'")),"#nonexistent"]:
