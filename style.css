@@ -97,7 +97,7 @@ button.tag.on{background:var(--pri);color:var(--onpri)}
 .hs{position:relative;display:flex;justify-content:center;align-items:flex-end;cursor:pointer}
 .hs::before{content:"";position:absolute;z-index:-2;bottom:calc(var(--fl)*.45);left:50%;width:calc(var(--cw)*1.08);height:calc(var(--cw)*1.02);transform:translateX(-50%);border-radius:50% 50% 0 0/46% 46% 0 0;background:radial-gradient(70% 60% at 50% 42%,var(--floor-lo),var(--wall-hi))}
 .bub{position:absolute;z-index:3;font:1.3rem/1.45 var(--display);background:var(--onwall);color:#2b1a10;padding:.4rem 1.05rem;border-radius:16px;border-end-end-radius:3px;max-width:13rem}.bub:empty{display:none}
-.stage{border-radius:24px;height:min(580px,calc(100dvh - var(--head) - 5rem));min-height:420px;--cw:min(330px,43vh);display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:calc(var(--fl)*.32)}
+.stage{border-radius:24px;height:min(580px,calc(100dvh - var(--head) - 5rem));min-height:420px;--cw:min(285px,40vh);display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:calc(var(--fl)*.32)}
 .stage .bub{top:1.5rem;inset-inline-start:1.5rem}
 .stage.mini{height:340px;min-height:0;--cw:235px;--fl:64px}
 

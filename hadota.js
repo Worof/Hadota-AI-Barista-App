@@ -36,7 +36,8 @@ function beans(n){const b=el.querySelector(".beans");b.innerHTML=Array.from({len
 
 /* ---- walking: click the floor and he goes there ---- */
 function stop(){clearTimeout(wt);el.classList.remove("walk")}
-function walkTo(clientX){if(!slot||bust()||still())return;const r=slot.getBoundingClientRect(),w=el.offsetWidth,max=Math.max(0,(r.width-w)/2),to=Math.max(-max,Math.min(max,clientX-(r.left+r.width/2)));if(Math.abs(to-x)<14)return;
+function walkTo(clientX){if(!slot||bust()||still())return;/* the floor runs from the edge of the room to the end of his own column, so he never walks over the text */
+ const r=slot.getBoundingClientRect(),room=(slot.closest(".room")||slot).getBoundingClientRect(),w=el.offsetWidth,c=r.left+r.width/2,lo=Math.min(0,room.left+10+w/2-c),hi=Math.max(0,r.right-w/2-c+(slot.closest(".stage")?-10:0)),to=Math.max(lo,Math.min(hi,clientX-c));if(Math.abs(to-x)<14)return;
  const s=Math.max(.450,Math.abs(to-x)/(w*.550));x=to;el.style.setProperty("--wt",s.toFixed(2)+"s");el.style.setProperty("--x",to.toFixed(0)+"px");el.classList.add("walk");clearTimeout(wt);wt=setTimeout(stop,s*1000)}
 document.addEventListener("click",e=>{const s=e.target.closest("[data-h],.room");if(!s||e.target.closest("button,a,input,label,textarea"))return;if(s.contains(el))walkTo(e.clientX)});
 
@@ -54,7 +55,7 @@ function on(act,t){if(act==="rate"){const n=+t.dataset.n;return react(n>=4?"part
 function idle(){setTimeout(idle,4500+Math.random()*4500);if(!slot||document.hidden||mood||still()||el.classList.contains("walk"))return;const r=el.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;
  if(Date.now()-lastSeen>5000){const k=Math.random();if(k<.350){lookAt(r.left+r.width*(Math.random()<.5?-1:2),r.top+r.height*.300);setTimeout(()=>{if(Date.now()-lastSeen>5000)lookFront()},1600)}}
  const c=["pour","pour","stroll","wave","yes"].filter(a=>a!==last);last=c[Math.floor(Math.random()*c.length)];
- if(last==="stroll"){const s=slot.getBoundingClientRect();walkTo(s.left+s.width*(.200+Math.random()*.600))}else react(last)}
+ if(last==="stroll"){const s=slot.getBoundingClientRect();walkTo(s.left+s.width*(Math.random()*1.200-.200))}else react(last)}
 setTimeout(idle,3500);
 addEventListener("resize",()=>{x=0;el.style.setProperty("--x","0px");place()});
 const talk=o=>el.classList.toggle("talk",o);
