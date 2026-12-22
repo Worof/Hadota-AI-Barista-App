@@ -572,7 +572,7 @@ flowchart LR
 - It reads Franco ("3ayez 2ahwa sa23a"), forgives one wrong letter in a word, and tells a complaint or a "how do I" from an order even when a drink is named.
 - **Honest accuracy:** on 40 messages written after the last round of rules it answered 34 correctly the first time (the version before: 28). The misses were then fixed and all the messages joined `tests/questions.txt`, so scores on that file are a regression check, not proof of accuracy.
 - Ratings from signed-in people are stored as 12 numbers. Once 5 people have rated, newcomers start from the average taste (`taste_prior`) instead of from zero.
-- After editing `knowledge.js`: `npm run brain:train`, then run `005_knowledge_seed.sql` again.
+- After editing `knowledge.js`: `npm run brain:train`, raise the number in `scripts/seed_knowledge.mjs` if that migration is already live, and merge: Supabase runs new migrations by itself.
 
 ### 15c. Notifications
 
@@ -604,7 +604,7 @@ flowchart LR
   S --> A["Auth URL config<br/>Site URL = Vercel URL"]
 ```
 
-1. **Supabase:** create a project, run `supabase/schema.sql` and then `supabase/migrations/002_social_and_requests.sql` then `003_fixes.sql`, `004_brain_and_notifications.sql` and `005_knowledge_seed.sql`, in that order, in the SQL editor (002 to 005 are safe to re-run), disable *Confirm email* for the MVP (or configure SMTP), copy the Project URL and the anon key into `config.js`. Under *Authentication → URL Configuration* set the Site URL to your Vercel URL.
+1. **Supabase:** create a project, run `supabase/schema.sql` and then `supabase/migrations/002_social_and_requests.sql` then `003_fixes.sql`, `004_brain_and_notifications.sql`, `005_knowledge_seed.sql` and `006_checked_facts_and_search.sql`, in that order, in the SQL editor (002 to 006 are safe to re-run), disable *Confirm email* for the MVP (or configure SMTP), copy the Project URL and the anon key into `config.js`. Under *Authentication → URL Configuration* set the Site URL to your Vercel URL.
 2. **Vercel:** import the GitHub repo, framework preset **Other**, no build command, output directory the repo root. Every push redeploys.
 3. **`vercel.json`:** a recommended file is in `docs/vercel.example.json` (no-cache for `sw.js`, basic security headers, clean URLs). Use it as a reference for your own.
 4. **Functions:** `supabase functions deploy ask-hadota`, `supabase functions deploy hadota-voice`, `supabase functions deploy send-push --no-verify-jwt`. Then open `https://<project>.supabase.co/functions/v1/send-push` once, so it makes its push keys.

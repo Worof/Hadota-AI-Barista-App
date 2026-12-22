@@ -36,7 +36,7 @@ await as(a,"delete from storage.objects");assert.deepEqual((await q("select name
 });
 
 test("004/005: notifications, push hook, shared taste, feedback and knowledge", async () => {
-  const F=["schema.sql","migrations/002_social_and_requests.sql","migrations/003_fixes.sql","migrations/004_brain_and_notifications.sql","migrations/005_knowledge_seed.sql"];
+  const F=["schema.sql","migrations/002_social_and_requests.sql","migrations/003_fixes.sql","migrations/004_brain_and_notifications.sql","migrations/005_knowledge_seed.sql","migrations/006_checked_facts_and_search.sql"];
   const{db,U:[a,b],as}=await mk([...F,F[3],F[4]]);const q=async(s,p)=>(await db.query(s,p)).rows;
   const c="33333333-3333-3333-3333-333333333333";await db.query("insert into auth.users(id,email) values($1,'3@x.co')",[c]);
   const mine=async(u)=>(await as(u,"select kind,n,actor,body from notifications order by id")).rows;

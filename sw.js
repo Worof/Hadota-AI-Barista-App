@@ -1,5 +1,5 @@
 // Service worker: lets the app open offline after the first visit. Network first, cache as fallback.
-const V = "hadota-v9";
+const V = "hadota-v10";
 const FILES = ["./", "index.html", "style.css", "app.js", "hadota.js", "engine.js", "knowledge.js", "brain-model.js", "brain.js", "data.js", "backend.js", "config.js", "manifest.webmanifest", "assets/hadota/back.webp", "assets/hadota/body.webp", "assets/hadota/head.webp", "assets/hadota/jaw.webp", "assets/hadota/brows.webp", "assets/hadota/arm-l.webp", "assets/hadota/arm-r.webp", "assets/hadota/leg-l.webp", "assets/hadota/leg-r.webp", "assets/hadota/stream.webp", "assets/cafe.mp3", "assets/fonts/lalezar-arabic.woff2", "assets/fonts/plex-arabic-400.woff2", "assets/fonts/plex-arabic-600.woff2", "icons/icon-192.png", "icons/icon-512.png"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(V).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", (e) => { e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x !== V).map((x) => caches.delete(x)))).then(() => self.clients.claim())); });

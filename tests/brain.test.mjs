@@ -23,4 +23,4 @@ test("the knowledge base is well formed", () => {
   const ids = new Set(), sec = new Set(["", ...KB_SEC.map((s) => s[0])]);
   for (const k of KB) { assert.ok(!ids.has(k.id), "duplicate " + k.id); ids.add(k.id); assert.ok(k.t && k.a && k.q.length, k.id); assert.ok(sec.has(k.sec), k.id); for (const i of k.s || []) assert.match(KB_SRC[i][1], /^https:\/\//); if (k.go) assert.ok(drinkById(k.go), k.id); }
 });
-test("the published database text is the same as the app's", () => { const sql = read("supabase/migrations/005_knowledge_seed.sql"); for (const k of KB) assert.ok(sql.includes(k.a.replace(/'/g, "''")), k.id + ": run node scripts/seed_knowledge.mjs"); });
+test("the published database text is the same as the app's", () => { const sql = read("supabase/migrations/006_checked_facts_and_search.sql"); for (const k of KB) assert.ok(sql.includes(k.a.replace(/'/g, "''")), k.id + ": run node scripts/seed_knowledge.mjs"); });
