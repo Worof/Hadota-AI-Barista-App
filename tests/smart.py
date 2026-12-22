@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); PORT = 8796
 srv = subprocess.Popen([sys.executable, "-m", "http.server", str(PORT)], cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
 URL = f"http://localhost:{PORT}/"
-AUDIO = "window.__audio=[];window.Audio=function(s){this.src=s;window.__audio.push(s);this.play=()=>{setTimeout(()=>this.onended&&this.onended(),5);return Promise.resolve()};this.pause=()=>{}};"
+AUDIO = "window.__audio=[];window.Audio=function(s){Object.defineProperty(this,'src',{get(){return this._s},set(v){this._s=v;if(!v.startsWith('data:'))window.__audio.push(v)}});if(s)this.src=s;this.play=()=>{setTimeout(()=>this.onended&&this.onended(),5);return Promise.resolve()};this.pause=()=>{}};"
 res, errs = [], []
 def chk(n, ok, x=""): print(("PASS " if ok else "FAIL ") + n + (f"  [{x}]" if x else "")); res.append(bool(ok))
 try:

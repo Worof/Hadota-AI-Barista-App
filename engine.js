@@ -44,6 +44,7 @@ const FLAVORS = [
     { id: 'herbal', family: 'other', name: l('عشبي', 'Herbal') },
 ];
 const ROAST_NAMES = {
+    blonde: l('شقرا (فاتح جداً)', 'Blonde (very light)'),
     light: l('فاتح', 'Light'),
     medium: l('وسط', 'Medium'),
     mediumdark: l('وسط غامق', 'Medium-dark'),
@@ -121,7 +122,7 @@ const ESP = ['espresso', 'moka', 'aeropress'];
 /** Drinks served at cafés and chains everywhere (generic names, no brand trademarks). */
 const DRINKS = [
     { id: 'turkish', name: l('قهوة تركي', 'Turkish coffee'), serve: ['hot'], family: 'traditional', shots: 0, milkMl: 0, methods: ['ibrik'] },
-    { id: 'arabic', name: l('قهوة عربي بالهيل', 'Arabic cardamom coffee'), serve: ['hot'], family: 'traditional', shots: 0, milkMl: 0, methods: ['ibrik'] },
+    { id: 'arabic', name: l('قهوة عربي شقرا بالهيل', 'Arabic coffee (Gulf style)'), serve: ['hot'], family: 'traditional', shots: 0, milkMl: 0, methods: ['dallah'], note: l('بن فاتح جداً بيتغلي ويتصفّى، من غير سكر ومعاه تمر', 'Very light beans, boiled and strained, no sugar, with dates') },
     { id: 'espresso', name: l('إسبريسو', 'Espresso'), serve: ['hot'], family: 'espresso', shots: 1, milkMl: 0, methods: ESP },
     { id: 'doppio', name: l('دوبيو (إسبريسو دبل)', 'Doppio'), serve: ['hot'], family: 'espresso', shots: 2, milkMl: 0, methods: ESP },
     { id: 'ristretto', name: l('ريستريتو', 'Ristretto'), serve: ['hot'], family: 'espresso', shots: 1, milkMl: 0, methods: ESP },
@@ -156,6 +157,7 @@ const DRINKS = [
 ];
 const METHOD_NAMES = {
     ibrik: l('كنكة', 'Ibrik (rakwa)'),
+    dallah: l('حلة ودلة', 'Pot and dallah'),
     espresso: l('مكنة إسبريسو', 'Espresso machine'),
     moka: l('موكا بوت', 'Moka pot'),
     aeropress: l('إيروبريس', 'AeroPress'),
@@ -170,7 +172,7 @@ const drinkById = (id) => DRINKS.find((d) => d.id === id);
 /**
  * Profiles are typical regional/varietal tendencies (SCA flavor families, public roaster guides),
  * not lab data. Confirm stock and sourcing per lot before promising a specific bean.
- * Excelsa is classed as a variety of Liberica (reclassified 2006) but sold as its own bean type.
+ * Excelsa is its own species, Coffea dewevrei (Davis et al., Nature Plants, 2025), no longer a variety of Liberica.
  */
 const BEANS = [
     { id: 'ethiopia-yirgacheffe', species: 'arabica', variety: l('هيرلوم إثيوبي', 'Ethiopian heirloom'), name: l('إثيوبيا يرجاشيف', 'Ethiopia Yirgacheffe'), origin: l('إثيوبيا', 'Ethiopia'), region: 'africa', acidity: 3, body: 1, sweet: 2, caffeine: 1, aroma: ['floral', 'fruity'], notes: ['jasmine', 'citrus', 'black-tea', 'honey'], roasts: ['light', 'medium'] },
@@ -195,9 +197,9 @@ const BEANS = [
     { id: 'india-monsooned-malabar', species: 'arabica', variety: l('كينت / S795 (محمّل بالرياح الموسمية)', 'Kent / S795 (monsooned)'), name: l('الهند مونسونيد مالابار', 'India Monsooned Malabar'), origin: l('الهند', 'India'), region: 'asia', acidity: 0, body: 3, sweet: 1, caffeine: 1, aroma: ['spices', 'nutty-cocoa'], notes: ['pepper', 'peanut', 'chocolate', 'earthy'], roasts: ['mediumdark', 'dark'] },
     { id: 'png-sigri', species: 'arabica', variety: l('تيبيكا / أروشا', 'Typica / Arusha'), name: l('بابوا غينيا الجديدة', 'Papua New Guinea'), origin: l('بابوا غينيا الجديدة', 'Papua New Guinea'), region: 'asia', acidity: 2, body: 2, sweet: 2, caffeine: 1, aroma: ['fruity', 'spices'], notes: ['tropical', 'brown-sugar', 'clove'], roasts: ['light', 'medium'] },
     { id: 'uganda-robusta', species: 'robusta', variety: l('روبوستا نجاندا', 'Robusta (Nganda)'), name: l('أوغندا روبوستا', 'Uganda Robusta'), origin: l('أوغندا', 'Uganda'), region: 'africa', acidity: 0, body: 3, sweet: 1, caffeine: 3, aroma: ['roasted', 'nutty-cocoa'], notes: ['dark-chocolate', 'earthy', 'malt'], roasts: ['mediumdark', 'dark'] },
-    { id: 'vietnam-robusta', species: 'robusta', variety: l('روبوستا (كونيلون)', 'Robusta (Conilon)'), name: l('فيتنام روبوستا', 'Vietnam Robusta'), origin: l('فيتنام', 'Vietnam'), region: 'asia', acidity: 0, body: 3, sweet: 1, caffeine: 3, aroma: ['roasted', 'nutty-cocoa'], notes: ['dark-chocolate', 'malt', 'smoky', 'earthy'], roasts: ['mediumdark', 'dark'] },
+    { id: 'vietnam-robusta', species: 'robusta', variety: l('روبوستا', 'Robusta'), name: l('فيتنام روبوستا', 'Vietnam Robusta'), origin: l('فيتنام', 'Vietnam'), region: 'asia', acidity: 0, body: 3, sweet: 1, caffeine: 3, aroma: ['roasted', 'nutty-cocoa'], notes: ['dark-chocolate', 'malt', 'smoky', 'earthy'], roasts: ['mediumdark', 'dark'] },
     { id: 'philippines-liberica', species: 'liberica', variety: l('ليبيريكا (باراكو)', 'Liberica (Barako)'), name: l('الفلبين ليبيريكا', 'Philippines Liberica'), origin: l('الفلبين', 'Philippines'), region: 'asia', acidity: 1, body: 3, sweet: 1, caffeine: 1, aroma: ['roasted', 'other'], notes: ['smoky', 'tobacco', 'earthy'], roasts: ['mediumdark', 'dark'] },
-    { id: 'malaysia-excelsa', species: 'excelsa', variety: l('إكسلسا (نوع من الليبيريكا)', 'Excelsa (a Liberica variety)'), name: l('ماليزيا إكسلسا', 'Malaysia Excelsa'), origin: l('ماليزيا', 'Malaysia'), region: 'asia', acidity: 3, body: 1, sweet: 2, caffeine: 1, aroma: ['fruity', 'roasted'], notes: ['berry', 'citrus', 'toast'], roasts: ['medium', 'mediumdark'] },
+    { id: 'malaysia-excelsa', species: 'excelsa', variety: l('إكسلسا', 'Excelsa'), name: l('ماليزيا إكسلسا', 'Malaysia Excelsa'), origin: l('ماليزيا', 'Malaysia'), region: 'asia', acidity: 3, body: 1, sweet: 2, caffeine: 1, aroma: ['fruity', 'roasted'], notes: ['berry', 'citrus', 'toast'], roasts: ['medium', 'mediumdark'] },
 ];
 
 
@@ -220,15 +222,15 @@ const ARTICLES = [
     {
         id: 'ibrik', minutes: 3, title: l('قهوة الكنكة المظبوطة', 'The perfect ibrik coffee'),
         body: {
-            ar: ['استخدم بن مطحون ناعم جداً (زي البودرة) ومية باردة، حوالي ٧ جرام لكل فنجان صغير.', 'حط الكنكة على نار هادية وسيبها من غير تقليب كتير، وخلّي بالك من الوش.', 'لما الوش يطلع ويقرّب يفور، شيلها من النار قبل الغليان الشديد.', 'صبّها بالراحة، وسيب التُفل ينزل قبل أول رشفة. ولو بتحب هيل أو مستكة، ضيفهم في الآخر.'],
-            en: ['Use a very fine grind (like powder) and cold water, about 7 g per small cup.', 'Heat gently without stirring much, and watch the foam.', 'When the foam rises and nears boiling, lift it off before a hard boil.', 'Pour slowly and let the grounds settle before the first sip. Add cardamom or mastic if you like.'],
+            ar: ['استخدم بن مطحون ناعم جداً (زي البودرة) ومية باردة، حوالي ٧ جرام لكل فنجان صغير.', 'حط الكنكة على نار هادية وسيبها من غير تقليب كتير، وخلّي بالك من الوش.', 'لما الوش يطلع ويقرّب يفور، شيلها من النار قبل الغليان الشديد.', 'صبّها بالراحة، وسيب التُفل ينزل قبل أول رشفة. ولو بتحب هيل أو مستكة، خليهم يتطحنوا مع البن.'],
+            en: ['Use a very fine grind (like powder) and cold water, about 7 g per small cup.', 'Heat gently without stirring much, and watch the foam.', 'When the foam rises and nears boiling, lift it off before a hard boil.', 'Pour slowly and let the grounds settle before the first sip. If you like cardamom or mastic, grind them with the beans.'],
         },
     },
     {
         id: 'beans', minutes: 4, title: l('أنواع البن الأربعة', 'The four types of coffee bean'),
         body: {
-            ar: ['الأرابيكا هي الأكتر زراعة، وغالباً بتتميز بحلاوة وحموضة ونكهات أكتر تنوعاً.', 'الروبوستا أقوى وأمّرّ وفيها كافيين أعلى وقوام أتقل، وبتتحب في الإسبريسو والقهوة الغامقة.', 'الليبيريكا نادرة وليها طابع دخاني مميز، والإكسلسا بتتصنف حالياً كنوع من الليبيريكا وبتتميز بنكهة حمضية فاكهية.', 'الأهم من النوع: بلد المنشأ والصنف والتحميص. جرّب في حدوتة وقارن.'],
-            en: ['Arabica is the most widely grown and usually brings sweetness, acidity and a wider range of flavors.', 'Robusta is stronger and more bitter, with higher caffeine and a heavier body, loved in espresso and dark coffee.', 'Liberica is rare with a distinctive smoky character, and Excelsa is now classed as a Liberica variety with a tart, fruity note.', 'More important than the type: the origin, the variety and the roast. Try them in Hadota and compare.'],
+            ar: ['الأرابيكا هي الأكتر زراعة، وغالباً بتتميز بحلاوة وحموضة ونكهات أكتر تنوعاً.', 'الروبوستا أقوى وأمّرّ وفيها كافيين أعلى وقوام أتقل، وبتتحب في الإسبريسو والقهوة الغامقة.', 'الليبيريكا نادرة وليها طابع دخاني مميز، والإكسلسا كانت بتتحسب نوع من الليبيريكا، ودراسة ٢٠٢٥ فصلتها نوع لوحدها، وبتتميز بنكهة حمضية فاكهية.', 'الأهم من النوع: بلد المنشأ والصنف والتحميص. جرّب في حدوتة وقارن.'],
+            en: ['Arabica is the most widely grown and usually brings sweetness, acidity and a wider range of flavors.', 'Robusta is stronger and more bitter, with higher caffeine and a heavier body, loved in espresso and dark coffee.', 'Liberica is rare with a distinctive smoky character, and Excelsa, a species of its own since a 2025 study, has a tart, fruity note.', 'More important than the type: the origin, the variety and the roast. Try them in Hadota and compare.'],
         },
     },
     {
@@ -373,7 +375,9 @@ function tagsFromText(text) {
 const FAMILY_OF = new Map(FLAVORS.map((f) => [f.id, f.family]));
 const ROAST_ORDER = ['light', 'medium', 'mediumdark', 'dark'];
 function targetAcidity(a, d, flavors) { return clamp3(targetAcidity0(a, d, flavors) + _prefs.pa); }
+const GULF = (d) => d.id === 'arabic';
 function targetAcidity0(a, d, flavors) {
+    if (GULF(d)) return 2;
     const ans = one(a, 'acidity');
     if (ans === 'soft')
         return 0.5;
@@ -391,6 +395,7 @@ function targetAcidity0(a, d, flavors) {
 }
 function targetBody(a, d) { return clamp3(targetBody0(a, d) + _prefs.pb); }
 function targetBody0(a, d) {
+    if (GULF(d)) return 1;
     const ans = one(a, 'body');
     if (ans === 'silky')
         return 1;
@@ -404,15 +409,17 @@ function targetBody0(a, d) {
 }
 function pickRoast(a, d, flavors) {
     const r0 = pickRoast0(a, d, flavors), asked = one(a, 'roast');
-    if ((asked && asked !== 'auto') || !_prefs.pr) return r0;
+    if ((asked && asked !== 'auto') || !_prefs.pr || GULF(d)) return r0;
     return ROAST_ORDER[Math.max(0, Math.min(3, Math.round(ROAST_ORDER.indexOf(r0) + _prefs.pr)))];
 }
 function pickRoast0(a, d, flavors) {
     const asked = one(a, 'roast');
     if (asked && asked !== 'auto')
         return asked;
+    if (GULF(d))
+        return 'blonde';       // sources: data/facts.json, arabic.roast
     if (d.family === 'traditional')
-        return 'mediumdark';
+        return 'medium';       // Egyptian roasters sell Turkish coffee light, medium and dark: medium when he does not choose
     const fams = flavors.map((f) => FAMILY_OF.get(f));
     const n = (x) => fams.filter((f) => f === x).length;
     let r = 1; // medium
@@ -448,6 +455,7 @@ function scoreBean(b, a, d, roast) {
         s += 3.5;
     if (origin === 'species' && b.species === one(a, 'species'))
         s += 6;
+    if (GULF(d)) s += (b.species === 'arabica' ? 0 : -9) + (b.region === 'africa' || b.region === 'arabia' ? 2.5 : 0) + (b.roasts.includes('light') ? 1.5 : 0);
     if (d.milkMl >= 100 && b.body >= 2)
         s += 0.8;
     if (_prefs.ps)
@@ -469,7 +477,7 @@ const ROAST_N = ROAST_ORDER.length - 1;
 function featuresOf(blend, roast) {
     const w = (f) => blend.reduce((s, p) => s + f(p.bean) * p.percent, 0) / 100 / 3;
     const fam = FAMILIES.map((f) => blend.reduce((s, p) => s + (p.bean.aroma.includes(f.id) ? p.percent : 0), 0) / 100);
-    return [w((b) => b.acidity), w((b) => b.body), w((b) => b.sweet), w((b) => b.caffeine), ...fam, ROAST_ORDER.indexOf(roast) / ROAST_N];
+    return [w((b) => b.acidity), w((b) => b.body), w((b) => b.sweet), w((b) => b.caffeine), ...fam, Math.max(0, ROAST_ORDER.indexOf(roast)) / ROAST_N];
 }
 /**
  * Candidate blends are ranked by taste match; if the user has a personal model (LinUCB-style
@@ -496,7 +504,7 @@ function recommendBlend(a, d, roast, model) {
     }).sort((x, y) => y.score - x.score);
     return { blend: cands[ranked[0].i].blend, explored: ranked[0].i !== 0 };
 }
-const GRIND = { ibrik: 'extrafine', espresso: 'fine', moka: 'medfine', aeropress: 'medfine', french: 'coarse', pourover: 'medium', coldbrew: 'coarse', phin: 'medfine' };
+const GRIND = { ibrik: 'extrafine', dallah: 'medium', espresso: 'fine', moka: 'medfine', aeropress: 'medfine', french: 'coarse', pourover: 'medium', coldbrew: 'coarse', phin: 'medfine' };
 function doseFor(method, d, a) {
     const strength = one(a, 'strength') ?? 'medium';
     let shots = Math.max(1, d.shots || 1);
@@ -509,15 +517,36 @@ function doseFor(method, d, a) {
     const r1 = (n) => Math.round(n * 10) / 10;
     switch (method) {
         case 'ibrik': return { grams: r1(7 * k), waterMl: 70, tempC: null, minutes: 3, shots: 1 };
-        case 'espresso': return { grams: 9 * shots, waterMl: 30 * shots, tempC: 93, minutes: 0.5, shots };
-        case 'moka': return { grams: r1(8 * shots), waterMl: 56 * shots, tempC: null, minutes: 4, shots };
-        case 'aeropress': return { grams: r1(7.5 * shots), waterMl: 50 * shots, tempC: 90, minutes: 2, shots };
+        case 'dallah': return { grams: r1(25 * k), waterMl: 500, tempC: null, minutes: 15, shots: 1, cups: 8, cardamom: 8 };
+        case 'espresso': return { grams: 9 * shots, waterMl: ({ ristretto: 18, lungo: 50 }[d.id] ?? 30) * shots, tempC: 93, minutes: 0.5, shots };
+        case 'moka': return { grams: r1(8 * shots), waterMl: 90 * shots, tempC: null, minutes: 4, shots };
+        case 'aeropress': if (d.family === 'brewed') return { grams: r1(15 * k), waterMl: 225, tempC: 93, minutes: 2, shots: 1 };
+            return { grams: r1(7.5 * shots), waterMl: 50 * shots, tempC: 90, minutes: 2, shots };
         case 'french': return { grams: r1(15 * k), waterMl: 240, tempC: 94, minutes: 4, shots: 1 };
-        case 'pourover': return { grams: r1(15 * k), waterMl: 240, tempC: 94, minutes: 3, shots: 1 };
+        case 'pourover': return { grams: Math.max(14, r1(15 * k)), waterMl: 250, tempC: 94, minutes: 3, shots: 1 };
         case 'coldbrew': return { grams: r1(40 * k), waterMl: 320, tempC: null, minutes: 840, shots: 1 };
         case 'phin': return { grams: r1(20 * k), waterMl: 100, tempC: 92, minutes: 5, shots: 1 };
     }
 }
+/* What turns the coffee into the named drink. Without this an affogato had no ice cream and an americano no water. */
+const FINISH = {
+    americano: { hot: 'ضيف ١٢٠ مل مية سخنة على الإسبريسو.', iced: 'املا كوباية تلج، وضيف ١٢٠ مل مية ساقعة، وصب الإسبريسو فوقهم.' },
+    'con-panna': { hot: 'حط معلقة كريمة مخفوقة على وش الإسبريسو.' },
+    mocha: { hot: 'دوّب ٢٠ مل صوص شيكولاتة في الإسبريسو قبل اللبن.', iced: 'دوّب ٢٠ مل صوص شيكولاتة في الإسبريسو وهو سخن.' },
+    'white-mocha': { hot: 'دوّب ٢٠ مل صوص شيكولاتة بيضاء في الإسبريسو قبل اللبن.', iced: 'دوّب ٢٠ مل صوص شيكولاتة بيضاء في الإسبريسو وهو سخن.' },
+    'caramel-macchiato': { hot: 'حط ١٠ مل سيروب فانيليا في الكوباية، وبعد اللبن صب الإسبريسو بالراحة، وفوقه خطوط صوص كراميل.', iced: 'حط ١٠ مل سيروب فانيليا في الكوباية، وبعد اللبن والتلج صب الإسبريسو بالراحة، وفوقه خطوط صوص كراميل.' },
+    'latte-macchiato': { hot: 'حط اللبن الأول، وصب الإسبريسو فوقه بالراحة عشان الطبقات تبان.', iced: 'حط اللبن والتلج الأول، وصب الإسبريسو فوقهم بالراحة.' },
+    'cinnamon-latte': { hot: 'دوّب معلقة صغيرة سكر بني ورشة قرفة في الإسبريسو.', iced: 'دوّب معلقة صغيرة سكر بني ورشة قرفة في الإسبريسو وهو سخن.' },
+    'spanish-latte': { hot: 'حط ٢٠ مل لبن مكثف محلى في الكوباية وقلّبه مع الإسبريسو.', iced: 'حط ٢٠ مل لبن مكثف محلى في الكوباية وقلّبه مع الإسبريسو قبل التلج.' },
+    affogato: { hot: 'حط بولة آيس كريم فانيليا في الكاس، وصب الإسبريسو السخن فوقها وقدّمها فوراً.' },
+    'shaken-espresso': { iced: 'رج الإسبريسو مع التلج في شيكر ١٥ ثانية لحد ما يرغّي، وبعدها صبه في الكوباية.' },
+    'espresso-tonic': { iced: 'املا كوباية تلج، وضيف ١٢٠ مل مية تونك ساقعة، وصب الإسبريسو فوقها بالراحة.' },
+    'blended-iced': { iced: 'اضرب القهوة مع اللبن وكوباية تلج في الخلاط لحد ما تنعم.' },
+    'iced-coffee': { iced: 'صب القهوة وهي سخنة على كوباية مليانة تلج.' },
+    'cold-brew-cream': { iced: 'اخفق الكريمة مع معلقة صغيرة سكر خفيف، وصبها على وش الكولد برو.' },
+    phin: { hot: 'حط ٢٠ مل لبن مكثف محلى في الكوباية قبل ما القهوة تنزل، وقلّب قبل ما تشرب.', iced: 'حط ٢٠ مل لبن مكثف محلى في الكوباية قبل ما القهوة تنزل، وقلّب وصبها على تلج.' },
+};
+const finishOf = (id, serve) => (FINISH[id] || {})[serve] || '';
 const TSP = { none: 0, light: 0.5, medium: 1, sweet: 2 };
 function recommend(a, model, prefs) {
     _prefs = { ...ZERO_PREFS, ...(prefs || {}) };
@@ -594,7 +623,7 @@ const QUESTIONS = [
         },
     },
     { id: 'milk', when: (a) => (drinkOf(a)?.milkMl ?? 0) > 0, options: () => MILKS.map((m) => ({ id: m.id, label: m.name })) },
-    { id: 'sweetness', when: (a) => !!drinkOf(a), options: () => keyed('sweetness', ['none', 'light', 'medium', 'sweet']) },
+    { id: 'sweetness', when: (a) => !!drinkOf(a) && !GULF(drinkOf(a)), options: () => keyed('sweetness', ['none', 'light', 'medium', 'sweet']) },
     {
         id: 'sweetener',
         when: (a) => !!one(a, 'sweetness') && one(a, 'sweetness') !== 'none',
@@ -605,7 +634,7 @@ const QUESTIONS = [
         when: (a) => !!drinkOf(a),
         options: (a) => { const o = addonsFor(a).map((x) => ({ id: x.id, label: x.name })); o.push({ id: 'none', key: 'q.addons.none' }); return o; },
     },
-    { id: 'roast', when: (a) => !!drinkOf(a) && drinkOf(a).family !== 'traditional', options: () => keyed('roast', ['light', 'medium', 'mediumdark', 'dark', 'auto']) },
+    { id: 'roast', when: (a) => !!drinkOf(a), options: (a) => keyed('roast', GULF(drinkOf(a)) ? ['blonde', 'light', 'auto'] : ['light', 'medium', 'mediumdark', 'dark', 'auto']) },
     { id: 'caffeine', when: (a) => !!drinkOf(a), options: () => keyed('caffeine', ['normal', 'gentle', 'kick']) },
 ];
 /** Add-ons depend on the drink: traditional coffee takes spices only; milk drinks get everything. */

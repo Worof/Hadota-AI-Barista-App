@@ -103,7 +103,7 @@ try:
         pg.close()
         # ---------- recorded voice clips ----------
         ctxv = isolate(b.new_context()); pg = ctxv.new_page(); pg.add_init_script(STUB("v1"))
-        pg.add_init_script("window.__audio=[];window.Audio=function(s){this.src=s;window.__audio.push(s);this.play=()=>{setTimeout(()=>this.onended&&this.onended(),5);return Promise.resolve()};this.pause=()=>{}};")
+        pg.add_init_script("window.__audio=[];window.Audio=function(s){Object.defineProperty(this,'src',{get(){return this._s},set(v){this._s=v;if(!v.startsWith('data:'))window.__audio.push(v)}});if(s)this.src=s;this.play=()=>{setTimeout(()=>this.onended&&this.onended(),5);return Promise.resolve()};this.pause=()=>{}};")
         pg.route("**/assets/voice/manifest.json", lambda r: r.fulfill(body=json.dumps({"أيوة جاااي": "ar-EG/a.mp3"}), content_type="application/json"))
         pg.goto(URL); pg.wait_for_timeout(500); pg.click("#enter"); pg.wait_for_timeout(800)
         chk("recorded male clip plays, device voice stays silent", any("a.mp3" in s for s in pg.evaluate("window.__audio")) and pg.evaluate("window.__spoken.length")==0); pg.close(); ctxv.close()

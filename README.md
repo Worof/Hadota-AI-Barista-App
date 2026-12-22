@@ -546,7 +546,7 @@ sequenceDiagram
 
 ## 15. Voice and sound
 
-Hadota has **one voice: an Egyptian-accented man**. He is chosen in this order, and nothing else is ever used:
+Hadota has **one voice: an Egyptian-accented man**. He says "أيوة جاااي" by himself when the app opens. Browsers may refuse sound before the visitor touches the page; then the first touch, click or key anywhere says it, once. He is chosen in this order, and nothing else is ever used:
 
 1. **Recordings** in `assets/voice/` for every fixed line and every answer in `knowledge.js`. The 40 short lines (welcome, questions, reactions) are included: ElevenLabs, model `eleven_v4`, voice *Khaled - Egyptian storyteller* (`vH0eogIcZsW3TIhM0JK6`). They were made on the free plan, so they are for **non-commercial use with credit to elevenlabs.io** (shown in the menu). Record them again on a paid plan before earning money with the app. The long chat answers have no recording yet and are shown as text.
 2. **`hadota-voice`** (off unless `liveVoice: true` is set in `config.js`), an optional server function that speaks new sentences with Azure's `ar-EG-ShakirNeural`. It needs `AZURE_SPEECH_KEY` and `AZURE_SPEECH_REGION`.
@@ -569,13 +569,26 @@ flowchart LR
 ```
 
 - `brain.js` runs on the phone, offline. It is a small mixture of experts with attention over 65 checked entries. **It is not a large language model**; open conversation comes from the model behind `ask-hadota`, which needs an `LLM_KEY`.
-- On 20 questions written after it was finished it answered 14 correctly the first time. Those questions then joined `tests/questions.txt`, so later scores on that file are a regression check, not proof of accuracy.
+- It reads Franco ("3ayez 2ahwa sa23a"), forgives one wrong letter in a word, and tells a complaint or a "how do I" from an order even when a drink is named.
+- **Honest accuracy:** on 40 messages written after the last round of rules it answered 34 correctly the first time (the version before: 28). The misses were then fixed and all the messages joined `tests/questions.txt`, so scores on that file are a regression check, not proof of accuracy.
 - Ratings from signed-in people are stored as 12 numbers. Once 5 people have rated, newcomers start from the average taste (`taste_prior`) instead of from zero.
 - After editing `knowledge.js`: `npm run brain:train`, then run `005_knowledge_seed.sql` again.
 
 ### 15c. Notifications
 
 Database triggers write a row for each like, comment, reply, repost, join request, decision and table post. The app shows them under the bell. If the person allowed it, `send-push` delivers them with the app closed. To tell everybody about an update, add one row to `app_updates` in the Table Editor.
+
+### 15d. Are the coffee facts right?
+
+`npm run facts` compares 96 facts in the app (roasts, doses, times, ingredients, every guide answer) with what outside sources say (`data/facts.mjs`, `KB_SRC`) and scores each one out of 100:
+
+| Part | Points | Rule |
+|---|---|---|
+| Best source | 40 | A standards body, science or public authority, or heritage record; B specialist or established press; C general; D shop or blog |
+| Independent sources | 30 | three different websites give full marks |
+| Agreement | 30 | the share of sources, weighted by quality, that accept the app's value |
+
+75 or more is confirmed, 60 to 74 is accepted, and under 60 fails the tests, as does any contradiction. The number of sources is shown under each guide answer. The score says how well a fact is supported by the sources that were read; it is not a guarantee.
 
 ## 16. PWA and offline
 
@@ -606,12 +619,12 @@ flowchart LR
 | `npm run test:py` | 10 analytics tests | The report detects a real improvement and refuses to invent one |
 | `npm run e2e` | 21 browser checks (Playwright) | Questionnaire → result → rating → opinion → usage → reload → delete my data |
 | `npm run test:features` | 42 browser checks | Favourites, recipe pages, usage, product and article pages, one-time speech, voice answers, audio stops when hidden, join requests approved by every member, members-only content, news feed (post, photo, like, comment, repost), all routes without errors |
-| `npm run test:voice` | 6 voice checks | Recordings first, only an Egyptian male device voice after that, never half a voice |
+| `npm run test:voice` | 9 voice checks | Recordings first, only an Egyptian male device voice after that, never half a voice |
 | `npm run test:smart` | 32 browser checks | Chat, blends from plain words, notifications, push, guide, voice order, mute |
 | `npm run sim` | Held-out evaluation | Regenerates the table in §13 |
 | `npm run test:all` | Everything | |
 
-Examples of what the engine tests assert: grind matches the method; brew ratios stay in accepted ranges (pour-over 1:13 to 1:18.5, French press 1:12 to 1:18.5, cold brew 1:6 to 1:9); water 88-96 °C; espresso is 9 g and 30 ml per shot; Turkish coffee is medium-dark and extra fine; an explicit roast, species or region is always respected; fruity wishes lead to lighter roasts than roasted ones; the lead bean beats a random bean for the same answers more than 90 % of the time; spices are never user add-ons.
+Examples of what the engine tests assert: grind matches the method; brew ratios stay in accepted ranges (pour-over 1:13 to 1:18.5, French press 1:12 to 1:18.5, cold brew 1:6 to 1:9); water 88-96 °C; espresso is 9 g and 30 ml per shot; Turkish coffee is extra fine; Arabic (Gulf) coffee is blonde, boiled and unsweetened; no fact contradicts its sources; an explicit roast, species or region is always respected; fruity wishes lead to lighter roasts than roasted ones; the lead bean beats a random bean for the same answers more than 90 % of the time; spices are never user add-ons.
 
 During development two tests failed for reasons that were wrong *test assumptions* (espresso volume counted as water; neutral ratings still add exploration) and were corrected; nothing was loosened to hide an engine bug.
 
