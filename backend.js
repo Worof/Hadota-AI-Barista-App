@@ -78,6 +78,7 @@ if(ok){
   async muteAlerts(muted){chk(await c.from("notification_prefs").upsert({user_id:user.id,muted}))},
   async pushKey(){const{data,error}=await c.functions.invoke("send-push",{method:"GET"});if(error||!data||!data.key)throw new Error("push-not-ready");return data.key},
   async savePush(s){const k=s.toJSON();chk(await c.rpc("save_push",{endpoint:k.endpoint,p256dh:k.keys.p256dh,auth_key:k.keys.auth}))},
+  async testPush(){const{data,error}=await c.rpc("test_push");if(error)throw error;return data===true},
   async dropPush(endpoint){chk(await c.from("push_subscriptions").delete().eq("endpoint",endpoint))},
   /* learning from everybody: numbers only, never text */
   async rateRecipe(r){if(user)chk(await c.from("recipe_ratings").upsert({user_id:user.id,recipe:r.recipe,drink:r.drink,roast:r.roast,x:r.x,reward:r.reward,at:new Date().toISOString()}))},
@@ -134,6 +135,6 @@ const B={get kind(){return pick().kind},get needsEmail(){return pick().needsEmai
 ["signUp","signIn","signOut","loadData","saveData","deleteData","watchTables","watchMessages","create","request","cancelRequest","vote","leave","remove","say","watchFeed","post","like","unlike","comment","watchComments","deletePost","myActivity"].forEach(m=>{B[m]=(...a)=>pick()[m](...a)});
 B.init=async()=>{const p=pick(),a=await p.init();return a||(p===PV?LC.init():null)};
 /* only a real server can do these; the app checks that the method exists before using it */
-if(SB)["topics","ask",...(CFG.liveVoice?["voice"]:[]),"track","sendFeedback","watchAlerts","readAlerts","mutedAlerts","muteAlerts","pushKey","savePush","dropPush","rateRecipe","tastePrior","voteAnswer","answerScores","knowledge"].forEach(m=>{B[m]=(...a)=>SB[m](...a)});
+if(SB)["topics","ask",...(CFG.liveVoice?["voice"]:[]),"track","sendFeedback","watchAlerts","readAlerts","mutedAlerts","muteAlerts","pushKey","savePush","testPush","dropPush","rateRecipe","tastePrior","voteAnswer","answerScores","knowledge"].forEach(m=>{B[m]=(...a)=>SB[m](...a)});
 return B;
 })();

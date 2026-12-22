@@ -39,6 +39,17 @@ try:
         chk("a new comment shows at once: badge and message", pg.inner_text("#bn") == "2" and "سارة علّق على منشورك" in pg.inner_text("#toast"))
         go("#alerts"); t = pg.inner_text("#al"); chk("the list says who did what", "<i>تحفة</i>" in t and "منى و2 كمان عجبهم منشورك" in t); chk("each one opens its post", pg.get_attribute("#al a", "href") == "#post/p1")
         pg.click("[data-a=amute][data-k=like]"); pg.wait_for_timeout(100); chk("a kind can be switched off", pg.evaluate("window.__m") == ["like"]); pg.wait_for_timeout(1400); chk("opening the page marks them read", pg.evaluate("window.__read") == 1 and "hide" in pg.get_attribute("#bn", "class"))
+        # ---------- inviting people to allow notifications ----------
+        pg.evaluate("""window.__s=0;window.__t=0;window.__perm='default';window.__sub=null;Object.defineProperty(Notification,'permission',{configurable:true,get:()=>window.__perm});Notification.requestPermission=async()=>window.__perm='granted';
+          const reg={pushManager:{getSubscription:async()=>window.__sub,subscribe:async o=>window.__sub={endpoint:'https://push/1',key:o.applicationServerKey.length,unsubscribe:async()=>{window.__sub=null}}}};
+          Object.defineProperty(navigator,'serviceWorker',{configurable:true,value:{ready:Promise.resolve(reg),getRegistration:async()=>reg,addEventListener(){}}});
+          Backend.pushKey=async()=>'BE_v_FUv-1rI1tNhE1qydFE1zGpzgO25sUatNONNBCdaWXKYUOQe83Ul3QlQf4SNO4liTKdNGXhz6WShLdCbtno';Backend.savePush=async()=>{window.__s++};Backend.testPush=async()=>{window.__t++;return true};Backend.dropPush=async()=>{};0""")
+        pg.evaluate("syncPush()"); go("#home"); chk("home invites a signed-in person, without asking the browser by itself", pg.query_selector(".pask [data-a=pushon]") is not None and pg.evaluate("window.__perm") == "default")
+        pg.click(".pask [data-a=pushlater]"); go("#home"); chk("later hides it", pg.query_selector(".pask") is None); pg.evaluate("UI.pushLater=0;0"); go("#more"); go("#home")
+        pg.click(".pask [data-a=pushon]"); pg.wait_for_timeout(200); chk("one tap registers the phone and sends a first notification", pg.evaluate("[window.__s,window.__t,window.__sub.key]") == [1, 1, 65] and pg.query_selector(".pask") is None)
+        pg.evaluate("window.__sub=null;0"); pg.evaluate("syncPush()"); chk("a lost registration comes back on the next visit", pg.evaluate("window.__s") == 2 and pg.evaluate("!!window.__sub"))
+        go("#alerts"); pg.wait_for_timeout(100); pg.click("[data-a=pushtest]"); pg.wait_for_timeout(100); chk("a trial can be sent from the bell page", pg.evaluate("window.__t") == 2)
+        pg.click("[data-a=pushoff]"); pg.wait_for_timeout(100); pg.evaluate("syncPush()"); chk("switching it off stays off", pg.evaluate("window.__sub===null&&window.__s===2"))
         # ---------- guide ----------
         go("#guide/eg"); chk("the guide lists Egypt first", len(pg.query_selector_all("#gl details")) >= 5); pg.fill("#gq", "الفيشاوي"); pg.wait_for_timeout(150); chk("search finds a place", "الفيشاوي" in pg.inner_text("#gl")); pg.click("#gl summary"); pg.evaluate("window.__audio.length=0"); pg.click("[data-a=ghear]"); pg.wait_for_timeout(100); chk("he reads it aloud", pg.evaluate("window.__audio.length") == 1)
         go("#more"); go("#guide/recipe"); chk("leaving clears the search", pg.input_value("#gq") == "" and "تركي" in pg.inner_text("#gl"))
