@@ -6,7 +6,7 @@ srv = subprocess.Popen([sys.executable, "-m", "http.server", str(PORT)], cwd=ROO
 def stub(name): return STUB.replace("Microsoft Shakir", name)
 STUB = """window.__spoken=[];window.SpeechSynthesisUtterance=function(t){this.text=t};
 Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{getVoices:()=>[{name:'Microsoft Shakir',lang:'ar-EG',voiceURI:'s'}],cancel(){},speak(u){window.__spoken.push(u.text)}}});
-window.__audio=[];window.Audio=function(src){this.src=src;window.__audio.push(src);this.play=()=>{setTimeout(()=>this.onended&&this.onended(),5);return Promise.resolve()};this.pause=()=>{}};"""
+window.__audio=[];window.Audio=function(s){Object.defineProperty(this,'src',{get(){return this._s},set(v){this._s=v;if(!v.startsWith('data:'))window.__audio.push(v)}});if(s)this.src=s;this.play=()=>{setTimeout(()=>this.onended&&this.onended(),5);return Promise.resolve()};this.pause=()=>{}};"""
 res = []
 def chk(n, ok, x=""): print(("PASS " if ok else "FAIL ") + n + (f" [{x}]" if x else "")); res.append(bool(ok))
 try:
@@ -19,6 +19,11 @@ try:
         pg = visit("Microsoft Salma", {}); chk("without recordings, a female or unknown device voice is never used", pg.evaluate("window.__spoken.length") == 0); chk("the caption still types", len(pg.inner_text("#hb")) > 3)
         pg = visit("Microsoft Shakir", {}); chk("without recordings, the device's Egyptian male voice may speak", pg.evaluate("window.__spoken.length") == 1)
         pg = visit("Microsoft Shakir", {"أيوة جاااي": "ar-EG/a.mp3"}); chk("a recording always comes before the device voice", any("a.mp3" in s for s in pg.evaluate("window.__audio")) and pg.evaluate("window.__spoken.length") == 0, json.dumps(pg.evaluate("window.__audio")))
+        c = b.new_context(); pg = c.new_page(); pg.add_init_script(STUB); pg.route("**/config.js", lambda r: r.fulfill(body="", content_type="application/javascript")); pg.goto(f"http://localhost:{PORT}/"); pg.wait_for_timeout(700)
+        hi = lambda: sum("fdf06a35" in s for s in pg.evaluate("window.__audio"))
+        chk("he says aywa gaaay by himself when the app opens", hi() == 1); pg.click("#enter"); pg.wait_for_timeout(900); chk("and does not repeat it when you go in", hi() == 1)
+        pg = b.new_context().new_page(); pg.add_init_script(STUB + "const A0=window.Audio;window.__ok=0;for(const k of['pointerdown','keydown'])addEventListener(k,()=>{window.__ok=1},true);window.Audio=function(s){A0.call(this,s);const p=this.play;this.play=()=>window.__ok?p():Promise.reject(new DOMException('x','NotAllowedError'))};"); pg.route("**/config.js", lambda r: r.fulfill(body="", content_type="application/javascript")); pg.goto(f"http://localhost:{PORT}/"); pg.wait_for_timeout(700)
+        n0 = hi(); pg.mouse.click(15, 15); pg.wait_for_timeout(300); chk("if the browser refuses, the first touch anywhere on the page says it", n0 == 1 and hi() == 2)
         lines = json.load(open(os.path.join(ROOT, "scripts", "voice-lines.json"), encoding="utf8"))["items"]
         pg = b.new_context().new_page(); pg.add_init_script(STUB); pg.route("**/config.js", lambda r: r.fulfill(body="", content_type="application/javascript")); pg.goto(f"http://localhost:{PORT}/"); pg.wait_for_timeout(400); pg.evaluate("signIn('محمد')")
         miss = pg.evaluate("(have)=>{const S=new Set(have),out=[];for(const q of Object.keys(T.q)){if(!T.q[q].ask)continue;for(const c of T.callouts){for(const s of sentences(c.replace('{{name}}',rn())+T.q[q].ask)) if(!S.has(s)) out.push(s)}}for(const c of T.cheers)for(const s of sentences(T.result.intro.replace('{{name}}',rn())+' '+c))if(!S.has(s))out.push(s);for(const s of sentences(T.lines.intro.replace('{{name}}',rn())))if(!S.has(s))out.push(s);return out}", [i["text"] for i in lines])

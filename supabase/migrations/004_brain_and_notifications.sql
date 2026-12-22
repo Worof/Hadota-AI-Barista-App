@@ -256,8 +256,8 @@ create policy "knowledge is public" on public.knowledge for select to anon, auth
 revoke insert, update, delete on public.knowledge from anon, authenticated;
 create or replace function public.search_knowledge(q text, k int default 5) returns table (id text, title text, answer text, rank real)
 language sql stable set search_path = public as $$
-  with t as (select string_agg(quote_literal(w) || ':*', ' | ') as q from (select distinct w from regexp_split_to_table(regexp_replace(public.norm_ar(q), '[^ء-يa-z0-9 ]', ' ', 'g'), ' ') w where char_length(w) > 2) s)
-  select k.id, k.title, k.answer, ts_rank(to_tsvector('simple', k.doc), to_tsquery('simple', t.q)) as rank
+  with t as (select string_agg(quote_literal(w) || case when char_length(w) > 2 then ':*' else '' end, ' | ') as q from (select distinct w from regexp_split_to_table(regexp_replace(public.norm_ar(q), '[^ء-يa-z0-9 ]', ' ', 'g'), ' ') w where char_length(w) > 1 and w <> all (array['ازاي','اعمل','ايه','ليه','في','من','علي','مع','ده','دي','او','لو','ال','عايز','قهوه','القهوه','للقهوه'])) s)
+  select k.id, k.title, k.answer, ts_rank(setweight(to_tsvector('simple', public.norm_ar(k.title || ' ' || k.keywords || ' ' || array_to_string(k.questions, ' '))), 'A') || setweight(to_tsvector('simple', public.norm_ar(k.answer)), 'D'), to_tsquery('simple', t.q)) as rank
   from public.knowledge k, t where k.active and t.q is not null and to_tsvector('simple', k.doc) @@ to_tsquery('simple', t.q)
   order by rank desc limit least(greatest(search_knowledge.k, 1), 10)
 $$;

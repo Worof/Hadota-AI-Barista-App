@@ -16,26 +16,32 @@ test("blend shares are multiples of 5 and sum to exactly 100", () => {
 });
 
 test("grind size matches the brewing method (standard coffee practice)", () => {
-  const want = { ibrik: "extrafine", espresso: "fine", moka: "medfine", aeropress: "medfine", french: "coarse", pourover: "medium", coldbrew: "coarse", phin: "medfine" };
+  const want = { ibrik: "extrafine", dallah: "medium", espresso: "fine", moka: "medfine", aeropress: "medfine", french: "coarse", pourover: "medium", coldbrew: "coarse", phin: "medfine" };
   for (const { rec } of flows) assert.equal(rec.grind, want[rec.method], rec.method);
 });
 
 test("brew ratios stay inside accepted ranges (grams of coffee : ml of water)", () => {
   // [min, max] ml per gram; ranges from common barista guidance (espresso counts the volume that comes out)
-  const range = { espresso: [2.5, 4.0] /* output VOLUME per gram: 9 g -> 30 ml incl. crema, i.e. ~1:2.4 by weight */, pourover: [13, 18.5], french: [12, 18.5], aeropress: [5, 17], coldbrew: [6, 9], moka: [6, 8], ibrik: [8, 11], phin: [4, 6] };
-  for (const { rec } of flows) { const ratio = rec.dose.waterMl / rec.dose.grams, [lo, hi] = range[rec.method]; assert.ok(ratio >= lo && ratio <= hi, `${rec.method} ratio ${ratio.toFixed(2)} outside ${lo}-${hi}`); }
+  const range = { espresso: [2.5, 4.0] /* output VOLUME per gram: 9 g -> 30 ml incl. crema, i.e. ~1:2.4 by weight */, pourover: [13, 18.5], french: [12, 18.5], aeropress: [5, 17], coldbrew: [6, 9], moka: [9, 13] /* fill the basket, water to the valve */, dallah: [16, 24], ibrik: [8, 11], phin: [4, 6] };
+  for (const { rec } of flows) { const ratio = rec.dose.waterMl / rec.dose.grams, [lo, hi] = rec.method !== "espresso" ? range[rec.method] : rec.drink.id === "ristretto" ? [1.5, 2.5] : rec.drink.id === "lungo" ? [4.5, 6.5] : range[rec.method]; assert.ok(ratio >= lo && ratio <= hi, `${rec.method} ratio ${ratio.toFixed(2)} outside ${lo}-${hi}`); }
 });
 
 test("water temperature is in the 88-96 C window for hot brews that use hot water", () => {
   for (const { rec } of flows) if (rec.dose.tempC != null) assert.ok(rec.dose.tempC >= 88 && rec.dose.tempC <= 96, `${rec.method} ${rec.dose.tempC}`);
 });
 
-test("espresso shots are 1-3 and doses scale with shots (about 9 g and 30 ml per shot)", () => {
-  for (const { rec } of flows.filter((f) => f.rec.method === "espresso")) { const s = rec.dose.shots; assert.ok(s >= 1 && s <= 3); assert.equal(rec.dose.grams, 9 * s); assert.equal(rec.dose.waterMl, 30 * s); }
+test("espresso shots are 1-3 and doses scale with shots (about 9 g and 30 ml per shot; ristretto shorter, lungo longer)", () => {
+  for (const { rec } of flows.filter((f) => f.rec.method === "espresso")) { const s = rec.dose.shots; assert.ok(s >= 1 && s <= 3); assert.equal(rec.dose.grams, 9 * s); assert.equal(rec.dose.waterMl, ({ ristretto: 18, lungo: 50 }[rec.drink.id] ?? 30) * s); }
 });
 
-test("traditional Turkish/Arabic coffee gets a medium-dark roast and an extra-fine grind", () => {
-  for (const { a, rec } of flows.filter((f) => f.rec.drink.family === "traditional")) { assert.equal(rec.roast, "mediumdark"); assert.equal(rec.grind, "extrafine"); }
+test("Turkish coffee is powder-fine and medium unless he chooses; Arabic (Gulf) coffee is blonde, boiled, arabica only and unsweetened (data/facts.mjs)", () => {
+  let t = 0, g = 0;
+  for (const { a, rec } of flows) {
+    const asked = E.one(a, "roast"), free = !asked || asked === "auto";
+    if (rec.drink.id === "turkish") { t++; assert.equal(rec.grind, "extrafine"); if (free) assert.equal(rec.roast, "medium"); }
+    if (rec.drink.id === "arabic") { g++; assert.equal(rec.method, "dallah"); assert.ok(["blonde", "light"].includes(rec.roast)); if (free) assert.equal(rec.roast, "blonde"); assert.equal(rec.sweetness.tsp, 0); assert.ok(rec.blend.every((p) => p.bean.species === "arabica")); }
+  }
+  assert.ok(t > 5 && g > 5);
 });
 
 test("an explicit roast request is always respected", () => {

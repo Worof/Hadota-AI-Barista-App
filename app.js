@@ -42,9 +42,9 @@ function audio(){if(gain)gain.gain.setTargetAtTime(mute?0:vol,ac.currentTime,.2)
 function soundBtn(){const b=$("#mb");b.innerHTML=ic(mute?"muted":"sound");b.setAttribute("aria-label",mute?T.app.unmute:T.app.mute)}
 
 /* ---- tahweeg: spices ground WITH the beans, suggested from the flavours chosen ---- */
-const SP={cardamom:["هيل",4],cinnamon:["قرفة",2],clove:["قرنفل",.5],nutmeg:["جوزة الطيب",.3],anise:["يانسون",1],pepper:["فلفل أسود",.4],mastic:["مستكة",.5],ginger:["زنجبيل",1],saffron:["زعفران",.1]};
+const SP={cardamom:["هيل",4],cinnamon:["قرفة",.5],clove:["قرنفل",.3],nutmeg:["جوزة الطيب",.3],anise:["يانسون",1],pepper:["فلفل أسود",.4],mastic:["مستكة",.2],ginger:["زنجبيل",1],saffron:["زعفران",.1]};
 function tahweeg(R,a){const fl=many(a,"flavor"),d=R.drink.id,out=new Map(),add=(k,w)=>out.set(k,Math.max(out.get(k)||0,w));
- if(d==="arabic"){add("cardamom",10);add("saffron",1);add("clove",1);return fmt(out)}
+ if(d==="arabic")return[];   // Gulf coffee: the cardamom goes into the pot, it is not ground with the beans
  fl.forEach(x=>{if(SP[x])add(x,1)});const fam=fl.map(x=>(FLAVORS.find(y=>y.id===x)||{}).family);
  if(fam.some(x=>x==="nutty-cocoa"))add("cinnamon",1),add("cardamom",.6);
  if(fam.some(x=>x==="sweet"))add("mastic",1),add("cinnamon",.6);
@@ -119,7 +119,9 @@ async function answer(q){const past=CH.filter(m=>m.text),lb=[...past].reverse().
  return{text:"مش متأكد إني فهمتك صح. قولها بطريقة تانية، أو اختار سؤال قريب:",x,eng:"unsure",chips:(t.facts||[]).map(k=>(k.q||[])[0]).filter(Boolean).slice(0,3).concat(t.facts&&t.facts.length?[]:ASKS.slice(0,3))}}
 const KBX=()=>{const l=Brain.entries();return l.length?l:KB};
 const orderBtns=i=>`<div class="mb"><button class="btn sm" data-a="make" data-i="${i}">${ic("pot")}اعملهالي على طول</button><button class="btn alt sm" data-a="tune" data-i="${i}">أكمّل الأسئلة بنفسي</button></div>`;
-const srcHTML=l=>l&&l.length?`<p class="src">المصدر: ${l.map(s=>`<a href="${esc(s[1])}" target="_blank" rel="noopener noreferrer">${esc(s[0])}</a>`).join("، ")}</p>`:"";
+/* how sure we are, from the number of independent websites (scores: scripts/score_facts.mjs) */
+const trust1=l=>{const n=new Set(l.map(s=>s[1].split("/")[2].split(".").slice(-2).join("."))).size;return n>=3?`مؤكدة من ${n} مصادر`:n===2?"مؤكدة من مصدرين":"من مصدر واحد"};
+const srcHTML=l=>l&&l.length?`<p class="src">${trust1(l)}: ${l.map(s=>`<a href="${esc(s[1])}" target="_blank" rel="noopener noreferrer">${esc(s[0])}</a>`).join("، ")}</p>`:"";
 const stepsHTML=l=>l?`<ol>${l.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>`:"";
 const bubble=(m,i)=>m.u?`<div class="m me">${esc(m.text)}</div>`:`<div class="m"><p>${esc(m.text)}</p>${stepsHTML(m.steps)}${m.order?orderBtns(i):m.drink?`<div class="mb"><button class="btn sm" data-a="quick" data-s="${drinkById(m.drink).serve[0]}" data-id="${m.drink}">${ic("pot")}ظبّطهالي على ذوقي</button></div>`:""}${srcHTML(m.src)}${m.eng==="unsure"?"":`<div class="mf">${canSay(m.kb?"kb:"+m.kb:m.clip)?`<button data-a="hear" data-i="${i}" aria-label="اسمع الرد">${ic("sound")}</button>`:""}<button data-a="aup" data-i="${i}" aria-label="رد مفيد" aria-pressed="${m.vote===1}">${ic("up")}</button><button data-a="adown" data-i="${i}" aria-label="رد مش مفيد" aria-pressed="${m.vote===-1}">${ic("down1")}</button></div>`}</div>`;
 const chips=l=>l&&l.length?`<div class="tags">${l.map(a=>`<button class="tag" data-a="askq">${esc(a)}</button>`).join("")}</div>`:"";
@@ -193,11 +195,28 @@ $("#enter").onclick=()=>{if(mute){mute=false;audio()}enter()};$("#quiet").onclic
    This block is appended to app.js. It re-defines views (V.*) and adds actions (ACT.*). */
 
 /* ---- sound: one Egyptian male voice, and silence when you leave the app ---- */
-let VM=null,_clips=[];try{fetch("assets/voice/manifest.json").then(r=>r.ok?r.json():null).then(j=>{VM=j}).catch(()=>{})}catch(e){}
+/* recordings are found by their words, so "أيوة جاااي" and "أيوة جاااي!" are the same line */
+let VM=null;const vkey=t=>t.startsWith("kb:")?t:t.replace(/[.!؟?،\s]+$/,"");
+const VMP=fetch("assets/voice/manifest.json").then(r=>r.ok?r.json():{}).catch(()=>({})).then(j=>{VM=Object.fromEntries(Object.entries(j).map(([k,v])=>[vkey(k),v]))});
+const clipOf=t=>VM&&(VM[vkey(t)]||VM[vkey(t.replace(/^(طيب|قولّي)، /,""))]);
+/* one player for everything he says. Phones allow sound only from a player that was started by a tap, so the first tap anywhere starts it, silently */
+const VOICE=new Audio();VOICE.preload="auto";
+const unlock=()=>{VOICE.src="data:audio/wav;base64,"+btoa("RIFF\x2c\x04\0\0WAVEfmt \x10\0\0\0\x01\0\x01\0\x40\x1f\0\0\x40\x1f\0\0\x01\0\x08\0data\x08\x04\0\0"+"\x80".repeat(1032));const p=VOICE.play();if(p)p.catch(()=>{})};
+/* "أيوة جاااي" the moment the app opens. A browser may refuse sound until the visitor touches the page: then his very first touch, click or key anywhere says it.
+   HI is the promise that ends when he finished saying it, so entering the ahwa does not say it twice */
+let HI=null,hiTry=false;
+function hello(){const c=!HI&&!hiTry&&!mute&&!document.hidden&&VM&&clipOf(T.hadota.greeting);if(!c)return false;hiTry=true;const my=++vk;let end;const done=new Promise(r=>end=r),fin=()=>{end(true);if(my===vk)hold(false)};HI=done;
+ VOICE.onended=VOICE.onerror=fin;VOICE.src="assets/voice/"+c;const p=VOICE.play();
+ Promise.resolve(p).then(()=>{hiTry=false;setTimeout(()=>end(true),4000);if(my===vk&&!VOICE.ended){hold(true);Hadota.react("wave")}},()=>{hiTry=false;HI=null;end(false)});return true}
+const HEV=["pointerdown","pointerup","touchend","keydown","click"],first=e=>{if(hiTry)return;if(HI)return HEV.forEach(k=>document.removeEventListener(k,first,true));const quiet=mute||e.target.closest&&e.target.closest("#quiet,[data-a=mute]");
+ if(!quiet&&!$("#splash").classList.contains("hide")&&hello())return;
+ if(e.type==="click"){HEV.forEach(k=>document.removeEventListener(k,first,true));if(!speaking&&!hiTry)unlock()}};
+HEV.forEach(k=>document.addEventListener(k,first,true));
+VMP.then(()=>{if(!$("#splash").classList.contains("hide"))hello()});
 const spoken=t=>{const n=rn();return t.split("يا "+n).join("").split(n).join("").replace(/\s+/g," ").replace(/\s([!،.؟?])/g,"$1").replace(/^[\s،,]+/,"").trim()};
 const sentences=t=>spoken(t).split(/(?<=[.!؟?])\s+/).map(x=>x.trim()).filter(Boolean);
-function stopVoice(){vk++;_clips.forEach(a=>{try{a.pause()}catch(e){}});_clips=[];try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}if(speaking)hold(false)}
-function playClips(l,my){let i=0;const nx=()=>{if(my!==vk)return;if(i>=l.length){hold(false);return}const a=new Audio(l[i++]);_clips.push(a);a.onended=nx;a.onerror=()=>my===vk&&hold(false);hold(true);a.play().catch(()=>my===vk&&hold(false))};nx()}
+function stopVoice(){vk++;VOICE.onended=VOICE.onerror=null;try{VOICE.pause()}catch(e){}try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}if(speaking)hold(false)}
+function playClips(l,my){let i=0;const nx=()=>{if(my!==vk)return;if(i>=l.length){hold(false);return}VOICE.onended=nx;VOICE.onerror=()=>my===vk&&hold(false);VOICE.src=l[i++];hold(true);const p=VOICE.play();if(p)p.catch(()=>my===vk&&hold(false))};nx()}
 /* One man speaks: (1) his recorded clips, (2) the same kind of Egyptian male voice from the server for new sentences, (3) only when there are no
    recordings at all, the device's Egyptian male voice if it has one. No other voice is ever used; without one of these the caption is enough. */
 const SHAKIR=()=>{if(VM&&Object.keys(VM).length)return null;try{return speechSynthesis.getVoices().find(v=>/^ar[-_]EG/i.test(v.lang)&&/shakir/i.test(v.name))||null}catch(e){return null}};
@@ -205,9 +224,12 @@ let vk=0,VOFF=0;
 /* a "listen" button is shown only when he really has a voice for it */
 const canSay=key=>!!(VM&&key&&VM[key]||SHAKIR()||Backend.voice&&ACCT&&Date.now()>VOFF);
 function hold(on){speaking=on;Hadota.talk(on);if(gain&&!mute)gain.gain.setTargetAtTime(on?vol*.3:vol,ac.currentTime,.25)}
-async function speak(t,key,forced){stopVoice();const my=vk,go=l=>playClips(l,my);
- if(VM&&key&&VM[key])return go(["assets/voice/"+VM[key]]);/* "طيب، ..." and "قولّي، ..." may use the recording of the plain question */
- const ss=sentences(t).map(x=>VM&&!VM[x]?x.replace(/^(طيب|قولّي)، /,""):x);if(VM&&ss.length&&ss.every(x=>VM[x]))return go(ss.map(x=>"assets/voice/"+VM[x]));
+async function speak(t,key,forced){
+ if(HI&&!key&&t.startsWith(T.hadota.greeting)){const w=vk,ok=await HI;if(mute||w!==vk)return;if(ok)t=t.slice(T.hadota.greeting.length).replace(/^[!،.\s]+/,"");if(!t)return}
+ stopVoice();const my=vk,go=l=>playClips(l,my);
+ if(!VM){await VMP;if(my!==vk)return}
+ if(key&&VM[key])return go(["assets/voice/"+VM[key]]);
+ const ss=sentences(t).map(clipOf);if(ss.length&&ss.every(Boolean))return go(ss.map(x=>"assets/voice/"+x));   // "طيب، ..." uses the plain question's recording
  if(Backend.voice&&ACCT&&Date.now()>VOFF)try{const b=await Backend.voice(spoken(t));if(my!==vk)return;if(b)return go([URL.createObjectURL(b)]);VOFF=Date.now()+6e5}catch(e){VOFF=Date.now()+6e5}
  const v=SHAKIR();if(v&&my===vk){const u=new SpeechSynthesisUtterance(spoken(t));u.voice=v;u.lang=v.lang;u.pitch=.95;u.onstart=()=>my===vk&&hold(true);u.onend=u.onerror=()=>my===vk&&hold(false);speechSynthesis.speak(u);return}
  if(forced)toast("الرد ده لسه مالوش تسجيل صوتي")}
@@ -235,9 +257,12 @@ function clearCommunityError(key){if(COMMUNITY_ERRORS[key]){delete COMMUNITY_ERR
 const favBtn=e=>{const on=(me().favs||[]).includes(rid(e));return`<button class="btn alt" data-a="fav" data-id="${rid(e)}" aria-pressed="${on}">${ic("heart")}${on?"شيل من المفضلة":"ضيف للمفضلة"}</button>`};
 
 /* ---- the recipe (shared by the result page and the recipe page) ---- */
+/* these ingredients meet the hot coffee before the milk */
+const FIRST=["mocha","white-mocha","cinnamon-latte","spanish-latte","shaken-espresso"];
 function recipeCards(R,a){const d=R.dose,tw=tahweeg(R,a);
 const steps=(T.steps[R.method]||[]).map(s=>f(s,{water:d.waterMl,g:d.grams,grind:A(GRIND_NAMES[R.grind]),min:d.minutes,temp:d.tempC,shots:d.shots}));
-const mk=R.milk?f(R.serve==="hot"?T.extra.milkHot:T.extra.milkIced,{ml:R.milk.ml,milk:A(MILKS.find(x=>x.id===R.milk.id).name)}):"";
+const fin=finishOf(R.drink.id,R.serve);
+const mk=R.milk&&!["blended-iced"].includes(R.drink.id)?f(R.serve==="hot"?T.extra.milkHot:T.extra.milkIced,{ml:R.milk.ml,milk:A(MILKS.find(x=>x.id===R.milk.id).name)}):"";
 const sw=R.sweetness.tsp?f(T.result.sugarSome,{tsp:R.sweetness.tsp,type:R.sweetness.sweetener?A(SWEETENERS.find(x=>x.id===R.sweetness.sweetener).name):""}):T.result.sugarNone;
 const adn=R.addons.map(x=>A(ADDONS.find(y=>y.id===x).name));
 const meter=(k,v)=>`<div class="lv"><span>${T.result[k]}</span><span class="mt" aria-hidden="true">${[0,1,2,3].map(i=>`<i class="${i<=v?"f":""}"></i>`).join("")}</span><b>${lvl(k,v)}</b></div>`;
@@ -247,8 +272,8 @@ return`<div class="stack"><section class="slip"><div class="hd0"><h2>${A(R.drink
 <dl class="facts"><div><dt>${T.result.roast}</dt><dd>${A(ROAST_NAMES[R.roast])}</dd></div><div><dt>${T.result.grind}</dt><dd>${A(GRIND_NAMES[R.grind])}</dd></div><div><dt>المقدار</dt><dd>${d.grams} ${T.result.unit.g} بن<br>${d.waterMl} ${T.result.unit.ml} ميّه</dd></div></dl>
 <h3>طعمها</h3>${meter("acidity",R.profile.acidity)}${meter("body",R.profile.body)}${meter("sweet",R.profile.sweet)}
 <p class="kv"><span>${T.result.aroma}:</span> ${R.aroma.map(x=>A(FAMILIES.find(y=>y.id===x).name)).join("، ")}</p><p class="kv"><span>${T.result.notes}:</span> ${R.notes.map(x=>{const o=FLAVORS.find(y=>y.id===x);return o?A(o.name):x}).join("، ")}</p>
-<h3>التحويجة اللي بتتطحن مع البن</h3>${tw.length?tags(tw.map(t=>`${t.n} ${t.g} جم`))+`<p class="mute">المقادير لكل ١٠٠ جم بن، وبتتطحن معاه قبل التحضير.</p>`:`<p class="mute">من غير تحويجة المرة دي. الطعم اللي اخترته أحلى مع بن صافي.</p>`}</div></section>
-<section class="card"><h3>${T.result.recipe}</h3><ol class="make">${[...steps,...(mk?[mk]:[]),sw,...(adn.length?[f(T.extra.addons,{list:adn.join("، ")})]:[])].map(x=>`<li><span>${x}</span></li>`).join("")}</ol></section></div>`}
+${R.drink.id==="arabic"?`<h3>البهارات</h3><p class="mute">هيل مجروش حوالي ٨ جم للكمية دي، وزعفران أو قرنفل لو بتحب. بتتحط في الآخر، مش بتتطحن مع البن.</p>`:`<h3>التحويجة اللي بتتطحن مع البن</h3>`}${R.drink.id==="arabic"?"":tw.length?tags(tw.map(t=>`${t.n} ${t.g} جم`))+`<p class="mute">المقادير لكل ١٠٠ جم بن، وبتتطحن معاه قبل التحضير.</p>`:`<p class="mute">من غير تحويجة المرة دي. الطعم اللي اخترته أحلى مع بن صافي.</p>`}</div></section>
+<section class="card"><h3>${T.result.recipe}</h3><ol class="make">${[...steps,...(FIRST.includes(R.drink.id)&&fin?[fin]:[]),...(mk?[mk]:[]),...(!FIRST.includes(R.drink.id)&&fin?[fin]:[]),R.drink.id==="arabic"?"":sw,...(adn.length?[f(T.extra.addons,{list:adn.join("، ")})]:[])].filter(Boolean).map(x=>`<li><span>${x}</span></li>`).join("")}</ol></section></div>`}
 
 /* ---- opinions: anything the user wants to say, any time; Hadota turns it into taste rules ---- */
 const noteHTML=n=>`<div class="note"><small>${tstr(n.at)}</small>${n.recipe&&findE(n.recipe)?` <a href="#recipe/${n.recipe}"><small>${esc(recipeTitle(findE(n.recipe)))}</small></a>`:""}${n.text?`<p>${esc(n.text)}</p>`:""}${(n.tags||[]).length?`<div class="tags">${n.tags.map(x=>`<span class="tag">${(FEEDBACK_TAGS.find(t=>t.id===x)||{}).ar||x}</span>`).join("")}</div>`:""}${n.acts&&n.acts.length?`<p class="mute">حدوتة سجّل: ${n.acts.map(esc).join("، ")}</p>`:""}</div>`;
@@ -412,7 +437,7 @@ function pickFile(kind){const i=$("#pfile");if(!i)return;PICK=kind;i.accept=kind
 V.post=()=>{if(!ACCT)return V.community();const id=tid();if(FEED.length!==1||FEED[0].id!==id)FEED=FEED.filter(p=>p.id===id);return split(`${backTo("#community",T.nav.community)}${communityStatus()}<div id="fd">${FEED.length?feedHTML():`<p class="mute">بنجيب المنشور…</p>`}</div>`)};
 
 /* ---- notifications ---- */
-const NEWS=[["2026-12-22","حدوتة بقى يفهم طلبك بكلامك، ونزل دليل القهوة، والإشعارات اشتغلت."]];
+const NEWS=[["2026-12-22","حدوتة بقى يفهمك أحسن، حتى لو كتبت فرانكو، وكل معلومة في الدليل اتراجعت على مصادرها."]];
 let AL=[],MUTED=[],PUSH=null,ALERR=false,alSeen=null;
 const KINDS=[["like","لايك على منشوري"],["comment","تعليق على منشوري"],["reply","رد في كلام أنا مشارك فيه"],["repost","إعادة نشر لمنشوري"],["join","طلبات الانضمام لترابيزتي"],["table_post","منشور جديد في ترابيزتي"],["update","أخبار التطبيق"]];
 const newsNew=()=>NEWS.filter(n=>n[0]>(UI.news||"")).length;
