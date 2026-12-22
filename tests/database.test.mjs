@@ -36,7 +36,7 @@ await as(a,"delete from storage.objects");assert.deepEqual((await q("select name
 });
 
 test("004/005: notifications, push hook, shared taste, feedback and knowledge", async () => {
-  const F=["schema.sql","migrations/002_social_and_requests.sql","migrations/003_fixes.sql","migrations/004_brain_and_notifications.sql","migrations/005_knowledge_seed.sql","migrations/006_checked_facts_and_search.sql"];
+  const F=["schema.sql","migrations/002_social_and_requests.sql","migrations/003_fixes.sql","migrations/004_brain_and_notifications.sql","migrations/005_knowledge_seed.sql","migrations/006_checked_facts_and_search.sql","migrations/007_test_notification.sql"];
   const{db,U:[a,b],as}=await mk([...F,F[3],F[4]]);const q=async(s,p)=>(await db.query(s,p)).rows;
   const c="33333333-3333-3333-3333-333333333333";await db.query("insert into auth.users(id,email) values($1,'3@x.co')",[c]);
   const mine=async(u)=>(await as(u,"select kind,n,actor,body from notifications order by id")).rows;
@@ -63,6 +63,8 @@ test("004/005: notifications, push hook, shared taste, feedback and knowledge", 
   assert.equal((await q("select 1 from net.sent")).length,0);await db.exec("insert into app_secrets values('functions_url','https://f')");
   await as(a,"select save_push('https://push/1','k','a')");await as(c,"select save_push('https://push/1','k','a')");
   await db.exec("insert into app_updates(body) values('جديد')");const sent=await q("select * from net.sent");assert.equal(sent.length,1);assert.equal(sent[0].u,"https://f/send-push");assert.ok(sent[0].h["x-hook"].length>=64);
+  // a trial notification: only to a person with a device, and 5 a day
+  assert.equal((await as(a,"select test_push() t")).rows[0].t,false);const n0=(await mine(c)).length;for(let i=0;i<5;i++)assert.equal((await as(c,"select test_push() t")).rows[0].t,true);assert.equal((await as(c,"select test_push() t")).rows[0].t,false);assert.equal((await mine(c)).length,n0+5);assert.equal((await q("select * from net.sent")).length,6);
   // shared taste: silent for few people, sums afterwards
   const x="{"+Array.from({length:12},(_,i)=>i===0?1:i/12).join(",")+"}";await as(a,"insert into recipe_ratings(recipe,x,reward) values('r1',$1,1)",[x]);
   assert.equal((await as(a,"select taste_prior() p")).rows[0].p,null);

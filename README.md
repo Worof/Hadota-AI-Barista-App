@@ -576,7 +576,7 @@ flowchart LR
 
 ### 15c. Notifications
 
-Database triggers write a row for each like, comment, reply, repost, join request, decision and table post. The app shows them under the bell. If the person allowed it, `send-push` delivers them with the app closed. To tell everybody about an update, add one row to `app_updates` in the Table Editor.
+Database triggers write a row for each like, comment, reply, repost, join request, decision and table post. The app shows them under the bell. If the person allowed it, `send-push` delivers them with the app closed. To tell everybody about an update, add one row to `app_updates` in the Table Editor. Signed-in people are invited on the home and community pages (the browser is asked only after they tap), get a trial notification at once, and are registered again on every visit if the phone dropped them. The bell page has a trial button (`test_push`, 5 a day). On an iPhone this works only after the app is added to the Home Screen.
 
 ### 15d. Are the coffee facts right?
 
@@ -604,7 +604,7 @@ flowchart LR
   S --> A["Auth URL config<br/>Site URL = Vercel URL"]
 ```
 
-1. **Supabase:** create a project, run `supabase/schema.sql` and then `supabase/migrations/002_social_and_requests.sql` then `003_fixes.sql`, `004_brain_and_notifications.sql`, `005_knowledge_seed.sql` and `006_checked_facts_and_search.sql`, in that order, in the SQL editor (002 to 006 are safe to re-run), disable *Confirm email* for the MVP (or configure SMTP), copy the Project URL and the anon key into `config.js`. Under *Authentication → URL Configuration* set the Site URL to your Vercel URL.
+1. **Supabase:** create a project, run `supabase/schema.sql` and then `supabase/migrations/002_social_and_requests.sql` then `003_fixes.sql`, `004_brain_and_notifications.sql`, `005_knowledge_seed.sql` `006_checked_facts_and_search.sql` and `007_test_notification.sql`, in that order, in the SQL editor (002 to 007 are safe to re-run), disable *Confirm email* for the MVP (or configure SMTP), copy the Project URL and the anon key into `config.js`. Under *Authentication → URL Configuration* set the Site URL to your Vercel URL.
 2. **Vercel:** import the GitHub repo, framework preset **Other**, no build command, output directory the repo root. Every push redeploys.
 3. **`vercel.json`:** a recommended file is in `docs/vercel.example.json` (no-cache for `sw.js`, basic security headers, clean URLs). Use it as a reference for your own.
 4. **Functions:** `supabase functions deploy ask-hadota`, `supabase functions deploy hadota-voice`, `supabase functions deploy send-push --no-verify-jwt`. Then open `https://<project>.supabase.co/functions/v1/send-push` once, so it makes its push keys.

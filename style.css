@@ -78,6 +78,7 @@ button.tag.on{background:var(--pri);color:var(--onpri)}
 .card{background:var(--surf);border:1px solid var(--line);border-radius:var(--r);padding:var(--pad);margin:0}
 .grid{display:grid;gap:clamp(1rem,2vw,1.5rem);grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr))}
 .warn{display:flex;gap:var(--s2);background:var(--soft);border-radius:var(--r);padding:var(--s3) var(--pad)}
+.pask{margin-top:var(--s3)}.pask svg{flex:none}.pask .acts{margin-top:var(--s2)}.pask .acts .btn{flex:0 1 auto}
 .warn p{margin:.15rem 0 0}.warn svg{margin-top:.15rem;color:var(--olive)}
 #community-errors{display:block;margin-bottom:var(--s3)}
 .list{background:var(--surf);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}

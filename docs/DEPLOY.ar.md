@@ -28,7 +28,7 @@ docs/TESTING.md              الاختبار والتصحيح
 - `reference-src/`: كود المشروع الأصلي (TypeScript) للمرجع.
 
 ## النشر (٣ خطوات)
-1. **Supabase** (supabase.com، خطة مجانية): اعمل Project جديد، افتح *SQL Editor* وشغّل `supabase/schema.sql` أولاً، وبعد نجاحه شغّل `supabase/migrations/002_social_and_requests.sql` وبعده `003_fixes.sql` و `004_brain_and_notifications.sql` و `005_knowledge_seed.sql` و `006_checked_facts_and_search.sql` من نفس المجلد. الملف التاني ضروري للترابيزات وطلبات الانضمام والمنشورات والتفاعلات؛ من غيره المجتمع مش هيشتغل بالكامل.
+1. **Supabase** (supabase.com، خطة مجانية): اعمل Project جديد، افتح *SQL Editor* وشغّل `supabase/schema.sql` أولاً، وبعد نجاحه شغّل `supabase/migrations/002_social_and_requests.sql` وبعده `003_fixes.sql` و `004_brain_and_notifications.sql` و `005_knowledge_seed.sql` و `006_checked_facts_and_search.sql` و `007_test_notification.sql` من نفس المجلد. الملف التاني ضروري للترابيزات وطلبات الانضمام والمنشورات والتفاعلات؛ من غيره المجتمع مش هيشتغل بالكامل.
    - من *Authentication > Providers > Email*: اقفل «Confirm email» للتجربة (الإيميلات المدمجة محدودة جداً). لو سيبتها شغالة، المستخدم لازم يأكد إيميله قبل أول دخول.
    - من *Project Settings > API* انسخ `Project URL` و `anon public key` وحطهم في `config.js`. الـ anon key معمول يكون علني، والحماية الفعلية من الـ RLS في الـ schema.
 2. **استضافة ثابتة مجانية**: ارفع المجلد كله على Cloudflare Pages (Upload assets) أو Netlify (Drag & drop) أو GitHub Pages. مفيش أمر build.
