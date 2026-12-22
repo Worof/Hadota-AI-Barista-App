@@ -17,14 +17,18 @@ for src in sys.argv[1:]:
     p, dur = parts(src); hit = [t for t in T if abs(t["seconds"] - dur) < .3]
     if len(hit) != 1: sys.exit(f"{src}: {dur}s matches {len(hit)} known recordings")
     names = hit[0]["names"]
+    if "key" in names[0]:     # whole sentences may hold a pause (after a comma): join the parts that belong to one sentence
+        own = [min(range(len(names)), key=lambda k: max(names[k]["s"] - (a + b) / 2, (a + b) / 2 - names[k]["e"], 0)) for a, b in p]
+        p = [(min(a for (a, b), o in zip(p, own) if o == k), max(b for (a, b), o in zip(p, own) if o == k)) if k in own else (0, 0) for k in range(len(names))]
+        if any(b == 0 for a, b in p) or own != sorted(own): sys.exit(f"{src}: the parts do not line up with the sentences")
     if len(p) != len(names): sys.exit(f"{src}: {len(names)} names but {len(p)} spoken parts")
     for i, (n, (a, b)) in enumerate(zip(names, p)):
         mid = (n["s"] + n["e"]) / 2; best = min(range(len(p)), key=lambda k: abs(sum(p[k]) / 2 - mid))
         if best != i: sys.exit(f"{src}: part {i + 1} does not line up with {n['name']}")
-        jobs.append((src, n["name"], max(0, a - .03), min(dur, b + .05)))
+        jobs.append((src, n.get("key") or "@" + n["name"], max(0, a - .03), min(dur, b + .05)))
 for src, name, a, b in jobs:
-    f = "ar-EG/khaled-n-" + hashlib.sha1(name.encode()).hexdigest()[:8] + ".mp3"
+    f = "ar-EG/khaled-n-" + hashlib.sha1(name.lstrip("@").encode()).hexdigest()[:8] + ".mp3"
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{a:.3f}", "-t", f"{b - a:.3f}", "-i", src, "-af", f"afade=t=in:d=0.01,afade=t=out:st={b - a - .04:.3f}:d=0.04,loudnorm=I=-18:TP=-2,volume=-2.6dB", "-ar", "44100", "-ac", "1", "-b:a", "64k", os.path.join(root, f)], check=True)
-    m["@" + name] = f
+    m[name] = f
 open(mf, "w", encoding="utf8").write("{\n" + ",\n".join(json.dumps(k, ensure_ascii=False) + ": " + json.dumps(v) for k, v in m.items()) + "\n}")
 print(len(jobs), "names")

@@ -9,7 +9,7 @@ const KB = new Function(fs.readFileSync(path.join(root, "knowledge.js"), "utf8")
 const OFF = /const OFF="([^"]+)"/.exec(fs.readFileSync(path.join(root, "brain.js"), "utf8"))[1];
 const texts = new Set();
 const add = (t) => sentences(t).forEach((s) => texts.add(s));
-add(T.hadota.greeting); add(T.lines.intro); add(T.lines.welcomeBack); add(T.result.intro);
+add(T.hadota.greeting); add("أكلمك كراجل ولا كست؟"); add(T.lines.intro); add(T.lines.welcomeBack); add(T.result.intro);
 T.cheers.forEach((c) => add(T.result.intro + " " + c));
 for (const q of Object.values(T.q)) if (q.ask) { add(q.ask); T.callouts.forEach((c) => add(c + q.ask)); }
 ["يا أهلاً!", "أحلى فنجان ليك", "بتزغزغني!", "صحصحت؟", "عينيا ليك"].forEach((t) => texts.add(t));   // tapping him (hadota.js TRICKS)

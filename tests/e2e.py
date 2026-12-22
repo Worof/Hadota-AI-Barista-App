@@ -43,7 +43,7 @@ try:
         check("clicking the floor makes Hadota walk there", pg.evaluate("Hadota.el.classList.contains('walk')&&parseFloat(Hadota.el.style.getPropertyValue('--x'))<0"))
         pg.click("#view .chr"); pg.wait_for_timeout(100)
         check("tapping Hadota makes him react", pg.evaluate("[...Hadota.el.classList].some(c=>c.startsWith('m-'))"))
-        pg.fill("#nm", "محمد"); pg.click("[data-a=start]"); pg.wait_for_timeout(300)
+        pg.fill("#nm", "محمد"); pg.click("[data-a=start]"); pg.wait_for_timeout(300); pg.click("[data-a=gset][data-g=m]"); pg.wait_for_timeout(200)
         check("the same Hadota follows to the next page", pg.evaluate("document.querySelectorAll('.chr').length===1&&!!document.querySelector('#view .face .chr')"))
         pg.evaluate("(()=>{const u=me();u.arm='learner';sv()})()")   # make the test independent of the A/B hash
         check("questionnaire reaches a result", run_flow(pg))

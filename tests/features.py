@@ -51,7 +51,7 @@ try:
         pg.add_init_script("window.SpeechRecognition=function(){this.start=()=>setTimeout(()=>this.onresult({results:[[{transcript:'عايزها سخنة'}]]}),10)};")
         pg.goto(URL); pg.wait_for_timeout(500); pg.click("#enter"); pg.wait_for_timeout(900)
         chk("no device voice is used for the greeting", pg.evaluate("window.__spoken.length")==0)
-        pg.fill("#nm", "محمد"); pg.click("[data-a=start]"); pg.wait_for_timeout(300); pg.evaluate("(()=>{const u=me();u.arm='learner';sv()})()")
+        pg.fill("#nm", "محمد"); pg.click("[data-a=start]"); pg.wait_for_timeout(300); pg.click("[data-a=gset][data-g=m]"); pg.wait_for_timeout(200); pg.evaluate("(()=>{const u=me();u.arm='learner';sv()})()")
         pg.evaluate("window.__sayN=0;const _s=say;window.say=(t,e)=>{window.__sayN++;return _s(t,e)}")
         pg.click("[data-a=vans]"); pg.wait_for_timeout(300)
         chk("a spoken answer is understood and applied", pg.evaluate("S.ans.serve")=="hot", pg.evaluate("JSON.stringify(S.ans)"))
@@ -162,7 +162,7 @@ try:
         for who in ("guest", "user"):
             ctxr = isolate(b.new_context(viewport={"width": 420, "height": 900})); pr = ctxr.new_page(); e2 = []
             pr.on("pageerror", lambda e, l=e2: l.append(str(e))); pr.add_init_script(STUB("r1")); pr.goto(URL); pr.wait_for_timeout(300); pr.click("#enter")
-            if who == "user": pr.fill("#nm", "رنا"); pr.click("[data-a=start]"); pr.wait_for_timeout(200); finish_flow(pr)
+            if who == "user": pr.fill("#nm", "رنا"); pr.click("[data-a=start]"); pr.wait_for_timeout(200); pr.click("[data-a=gset][data-g=f]"); pr.wait_for_timeout(200); finish_flow(pr)
             for r in ["#home","#ask","#favorites","#usage","#profile","#more","#shop","#shoplist","#product/"+pr.evaluate("BEANS[1].id"),"#product/nope","#blog","#article/"+pr.evaluate("ARTICLES[1].id"),"#article/nope","#chat","#community","#account","#table/nope","#recipe/nope","#recipe/"+(pr.evaluate("me()&&me().history[0]?rid(me().history[0]):'x'")),"#nonexistent"]:
                 pr.evaluate(f"location.hash='{r}'"); pr.wait_for_timeout(120)
             chk(f"all routes open without JavaScript errors ({who})", not e2, "; ".join(e2[:2])); ctxr.close()

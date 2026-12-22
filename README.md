@@ -574,6 +574,11 @@ flowchart LR
 - Ratings from signed-in people are stored as 12 numbers. Once 5 people have rated, newcomers start from the average taste (`taste_prior`) instead of from zero.
 - After editing `knowledge.js`: `npm run brain:train`, raise the number in `scripts/seed_knowledge.mjs` if that migration is already live, and merge: Supabase runs new migrations by itself.
 
+### 15e. Talking to a man or a woman, and about places
+
+- He asks once "أكلمك كراجل ولا كست؟" (`u.g`, changeable in the menu). Texts are written in the masculine; `gender.js` turns them feminine for women as they reach the screen or the voice. What members wrote themselves is marked `data-raw` and never changed. A sentence that is spelled the same but sounds different has its own recording under `"f:..."` in the manifest.
+- He recommends places only in cities he has checked sources for. For any other city he says so and opens the map. "انا بقول طنطا مش اسكندرية" is taken as a correction: the refused answer is not repeated. `tests/conversations.txt` holds these dialogues.
+
 ### 15c. Notifications
 
 Database triggers write a row for each like, comment, reply, repost, join request, decision and table post. The app shows them under the bell. If the person allowed it, `send-push` delivers them with the app closed. To tell everybody about an update, add one row to `app_updates` in the Table Editor. Signed-in people are invited on the home and community pages (the browser is asked only after they tap), get a trial notification at once, and are registered again on every visit if the phone dropped them. The bell page has a trial button (`test_push`, 5 a day). On an iPhone this works only after the app is added to the Home Screen.
