@@ -21,9 +21,17 @@ try:
         pg = visit("Microsoft Shakir", {"أيوة جاااي": "ar-EG/a.mp3"}); chk("a recording always comes before the device voice", any("a.mp3" in s for s in pg.evaluate("window.__audio")) and pg.evaluate("window.__spoken.length") == 0, json.dumps(pg.evaluate("window.__audio")))
         c = b.new_context(); pg = c.new_page(); pg.add_init_script(STUB); pg.route("**/config.js", lambda r: r.fulfill(body="", content_type="application/javascript")); pg.goto(f"http://localhost:{PORT}/"); pg.wait_for_timeout(700)
         hi = lambda: sum("fdf06a35" in s for s in pg.evaluate("window.__audio"))
-        chk("he says aywa gaaay by himself when the app opens", hi() == 1); pg.click("#enter"); pg.wait_for_timeout(900); chk("and does not repeat it when you go in", hi() == 1)
-        pg = b.new_context().new_page(); pg.add_init_script(STUB + "const A0=window.Audio;window.__ok=0;for(const k of['pointerdown','keydown'])addEventListener(k,()=>{window.__ok=1},true);window.Audio=function(s){A0.call(this,s);const p=this.play;this.play=()=>window.__ok?p():Promise.reject(new DOMException('x','NotAllowedError'))};"); pg.route("**/config.js", lambda r: r.fulfill(body="", content_type="application/javascript")); pg.goto(f"http://localhost:{PORT}/"); pg.wait_for_timeout(700)
-        n0 = hi(); pg.mouse.click(15, 15); pg.wait_for_timeout(300); chk("if the browser refuses, the first touch anywhere on the page says it", n0 == 1 and hi() == 2)
+        n0 = hi(); pg.mouse.click(15, 15); pg.wait_for_timeout(300); chk("he is silent until you go in, even if you touch the page", n0 == 0 and hi() == 0)
+        pg.click("#enter"); pg.wait_for_timeout(900); chk("he says aywa gaaay when you press enter, once", hi() == 1)
+        CL = {"أيوة جاااي": "g.mp3", "نورتنا تاني!": "w.mp3", "تحبها سخنة ولا ساقعة؟": "q.mp3", "@محمد": "m.mp3", "@عبدالرحمن": "ar.mp3", "@يمنى": "y.mp3"}
+        def named(who):
+            pg = b.new_context(service_workers="block").new_page(); pg.add_init_script(STUB); pg.route("**/config.js", lambda r: r.fulfill(body="", content_type="application/javascript")); pg.route("**/assets/voice/manifest.json", lambda r: r.fulfill(body=json.dumps(CL), content_type="application/json"))
+            pg.goto(f"http://localhost:{PORT}/"); pg.evaluate("n=>{signIn(n)}", who); pg.reload(); pg.wait_for_timeout(500); pg.click("#enter"); pg.wait_for_timeout(2500); return pg, [s.split("/")[-1] for s in pg.evaluate("window.__audio")]
+        pg, a = named("محمد علي"); chk("he calls you by your name as you enter", a == ["g.mp3", "m.mp3", "w.mp3"], str(a)); full = a
+        pg.evaluate("window.__audio.length=0;speak('طيب يا '+rn()+'، تحبها سخنة ولا ساقعة؟')"); pg.wait_for_timeout(200); chk("and before a question", [s.split("/")[-1] for s in pg.evaluate("window.__audio")] == ["m.mp3", "q.mp3"] and "m.mp3" in full)
+        chk("the caption shows the name too", "محمد" in pg.inner_text("#hb"))
+        chk("a name written in English works", named("Mohamed")[1] == ["g.mp3", "m.mp3", "w.mp3"]); chk("two-word names work", named("عبد الرحمن")[1] == ["g.mp3", "ar.mp3", "w.mp3"]); chk("spelling differences work", named("يمني")[1] == ["g.mp3", "y.mp3", "w.mp3"])
+        chk("a name he has not recorded is only written, never replaced by another", named("زرقاء")[1] == ["g.mp3", "w.mp3"])
         lines = json.load(open(os.path.join(ROOT, "scripts", "voice-lines.json"), encoding="utf8"))["items"]
         pg = b.new_context().new_page(); pg.add_init_script(STUB); pg.route("**/config.js", lambda r: r.fulfill(body="", content_type="application/javascript")); pg.goto(f"http://localhost:{PORT}/"); pg.wait_for_timeout(400); pg.evaluate("signIn('محمد')")
         miss = pg.evaluate("(have)=>{const S=new Set(have),out=[];for(const q of Object.keys(T.q)){if(!T.q[q].ask)continue;for(const c of T.callouts){for(const s of sentences(c.replace('{{name}}',rn())+T.q[q].ask)) if(!S.has(s)) out.push(s)}}for(const c of T.cheers)for(const s of sentences(T.result.intro.replace('{{name}}',rn())+' '+c))if(!S.has(s))out.push(s);for(const s of sentences(T.lines.intro.replace('{{name}}',rn())))if(!S.has(s))out.push(s);return out}", [i["text"] for i in lines])

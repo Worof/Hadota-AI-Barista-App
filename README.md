@@ -546,7 +546,7 @@ sequenceDiagram
 
 ## 15. Voice and sound
 
-Hadota has **one voice: an Egyptian-accented man**. He says "أيوة جاااي" by himself when the app opens. Browsers may refuse sound before the visitor touches the page; then the first touch, click or key anywhere says it, once. He is chosen in this order, and nothing else is ever used:
+Hadota has **one voice: an Egyptian-accented man**. He is silent until the visitor presses "ادخل القهوة", then says "أيوة جاااي" and the person's name. Names are separate recordings (`"@محمد"` in the manifest, cut by `scripts/cut_names.py`); a name without one is only written. He is chosen in this order, and nothing else is ever used:
 
 1. **Recordings** in `assets/voice/` for every fixed line and every answer in `knowledge.js`. The 40 short lines (welcome, questions, reactions) are included: ElevenLabs, model `eleven_v4`, voice *Khaled - Egyptian storyteller* (`vH0eogIcZsW3TIhM0JK6`). They were made on the free plan, so they are for **non-commercial use with credit to elevenlabs.io** (shown in the menu). Record them again on a paid plan before earning money with the app. The long chat answers have no recording yet and are shown as text.
 2. **`hadota-voice`** (off unless `liveVoice: true` is set in `config.js`), an optional server function that speaks new sentences with Azure's `ar-EG-ShakirNeural`. It needs `AZURE_SPEECH_KEY` and `AZURE_SPEECH_REGION`.
