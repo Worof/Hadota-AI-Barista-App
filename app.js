@@ -235,6 +235,7 @@ async function speak(t,key,forced){t=gv(t);
  stopVoice();const my=vk,go=l=>playClips(l,my);
  if(!VM){await VMP;if(my!==vk)return}
  if(key&&VM[key])return go(["assets/voice/"+VM[key]]);
+ const GQL="أكلمك كراجل ولا كست؟";if(t.includes(GQL)&&!clipOf(GQL))t=t.replace(GQL,"").trim();   // not recorded yet: greet anyway, the question is on the screen
  const ss=withName(t);if(ss.length&&ss.every(Boolean))return go(ss.map(x=>"assets/voice/"+x));   // "طيب، ..." uses the plain question's recording
  if(Backend.voice&&ACCT&&Date.now()>VOFF)try{const b=await Backend.voice(spoken(t));if(my!==vk)return;if(b)return go([URL.createObjectURL(b)]);VOFF=Date.now()+6e5}catch(e){VOFF=Date.now()+6e5}
  const v=SHAKIR();if(v&&my===vk){const u=new SpeechSynthesisUtterance(spoken(t));u.voice=v;u.lang=v.lang;u.pitch=.95;u.onstart=()=>my===vk&&hold(true);u.onend=u.onerror=()=>my===vk&&hold(false);speechSynthesis.speak(u);return}
