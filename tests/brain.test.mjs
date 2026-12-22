@@ -24,3 +24,9 @@ test("the knowledge base is well formed", () => {
   for (const k of KB) { assert.ok(!ids.has(k.id), "duplicate " + k.id); ids.add(k.id); assert.ok(k.t && k.a && k.q.length, k.id); assert.ok(sec.has(k.sec), k.id); for (const i of k.s || []) assert.match(KB_SRC[i][1], /^https:\/\//); if (k.go) assert.ok(drinkById(k.go), k.id); }
 });
 test("the published database text is the same as the app's", () => { const sql = read("supabase/migrations/006_checked_facts_and_search.sql"); for (const k of KB) assert.ok(sql.includes(k.a.replace(/'/g, "''")), k.id + ": run node scripts/seed_knowledge.mjs"); });
+
+test("conversations: unknown cities get an honest answer, and a correction is understood", () => {
+  const L = (r) => r.type === "kb" ? r.kb.id : r.type === "where" ? "where:" + r.city : r.type === "noinfo" ? "noinfo:" + r.name : r.type, bad = [];
+  for (const line of read("tests/conversations.txt").split("\n").filter(Boolean)) { let mem = {}; for (const turn of line.split(" ;; ")) { const [q, w] = turn.split(" => "), r = Brain.think(q, mem); if (!new RegExp("^(?:" + w + ")$").test(L(r))) bad.push(q + " -> " + L(r)); mem = { x: r.expert, kb: r.kb || mem.kb, kbLast: r.kb ? r.kb.id : r.expert, where: r.type === "where", q }; } }
+  assert.deepEqual(bad, []);
+});

@@ -12,7 +12,7 @@ try:
     with sync_playwright() as p:
         b = p.chromium.launch(); ctx = b.new_context(viewport={"width": 420, "height": 900}, service_workers="block")
         ctx.route("**/config.js", lambda r: r.fulfill(content_type="application/javascript", body="window.HADOTA_CONFIG = {};"))     # never the real project
-        pg = ctx.new_page(); pg.on("pageerror", lambda e: errs.append(str(e))); pg.add_init_script(AUDIO); pg.goto(URL); pg.wait_for_timeout(500); pg.evaluate("VM=Object.fromEntries(KB.map(k=>['kb:'+k.id,'t/'+k.id+'.mp3']));0"); pg.click("#enter"); pg.evaluate("signIn('محمد');0")
+        pg = ctx.new_page(); pg.on("pageerror", lambda e: errs.append(str(e))); pg.add_init_script(AUDIO); pg.goto(URL); pg.wait_for_timeout(500); pg.evaluate("VM=Object.fromEntries(KB.map(k=>['kb:'+k.id,'t/'+k.id+'.mp3']));0"); pg.click("#enter"); pg.evaluate("signIn('محمد');me().g='m';0")
         go = lambda h, w=300: (pg.evaluate(f"location.hash='{h}'"), pg.wait_for_timeout(w))
         def ask(q): pg.fill("#ci", q); pg.click("#sb"); pg.wait_for_timeout(900); return pg.query_selector_all("#chl .m:not(.me)")[-1].inner_text()
         # ---------- chat ----------
@@ -39,6 +39,9 @@ try:
         chk("a new comment shows at once: badge and message", pg.inner_text("#bn") == "2" and "سارة علّق على منشورك" in pg.inner_text("#toast"))
         go("#alerts"); t = pg.inner_text("#al"); chk("the list says who did what", "<i>تحفة</i>" in t and "منى و2 كمان عجبهم منشورك" in t); chk("each one opens its post", pg.get_attribute("#al a", "href") == "#post/p1")
         pg.click("[data-a=amute][data-k=like]"); pg.wait_for_timeout(100); chk("a kind can be switched off", pg.evaluate("window.__m") == ["like"]); pg.wait_for_timeout(1400); chk("opening the page marks them read", pg.evaluate("window.__read") == 1 and "hide" in pg.get_attribute("#bn", "class"))
+        go("#home"); go("#chat"); pg.evaluate("window.__ba=Backend.ask;Backend.ask=null;CH=[];render();0"); r1 = ask("طب ايه احسن مكان اشرب فيه قهوة في كفر الشيخ"); r2 = ask("انا بقول في كفر الشيخ مش اسكندرية")
+        chk("a city he does not know: he says so and opens the map", "كفر الشيخ" in r1 and "إسكندرية" not in r1 and "كفر" in pg.evaluate("decodeURIComponent(document.querySelector('#chl a[href*=\"google.com/maps\"]').href)")); chk("a correction is accepted", "معاك حق" in r2 and "إسكندرية" not in r2)
+        pg.evaluate("me().g='f';CH=[];render();0"); r3 = ask("القهوة طالعة مرة ليه، اعمل ايه"); chk("a woman is answered in the feminine, her own words untouched", "جربي" in r3 and "اعمل ايه" in pg.inner_text("#chl .me")); pg.evaluate("me().g='m';Backend.ask=window.__ba;CH=[];render();0")
         # ---------- inviting people to allow notifications ----------
         pg.evaluate("""window.__s=0;window.__t=0;window.__perm='default';window.__sub=null;Object.defineProperty(Notification,'permission',{configurable:true,get:()=>window.__perm});Notification.requestPermission=async()=>window.__perm='granted';
           const reg={pushManager:{getSubscription:async()=>window.__sub,subscribe:async o=>window.__sub={endpoint:'https://push/1',key:o.applicationServerKey.length,unsubscribe:async()=>{window.__sub=null}}}};

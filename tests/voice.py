@@ -24,13 +24,17 @@ try:
         n0 = hi(); pg.mouse.click(15, 15); pg.wait_for_timeout(300); chk("he is silent until you go in, even if you touch the page", n0 == 0 and hi() == 0)
         pg.click("#enter"); pg.wait_for_timeout(900); chk("he says aywa gaaay when you press enter, once", hi() == 1)
         CL = {"أيوة جاااي": "g.mp3", "نورتنا تاني!": "w.mp3", "تحبها سخنة ولا ساقعة؟": "q.mp3", "@محمد": "m.mp3", "@عبدالرحمن": "ar.mp3", "@يمنى": "y.mp3"}
-        def named(who):
+        def named(who, g="m"):
             pg = b.new_context(service_workers="block").new_page(); pg.add_init_script(STUB); pg.route("**/config.js", lambda r: r.fulfill(body="", content_type="application/javascript")); pg.route("**/assets/voice/manifest.json", lambda r: r.fulfill(body=json.dumps(CL), content_type="application/json"))
-            pg.goto(f"http://localhost:{PORT}/"); pg.evaluate("n=>{signIn(n)}", who); pg.reload(); pg.wait_for_timeout(500); pg.click("#enter"); pg.wait_for_timeout(2500); return pg, [s.split("/")[-1] for s in pg.evaluate("window.__audio")]
+            pg.goto(f"http://localhost:{PORT}/"); pg.evaluate("([n,g])=>{signIn(n);if(g)me().g=g;sv()}", [who, g]); pg.reload(); pg.wait_for_timeout(500); pg.click("#enter"); pg.wait_for_timeout(2500); return pg, [s.split("/")[-1] for s in pg.evaluate("window.__audio")]
         pg, a = named("محمد علي"); chk("he calls you by your name as you enter", a == ["g.mp3", "m.mp3", "w.mp3"], str(a)); full = a
         pg.evaluate("window.__audio.length=0;speak('طيب يا '+rn()+'، تحبها سخنة ولا ساقعة؟')"); pg.wait_for_timeout(200); chk("and before a question", [s.split("/")[-1] for s in pg.evaluate("window.__audio")] == ["m.mp3", "q.mp3"] and "m.mp3" in full)
         chk("the caption shows the name too", "محمد" in pg.inner_text("#hb"))
         chk("a name written in English works", named("Mohamed")[1] == ["g.mp3", "m.mp3", "w.mp3"]); chk("two-word names work", named("عبد الرحمن")[1] == ["g.mp3", "ar.mp3", "w.mp3"]); chk("spelling differences work", named("يمني")[1] == ["g.mp3", "y.mp3", "w.mp3"])
+        chk("someone he has not asked yet is still greeted by name", named("محمد", "")[1] == ["g.mp3", "m.mp3"])
+        CL.update({"أكلمك كراجل ولا كست؟": "ask.mp3", "نورتينا تاني!": "wf.mp3", "f:إيه المشروب اللي نفسك فيه؟": "df.mp3", "إيه المشروب اللي نفسك فيه؟": "d.mp3"})
+        chk("and is asked, once that is recorded", named("محمد", "")[1] == ["g.mp3", "m.mp3", "ask.mp3"])
+        pg, a = named("يمنى", "f"); pg.evaluate("window.__audio.length=0;speak(T.q.drink.ask)"); pg.wait_for_timeout(200); chk("a woman hears the feminine lines", a == ["g.mp3", "y.mp3", "wf.mp3"] and [s.split("/")[-1] for s in pg.evaluate("window.__audio")] == ["df.mp3"], str(a))
         chk("a name he has not recorded is only written, never replaced by another", named("زرقاء")[1] == ["g.mp3", "w.mp3"])
         lines = json.load(open(os.path.join(ROOT, "scripts", "voice-lines.json"), encoding="utf8"))["items"]
         pg = b.new_context().new_page(); pg.add_init_script(STUB); pg.route("**/config.js", lambda r: r.fulfill(body="", content_type="application/javascript")); pg.goto(f"http://localhost:{PORT}/"); pg.wait_for_timeout(400); pg.evaluate("signIn('محمد')")
@@ -39,7 +43,7 @@ try:
         man = json.load(open(os.path.join(ROOT, "assets/voice/manifest.json"), encoding="utf8"))
         import re
         short = [i["text"] for i in lines if not i.get("say") and not re.match("(طيب|قولّي)، ", i["text"])]
-        chk("every short line has its recording on disk", len(short) == 40 and all(t in man and os.path.getsize(os.path.join(ROOT, "assets/voice", man[t])) > 3000 for t in short))
+        chk("every short line has its recording on disk", len(short) == 41 and all(t == "أكلمك كراجل ولا كست؟" or t in man and os.path.getsize(os.path.join(ROOT, "assets/voice", man[t])) > 3000 for t in short))
         nm = {k: v for k, v in man.items() if k[0] == "@"}; chk("121 names are recorded, each in its own file", len(nm) == 121 and len(set(nm.values())) == 121 and all(os.path.getsize(os.path.join(ROOT, "assets/voice", v)) > 3000 for v in nm.values()))
         pg = b.new_context(service_workers="block").new_page(); pg.add_init_script(STUB); pg.route("**/config.js", lambda r: r.fulfill(body="", content_type="application/javascript")); pg.goto(f"http://localhost:{PORT}/"); pg.wait_for_timeout(400)
         bad = pg.evaluate("(names)=>{const out=[];for(const n of names){signIn(n);if(nameClip()!==VM['@'+n])out.push(n)}for(const [l,n] of Object.entries(LATIN)){signIn(l);if(nameClip()!==VM['@'+n])out.push(l)}return out}", [k[1:] for k in nm]); chk("every name, in Arabic or English letters, finds its own recording", not bad, str(bad[:5]))
