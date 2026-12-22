@@ -43,10 +43,13 @@ try:
         man = json.load(open(os.path.join(ROOT, "assets/voice/manifest.json"), encoding="utf8"))
         import re
         short = [i["text"] for i in lines if not i.get("say") and not re.match("(طيب|قولّي)، ", i["text"])]
-        chk("every short line has its recording on disk", len(short) == 41 and all(t == "أكلمك كراجل ولا كست؟" or t in man and os.path.getsize(os.path.join(ROOT, "assets/voice", man[t])) > 3000 for t in short))
+        chk("every short line has its recording on disk", len(short) == 41 and all(t in man and os.path.getsize(os.path.join(ROOT, "assets/voice", man[t])) > 3000 for t in short))
         nm = {k: v for k, v in man.items() if k[0] == "@"}; chk("121 names are recorded, each in its own file", len(nm) == 121 and len(set(nm.values())) == 121 and all(os.path.getsize(os.path.join(ROOT, "assets/voice", v)) > 3000 for v in nm.values()))
         pg = b.new_context(service_workers="block").new_page(); pg.add_init_script(STUB); pg.route("**/config.js", lambda r: r.fulfill(body="", content_type="application/javascript")); pg.goto(f"http://localhost:{PORT}/"); pg.wait_for_timeout(400)
         bad = pg.evaluate("(names)=>{const out=[];for(const n of names){signIn(n);if(nameClip()!==VM['@'+n])out.push(n)}for(const [l,n] of Object.entries(LATIN)){signIn(l);if(nameClip()!==VM['@'+n])out.push(l)}return out}", [k[1:] for k in nm]); chk("every name, in Arabic or English letters, finds its own recording", not bad, str(bad[:5]))
+        fw = pg.evaluate("""()=>{signIn('منى');me().g='f';const L=[T.hadota.greeting+' يا منى! '+T.lines.welcomeBack.replace(' يا {{name}}',''),'يا منى، أكلمك كراجل ولا كست؟',T.lines.intro.replace('{{name}}','منى'),T.extras.thanksHigh,T.extras.thanksLow,'فهمتك. الخلطة دي على كلامك بالظبط.','أحلى فنجان ليك','بتزغزغني!','صحصحت؟','عينيا ليك',...T.cheers.map(c=>T.result.intro.replace('{{name}}','منى')+' '+c),...Object.values(T.q).filter(q=>q.ask).flatMap(q=>T.callouts.map(c=>c.replace('{{name}}','منى')+q.ask))];
+          return{miss:L.filter(l=>!withName(fem(l)).every(Boolean)),f:Object.keys(VM).filter(k=>k.startsWith('f:')).length,male:(me().g='m',withName(T.q.drink.ask)[0]),female:(me().g='f',withName(T.q.drink.ask)[0])}}""")
+        chk("a woman hears every line, with her name", not fw["miss"], json.dumps(fw["miss"][:3], ensure_ascii=False)); chk("same spelling, her own recording", fw["f"] == 7 and fw["male"] != fw["female"])
         b.close()
 finally: srv.terminate()
 print("ALL PASSED" if all(res) else "FAILURES"); sys.exit(0 if all(res) else 1)
