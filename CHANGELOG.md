@@ -3,6 +3,13 @@
 One entry for each version people get. The number is in `package.json` and `js/errors.js` (a test keeps them the same).
 Third number = fixes, second = something new, first = something old stops working.
 
+## 1.4.0 (December 2026)
+**Coffee for guests, rebuilt**
+- Every guest has a drink of their own: any of the app's drinks, hot or iced, sugar, milk, decaf. Written in one sentence with names, or picked. Regulars are remembered.
+- Guests can choose for themselves from a link, without an account. Deleted after 3 days.
+- One timed plan so everything is ready together, for the pots, burners and machine that person has: what can wait is started first, the Turkish is made last.
+- Checks the beans at home, says what to make the night before, and guides live with a timer for each pot.
+
 ## 1.3.0 (December 2026)
 **New**
 - Hadota remembers what people tell him ("الموكا بوت بتاعتي ٣ فناجين", "مبحبش القرفة"), uses it in recipes and answers, and shows the list. Anything can be deleted, and its effect goes with it. Health is kept only after a yes.

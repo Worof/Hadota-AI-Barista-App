@@ -155,3 +155,16 @@ test("011: planned reminders: one of each sort, at a polite time, only my own", 
   assert.deepEqual((await as(a,"select kind from notifications order by kind")).rows.map(x=>x.kind),["beans","today"]);assert.equal((await as(b,"select 1 from notifications")).rows.length,0);assert.equal((await q("select 1 from nudges where user_id=$1",[a])).length,0);
   await as(b,"select delete_my_data()");assert.equal((await q("select 1 from nudges")).length,0);
 });
+
+test("012: guests choose from a link without an account, and only the host sees who", async () => {
+  const L=fs.readdirSync(new URL("migrations/",R)).sort().map(f=>"migrations/"+f);const{db,U:[a,b],as}=await mk(["schema.sql",...L,L.at(-1)]);const q=async(s,p)=>(await db.query(s,p)).rows;
+  const anon=async(sql,p=[])=>{await db.exec("set request.uid='';set role anon");try{return (await db.query(sql,p)).rows[0]}finally{await db.exec("reset role")}},tok=n=>"00000000-0000-4000-8000-"+String(n).padStart(12,"0");
+  const pick=(c,n,o={})=>{const x={name:"سارة",drink:"latte",serve:"iced",sugar:"none",decaf:false,milk:"oat",...o};return anon("select party_pick($1,$2,$3,$4,$5,$6,$7,$8) r",[c,tok(n),x.name,x.drink,x.serve,x.sugar,x.decaf,x.milk]).then(r=>r.r)};
+  const c=(await as(a,"select party_start() c")).rows[0].c;assert.match(c,/^[a-f0-9]{12}$/);assert.equal((await as(a,"select party_start(now()) c")).rows[0].c,c);await assert.rejects(anon("select party_start()"));await assert.rejects(anon("select party_list()"));for(const t of["parties","party_picks"]){await assert.rejects(anon("select * from "+t));await assert.rejects(as(a,"select * from "+t))}
+  assert.equal((await anon("select party_info($1) r",["nope"])).r,null);assert.ok((await anon("select party_info($1) r",[c])).r.host);
+  assert.equal(await pick(c,1),true);assert.equal(await pick(c,1,{name:"  سارة   علي ",sugar:"sweet"}),true);assert.equal(await pick("ffffffffffff",1),false);for(const bad of[{drink:"<b>"},{serve:"warm"},{sugar:"x"},{milk:"<i>"},{name:"   "}])await assert.rejects(pick(c,2,bad));
+  let l=(await as(a,"select party_list() r")).rows[0].r;assert.equal(l.code,c);assert.equal(l.picks.length,1);assert.equal(l.picks[0].name,"سارة علي");assert.equal(l.picks[0].sugar,"sweet");assert.equal((await as(b,"select party_list() r")).rows[0].r,null);
+  for(let i=2;i<=30;i++)assert.equal(await pick(c,i),true);assert.equal(await pick(c,31),false);assert.equal(await pick(c,30,{sugar:"light"}),true);
+  await as(b,"select party_end()");assert.equal((await q("select 1 from parties")).length,1);await db.query("update parties set created_at=now()-interval '4 days'");assert.equal((await anon("select party_info($1) r",[c])).r,null);assert.equal(await pick(c,1),false);const c2=(await as(a,"select party_start() c")).rows[0].c;assert.notEqual(c2,c);assert.equal((await q("select 1 from party_picks")).length,0);
+  await pick(c2,1);await as(a,"select delete_my_data()");assert.equal((await q("select 1 from parties")).length+(await q("select 1 from party_picks")).length,0);
+});

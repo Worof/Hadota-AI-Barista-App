@@ -15,7 +15,7 @@ Plain JavaScript files loaded in order by `index.html`. They share one scope, so
 | `js/voice.js` | what he says and hears |
 | `js/blend.js` | questions → recipe → what he learns |
 | `js/home.js`, `shop.js`, `guide.js`, `chat.js`, `community.js`, `alerts.js`, `account.js` | one page or section each |
-| `js/rate.js`, `caffeine.js`, `brew.js`, `shelf.js`, `owner.js`, `dialin.js`, `hands.js`, `share.js`, `story.js`, `alike.js`, `safety.js`, `privacy.js`, `memory.js`, `fresh.js`, `today.js`, `photo.js`, `guests.js`, `train.js` | one feature each |
+| `js/rate.js`, `caffeine.js`, `brew.js`, `shelf.js`, `owner.js`, `dialin.js`, `hands.js`, `share.js`, `story.js`, `alike.js`, `safety.js`, `privacy.js`, `memory.js`, `fresh.js`, `today.js`, `photo.js`, `party.js` (the plan) with `guests.js`, `host.js`, `invite.js` (its pages), `train.js` | one feature each |
 | `js/main.js` | opens the right page and starts the app; loaded last |
 
 ## Adding something without editing old code

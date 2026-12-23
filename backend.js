@@ -95,6 +95,12 @@ if(ok){
   /* reminders planned ahead (011): "peak", "low", "today", one of each */
   async planNudge(what,body,at){if(user)chk(await c.rpc("plan_nudge",{what,body:body.slice(0,160),due:new Date(at).toISOString()}))},
   async cancelNudge(what){if(user)chk(await c.rpc("cancel_nudge",{what}))},
+  /* guests choose from a link (012). partyInfo and partyPick work without an account; only somebody with the link gets an answer */
+  async partyStart(at){const{data,error}=await c.rpc("party_start",{at:at?new Date(at).toISOString():null});if(error)throw error;return data},
+  async partyEnd(){chk(await c.rpc("party_end"))},
+  watchParty:cb=>poll(async()=>{const{data,error}=await c.rpc("party_list");if(error)throw error;return data},cb,8000),
+  async partyInfo(code){const{data,error}=await c.rpc("party_info",{code});if(error)throw error;return data},
+  async partyPick(code,g){const{data,error}=await c.rpc("party_pick",{code,token:g.token,name:g.name,drink:g.drink,serve:g.serve,sugar:g.sugar,decaf:g.decaf,milk:g.milk||""});if(error)throw error;return data===true},
   async ownerReport(){const{data,error}=await c.rpc("owner_report");if(error)throw error;return data},
   /* 010: what people report, whom I do not want to see, drinks people with my taste liked, and leaving for good */
   async report(kind,target,reason){const{data,error}=await c.rpc("report_content",{kind,target:String(target),reason});if(error)throw error;return data===true},
@@ -159,6 +165,6 @@ const B={get kind(){return pick().kind},get needsEmail(){return pick().needsEmai
 ["signUp","signIn","signOut","loadData","saveData","deleteData","watchTables","watchMessages","create","request","cancelRequest","vote","leave","remove","say","watchFeed","post","like","unlike","comment","watchComments","deletePost","myActivity"].forEach(m=>{B[m]=(...a)=>pick()[m](...a)});
 B.init=async()=>{const p=pick(),a=await p.init();return a||(p===PV?LC.init():null)};
 /* only a real server can do these; the app checks that the method exists before using it */
-if(SB)["topics","ask",...(CFG.liveVoice?["voice"]:[]),"track","sendFeedback","watchAlerts","readAlerts","mutedAlerts","muteAlerts","pushKey","savePush","testPush","dropPush","rateRecipe","tastePrior","voteAnswer","sayWhy","remind","cancelReminder","readBag","readCup","planNudge","cancelNudge","ownerReport","report","blocks","block","unblock","moderate","peopleLikeMe","deleteAccount","answerScores","knowledge"].forEach(m=>{B[m]=(...a)=>SB[m](...a)});
+if(SB)["topics","ask",...(CFG.liveVoice?["voice"]:[]),"track","sendFeedback","watchAlerts","readAlerts","mutedAlerts","muteAlerts","pushKey","savePush","testPush","dropPush","rateRecipe","tastePrior","voteAnswer","sayWhy","remind","cancelReminder","readBag","readCup","planNudge","cancelNudge","partyStart","partyEnd","watchParty","partyInfo","partyPick","ownerReport","report","blocks","block","unblock","moderate","peopleLikeMe","deleteAccount","answerScores","knowledge"].forEach(m=>{B[m]=(...a)=>SB[m](...a)});
 return B;
 })();
