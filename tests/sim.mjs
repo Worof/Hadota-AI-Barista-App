@@ -7,7 +7,9 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 
 export function loadEngine(file = path.join(here, "..", "engine.js")) {
   const src = fs.readFileSync(file, "utf8");
-  return new Function(src + "\nreturn {BEANS,DRINKS,FLAVORS,FAMILIES,ADDONS,nextQuestion,recommend,recommendBlend,featuresOf,newModel,learn,stats,trust,rewardOfRating,drinkById,many,one,roundShares,pickRoast,scoreBean,FEEDBACK_TAGS,applyFeedback,tagsFromText,REC_CFG,extractRules,applyRules,ruleLines,matchOptions,normAr};")();
+  const names = "BEANS,DRINKS,FLAVORS,FAMILIES,ADDONS,nextQuestion,recommend,recommendBlend,featuresOf,newModel,learn,stats,trust,rewardOfRating,drinkById,many,one,roundShares,pickRoast,scoreBean,FEEDBACK_TAGS,applyFeedback,tagsFromText,REC_CFG,extractRules,applyRules,ruleLines,matchOptions,normAr".split(",");
+  // an older copy of the engine (variants/) may not have them all
+  return new Function(src + "\nreturn {" + names.map((n) => `${n}: typeof ${n} === "undefined" ? undefined : ${n}`).join(",") + "};")();
 }
 
 export function rng(seed) { // mulberry32

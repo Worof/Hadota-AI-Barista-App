@@ -5,3 +5,4 @@ analytics/demo_events.jsonl
 .DS_Store
 
 .vs/
+tests/results.json

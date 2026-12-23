@@ -19,7 +19,10 @@ function hostTick() {
       if (page() === "host") render();
     }
   }
-  if (!alarmsOn()) clearInterval(HST);
+  const e = $("#early"),
+    s = e && hostNow();
+  if (s && e.textContent !== gv(earlyText(hostWait(s)))) e.textContent = gv(earlyText(hostWait(s))); // it counts down too
+  if (!alarmsOn() && !(s && hostWait(s) > 1)) clearInterval(HST);
 }
 /* what comes next: a pot that is ready first, then the next thing on the list */
 const hostNow = () => {
@@ -28,6 +31,7 @@ const hostNow = () => {
 };
 /* minutes too early for the next start: everything should still be ready together */
 const hostWait = s => (s.end ? 0 : Math.max(0, Math.round((HS.t0 + (HS.minutes - s.at) * 6e4 - Date.now()) / 6e4)));
+const earlyText = m => (m > 1 ? `لسه بدري: استنى حوالي ${minAr(m)} عشان كله يجهز سوا.` : "");
 V.host = () => {
   if (!HS) return `<div class="card empty"><h3>مفيش خطة شغّالة</h3><a class="btn" href="#guests">قهوة الضيوف</a></div>`;
   const done = HS.steps.filter(s => s.done).length,
@@ -45,7 +49,7 @@ V.host = () => {
   const mine = s.end && !(HS.al.find(a => a.k === s.k) || {}).rung,
     early = hostWait(s);
   return split(
-    `${backTo("#guests", "العزومة")}<div class="brew">${bar}${pots}${mine ? `<h2 class="bstep" id="qh" tabindex="-1">استنى لما يجهز</h2><p class="mute">وبعدها: ${stepTitle(s)}</p>` : `<h2 class="bstep" id="qh" tabindex="-1">${stepTitle(s)}</h2>${s.rinse ? `<p class="mute">اشطف الأول عشان خلصنا الديكاف.</p>` : ""}<div class="hostb">${stepBody(s)}</div>${early > 1 ? `<p class="mute">لسه بدري: استنى حوالي ${minAr(early)} عشان كله يجهز سوا.</p>` : ""}`}<div class="acts"><button class="btn" data-a="hostnext">${s.alarm ? "بدأت، احسب الوقت" : ic("check") + "تمام، اللي بعدها"}</button></div></div>`,
+    `${backTo("#guests", "العزومة")}<div class="brew">${bar}${pots}${mine ? `<h2 class="bstep" id="qh" tabindex="-1">استنى لما يجهز</h2><p class="mute">وبعدها: ${stepTitle(s)}</p>` : `<h2 class="bstep" id="qh" tabindex="-1">${stepTitle(s)}</h2>${s.rinse ? `<p class="mute">اشطف الأول عشان خلصنا الديكاف.</p>` : ""}<div class="hostb">${stepBody(s)}</div><p class="mute" id="early">${earlyText(early)}</p>`}<div class="acts"><button class="btn" data-a="hostnext">${s.alarm ? "بدأت، احسب الوقت" : ic("check") + "تمام، اللي بعدها"}</button></div></div>`,
     stage("", done ? "" : "أنا معاك"),
   );
 };
