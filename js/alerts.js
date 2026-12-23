@@ -1,5 +1,6 @@
 /* Notifications: the list, the bell, and push messages to the phone. */
 const NEWS = [
+  ["2026-12-25", "جديد: حدوتة بيفتكر اللي تقولهوله، وبيعد البن اللي عندك، وبيرشحلك قهوة كل يوم. وكمان: صوّر قهوتك، وقهوة الضيوف، ودرّب لسانك."],
   ["2026-12-24", "جديد: حدوتة بيظبط الطحنة والوقت لأدواتك انت، وبيسمعك وانت بتعمل القهوة، وتقدر تبعت وصفتك لصاحبك، وتشوف حكايتك مع القهوة كل شهر."],
   ["2026-12-23T12:00", "جديد: يلا نعملها سوا خطوة بخطوة، وعدّاد الكافيين، والبن اللي عندك في البيت، وتقييم القهوة بدوسة واحدة."],
   ["2026-12-23", "حدوتة بقى ينادي عليك باسمك، ويكلم الستات بصيغة الستات."],
@@ -12,6 +13,8 @@ let AL = [],
   alSeen = null;
 const KINDS = [
   ["rate", "فكّرني أقيّم قهوتي"],
+  ["beans", "البن بتاعي: أحسن أيامه وقرب يخلص"],
+  ["today", "قهوة النهارده"],
   ["like", "لايك على منشوري"],
   ["comment", "تعليق على منشوري"],
   ["reply", "رد في كلام أنا مشارك فيه"],
@@ -37,10 +40,21 @@ const alertText = a => {
       table_post: w + " نشر في ترابيزتك",
       update: "جديد في حدوتة",
       rate: "قهوتك طلعت إزاي؟ قيّمها بدوسة",
+      beans: "البن اللي عندك",
+      today: "قهوة النهارده",
     }[a.kind] || "إشعار جديد"
   );
 };
-const alertHref = a => (a.kind === "rate" ? "#home" : a.post ? "#post/" + a.post : a.table ? "#table/" + a.table : "#alerts");
+const alertHref = a =>
+  a.kind === "rate" || a.kind === "today"
+    ? "#home"
+    : a.kind === "beans"
+      ? "#shelf"
+      : a.post
+        ? "#post/" + a.post
+        : a.table
+          ? "#table/" + a.table
+          : "#alerts";
 const AIC = {
   like: "heart",
   comment: "talk",
@@ -52,6 +66,8 @@ const AIC = {
   table_post: "people",
   update: "star",
   rate: "star",
+  beans: "bag",
+  today: "hot",
 };
 function bellUI() {
   const n = unread(),

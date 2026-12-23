@@ -28,3 +28,4 @@ jobs:
       - run: python tests/smart.py
       - run: python tests/newer.py
       - run: python tests/advanced.py
+      - run: python tests/remembers.py

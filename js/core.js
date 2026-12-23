@@ -153,7 +153,7 @@ const lab = (q, o) => (o.key ? o.key.split(".").reduce((a, k) => a && a[k], T) :
 /* a place for Hadota to stand (hadota.js puts the one living character in it) */
 const SPOT = '<div class="hs" data-h></div><div class="floor" aria-hidden="true"></div>';
 const stage = (cls = "", line = "") =>
-  `<aside class="stage room ${cls}" aria-label="${T.hadota.alt}"><div class="bub" id="hb" aria-live="polite">${line}</div>${SPOT}</aside>`;
+  `<aside class="stage room ${cls}" aria-label="${T.hadota.alt}"><div class="bub" id="hb" aria-live="polite">${gv(line)}</div>${SPOT}</aside>`;
 const split = (main, side = stage(), cls = "") => `<div class="split ${cls}"><div>${main}</div>${side}</div>`;
 const head = (t, sub = "", act = "") => `<div class="ph"><div><h2>${t}</h2>${sub ? `<p class="lead">${sub}</p>` : ""}</div>${act}</div>`;
 const wide = () => matchMedia("(min-width:1024px)").matches;
@@ -162,10 +162,10 @@ const lvl = (k, i) => T.result.levels[k][i];
 const V = {},
   ON = {},
   ACT = {};
-/* places on a page where a feature may add something of its own: PLUG.home.push(() => html). "more" takes [link, icon, label, count], "context" is for the chat */
+/* places on a page where a feature may add something of its own: PLUG.home.push(() => html). "more" takes [link, icon, label, count, 1 = among the tools], "context" is for the chat */
 const PLUG = { home: [], ask: [], recipe: [], brew: [], bean: [], more: [], context: [] },
   plug = (k, ...a) => PLUG[k].map(fn => fn(...a)).join("");
-/* news between features: on("rated", fn), emit("rated", cup). Names: auth, blend, cooked, rated; "recipe" (a new recipe before it is saved, may be changed)
+/* news between features: on("rated", fn), emit("rated", cup). Names: auth, blend, cooked, drank, rated; "recipe" (a new recipe before it is saved, may be changed)
    and "opinion" ({e, tags, acts}: what was said about a cup, and the list of what he will do about it, which may be added to) */
 const BUS = {},
   on = (k, fn) => {

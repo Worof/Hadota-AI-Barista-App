@@ -63,6 +63,7 @@ async function askModel(q, past, x) {
         map: r.map || undefined,
         src: [...src.values()].slice(0, 4),
         chips: r.next || [],
+        keep: r.remember,
         x,
         eng: "model",
       };
@@ -155,7 +156,7 @@ const stepsHTML = l => (l ? `<ol>${l.map(x => `<li>${esc(x)}</li>`).join("")}</o
 const bubble = (m, i) =>
   m.u
     ? `<div class="m me">${esc(m.text)}</div>`
-    : `<div class="m"><p class="ans">${esc(m.text)}</p>${stepsHTML(m.steps)}${m.order ? orderBtns(i) : m.drink ? `<div class="mb"><button class="btn sm" data-a="quick" data-s="${drinkById(m.drink).serve[0]}" data-id="${m.drink}">${ic("pot")}ظبّطهالي على ذوقي</button></div>` : ""}${m.map !== undefined ? `<div class="mb"><a class="btn sm" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent("كافيه قهوة " + m.map)}">${ic("go")}افتح الخريطة</a></div>` : ""}${srcHTML(m.src, m.eng === "model")}${m.eng === "unsure" ? "" : `<div class="mf">${canSay(m.kb ? "kb:" + m.kb : m.clip) ? `<button data-a="hear" data-i="${i}" aria-label="اسمع الرد">${ic("sound")}</button>` : ""}<button data-a="aup" data-i="${i}" aria-label="رد مفيد" aria-pressed="${m.vote === 1}">${ic("up")}</button><button data-a="adown" data-i="${i}" aria-label="رد مش مفيد" aria-pressed="${m.vote === -1}">${ic("down1")}</button></div>`}</div>`;
+    : `<div class="m"><p class="ans">${esc(m.text)}</p>${stepsHTML(m.steps)}${m.order ? orderBtns(i) : m.drink ? `<div class="mb"><button class="btn sm" data-a="quick" data-s="${drinkById(m.drink).serve[0]}" data-id="${m.drink}">${ic("pot")}ظبّطهالي على ذوقي</button></div>` : ""}${m.map !== undefined ? `<div class="mb"><a class="btn sm" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent("كافيه قهوة " + m.map)}">${ic("go")}افتح الخريطة</a></div>` : ""}${srcHTML(m.src, m.eng === "model")}${memHTML(m, i)}${m.eng === "unsure" ? "" : `<div class="mf">${canSay(m.kb ? "kb:" + m.kb : m.clip) ? `<button data-a="hear" data-i="${i}" aria-label="اسمع الرد">${ic("sound")}</button>` : ""}<button data-a="aup" data-i="${i}" aria-label="رد مفيد" aria-pressed="${m.vote === 1}">${ic("up")}</button><button data-a="adown" data-i="${i}" aria-label="رد مش مفيد" aria-pressed="${m.vote === -1}">${ic("down1")}</button></div>`}</div>`;
 const chips = l => (l && l.length ? `<div class="tags">${l.map(a => `<button class="tag" data-a="askq">${esc(a)}</button>`).join("")}</div>` : "");
 V.chat = () => {
   const l = CH[CH.length - 1];
@@ -235,6 +236,14 @@ Object.assign(ACT, {
     const w = calm() ? 0 : 450 - (Date.now() - t0);
     if (w > 0) await new Promise(k => setTimeout(k, w)); // a beat, so his thinking face is seen
     r.q = q;
+    r.mem = noteFacts(q, r.keep);
+    /* he was only told something: no need for a page of facts about it */
+    if (
+      r.mem.length &&
+      r.eng !== "model" &&
+      (r.eng === "unsure" || heardIn(q).some(x => q.trim().endsWith(x) && !/[؟?]/.test(q) && q.length < x.length + 30))
+    )
+      r = { x: r.x, q, mem: r.mem, text: "تمام، فاهمك.", eng: "device" };
     CH.push(r);
     WAIT = false;
     track("chat_answered", { expert: r.x, engine: r.eng, kb: r.kb || null, order: !!r.order });

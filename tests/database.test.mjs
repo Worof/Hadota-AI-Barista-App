@@ -142,3 +142,16 @@ test("010: block, report, limits, people with your taste, delete my account", as
   // the account goes with everything in it
   await as(b,"select delete_my_account()");for(const[t2,k]of[["profiles","id"],["posts","author"],["recipe_ratings","user_id"],["blocks","user_id"]])assert.equal((await q(`select 1 from ${t2} where ${k}=$1`,[b])).length,0,t2);assert.ok((await q("select 1 from profiles")).length>5);
 });
+
+test("011: planned reminders: one of each sort, at a polite time, only my own", async () => {
+  const L=fs.readdirSync(new URL("migrations/",R)).sort().map(f=>"migrations/"+f);const{db,U:[a,b],as}=await mk(["schema.sql",...L,L.at(-1)]);const q=async(s,p)=>(await db.query(s,p)).rows;
+  const plan=(u,w,t="now()+interval '1 day'")=>as(u,`select plan_nudge('${w}','بن',${t})`);
+  await plan(a,"peak");await plan(a,"peak","now()+interval '2 days'");await plan(a,"low");await plan(b,"low");assert.equal((await q("select 1 from nudges")).length,3);
+  await assert.rejects(plan(a,"spam"));await assert.rejects(plan(a,"low","now()-interval '1 day'"),/bad-time/);await assert.rejects(plan(a,"low","now()+interval '1 year'"),/bad-time/);await assert.rejects(as(a,"select * from nudges"));await assert.rejects(as(a,"select send_due_nudges()"));
+  await plan(a,"today","((now() at time zone 'Africa/Cairo')::date+1+time '07:00') at time zone 'Africa/Cairo'");await plan(a,"low","((now() at time zone 'Africa/Cairo')::date+1+time '03:00') at time zone 'Africa/Cairo'");
+  const h=Object.fromEntries((await q("select what,extract(hour from due_at at time zone 'Africa/Cairo')::int h from nudges where user_id=$1",[a])).map(x=>[x.what,x.h]));assert.equal(h.today,7);assert.equal(h.low,10);
+  await as(b,"select cancel_nudge('peak')");assert.equal((await q("select 1 from nudges where user_id=$1",[a])).length,3);await as(a,"select cancel_nudge('peak')");
+  assert.equal((await q("select send_due_nudges() n"))[0].n,0);await db.query("update nudges set due_at=now() where user_id=$1",[a]);assert.equal((await q("select send_due_nudges() n"))[0].n,2);
+  assert.deepEqual((await as(a,"select kind from notifications order by kind")).rows.map(x=>x.kind),["beans","today"]);assert.equal((await as(b,"select 1 from notifications")).rows.length,0);assert.equal((await q("select 1 from nudges where user_id=$1",[a])).length,0);
+  await as(b,"select delete_my_data()");assert.equal((await q("select 1 from nudges")).length,0);
+});

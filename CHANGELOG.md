@@ -3,6 +3,15 @@
 One entry for each version people get. The number is in `package.json` and `js/errors.js` (a test keeps them the same).
 Third number = fixes, second = something new, first = something old stops working.
 
+## 1.3.0 (December 2026)
+**New**
+- Hadota remembers what people tell him ("الموكا بوت بتاعتي ٣ فناجين", "مبحبش القرفة"), uses it in recipes and answers, and shows the list. Anything can be deleted, and its effect goes with it. Health is kept only after a yes.
+- Beans at home: roast date, best days, grams left, and reminders.
+- The coffee of the day: from taste, beans, weather and yesterday's caffeine, with a morning reminder for who wants it.
+- A photo of the cup or the grind, for a careful guess at what to change.
+- Coffee for guests: one plan with the amounts and the order.
+- Taste training: four short lessons with a blind test.
+
 ## 1.2.1 (December 2026)
 - Buttons are the person talking to Hadota, so they no longer turn feminine for a woman ("امسح حسابي", not "امسحي حسابي"). What he says to her still does.
 
