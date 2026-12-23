@@ -55,7 +55,7 @@ try:
         ev("DB.users[DB.current]={name:'محمد',createdAt:1,g:'m',history:[{at:Date.now()-36e5,drink:'latte',answers:{}}],model:newModel(12),bag:[]};sv();0"); [go(h, 120) for h in ("#home", "#usage", "#caffeine", "#shelf", "#more", "#brew/x")]; ev("location.hash='#recipe/'+rid(me().history[0])"); pg.wait_for_timeout(150); chk("data saved by an older version still opens", "الوصفة" in txt() or "رأيك" in txt())
         f = new("سارة", "f"); f.evaluate("startOrder({ans:{serve:'hot',drink:'turkish'}},true)"); f.wait_for_timeout(300); f.evaluate("me().history.at(-1).at-=36e5;addCup('x',50);keepBean('brazil-santos')"); t = ""
         for h in ("#home", "#caffeine", "#shelf"): f.evaluate(f"location.hash='{h}'"); f.wait_for_timeout(200); t += f.inner_text("#view")
-        f.evaluate("location.hash='#brew/'+rid(me().history.at(-1))"); f.wait_for_timeout(200); t += f.inner_text("#view"); chk("a woman is spoken to as a woman on the new pages", "شربتي إيه؟" in t and "سجّلي" in t and "اعملي" in t and "شربت إيه" not in t)
+        f.evaluate("location.hash='#brew/'+rid(me().history.at(-1))"); f.wait_for_timeout(200); t += f.inner_text("#view"); chk("a woman is spoken to as a woman on the new pages", "شربتي إيه؟" in t and "سجّلي" in t and "اعملي خلطة" not in t and "شربت إيه" not in t)
         for w in (320, 768, 1280):
             f.set_viewport_size({"width": w, "height": 860}); bad = []
             for h in ("#home", "#caffeine", "#shelf", "#more", "#brew/" + f.evaluate("rid(me().history.at(-1))")):

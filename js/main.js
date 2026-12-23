@@ -1,7 +1,8 @@
 /* Starts the app: which page is open, what a tap does, the splash screen. Loaded last. */
 /* ---- speaking to a woman: every text that appears on the screen passes here, except what people wrote themselves ---- */
 let SAIDG = null;
-const RAW = "[data-raw],.ptxt,.quote,.cm,.m.me,.bub,#bb,[data-a=askq],script,style,textarea";
+/* a button is the person talking to Hadota ("امسح حسابي", "ظبّطها على ذوقي"), and he is a man, so its words never change either */
+const RAW = "button,a.btn,[data-raw],.ptxt,.quote,.cm,.m.me,.bub,#bb,[data-a=askq],script,style,textarea";
 function femDOM(n) {
   if (!me() || me().g !== "f") return;
   if (n.nodeType === 3) {
