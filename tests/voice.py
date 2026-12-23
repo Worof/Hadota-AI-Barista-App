@@ -44,6 +44,8 @@ try:
         import re
         short = [i["text"] for i in lines if not i.get("say") and not re.match("(طيب|قولّي)، ", i["text"])]
         jokes = re.findall(r'"([^"]*[ء-ي][^"]*)"\]', open(os.path.join(ROOT, "jokes.js"), encoding="utf8").read()); wait = [t for t in jokes if t not in man]; short = [t for t in short if t not in wait]
+        pj = b.new_context(service_workers="block").new_page(); pj.add_init_script(STUB); pj.route("**/config.js", lambda r: r.fulfill(body="", content_type="application/javascript")); pj.goto(f"http://localhost:{PORT}/"); pj.wait_for_timeout(400); pj.evaluate("signIn('منى');me().g='f';0")
+        off = pj.evaluate("(m)=>[...JOKES,...Object.values(QUIPS)].map(x=>x[1]).filter(t=>m[t]&&JSON.stringify(withName(gv(t)))!==JSON.stringify([m[t]]))", man); chk("each joke plays its own recording, for a woman too", not off, str(off[:3]))
         print("jokes written but not recorded yet:", len(wait), "of", len(jokes))
         chk("every short line has its recording on disk", len(jokes) >= 22 and len(short) == 41 + len(jokes) - len(wait) and all(t in man and os.path.getsize(os.path.join(ROOT, "assets/voice", man[t])) > 3000 for t in short))
         nm = {k: v for k, v in man.items() if k[0] == "@"}; chk("121 names are recorded, each in its own file", len(nm) == 121 and len(set(nm.values())) == 121 and all(os.path.getsize(os.path.join(ROOT, "assets/voice", v)) > 3000 for v in nm.values()))

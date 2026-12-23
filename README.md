@@ -197,7 +197,7 @@ The AI model, the data store and the voice can each be swapped the same way: [ho
 | **App** | HTML, CSS, plain JavaScript | Nothing to build, install or update |
 | **Offline** | Service worker, web manifest | Installs like an app, network first so updates always arrive |
 | **Character** | Layered WebP and CSS motion | Moves and reacts without a video or an animation library |
-| **Voice** | 190 recorded clips, Web Audio | One man's voice everywhere, never a random device voice |
+| **Voice** | 212 recorded clips, Web Audio | One man's voice everywhere, never a random device voice |
 | **Listening** | The browser's speech recognition | Free, and off until tapped |
 | **Learning** | LinUCB, written by hand | No library, and a model private to each person |
 | **Offline answers** | A small mixture-of-experts classifier over checked facts | Answers without a server or internet |
@@ -214,7 +214,7 @@ The AI model, the data store and the voice can each be swapped the same way: [ho
 
 ## The project in numbers
 
-<div align="center"><img src="docs/readme/stats.svg" width="100%" alt="473 automatic checks, 33 drinks, 190 voice recordings, 0 packages to install, and lines of code by part"></div>
+<div align="center"><img src="docs/readme/stats.svg" width="100%" alt="474 automatic checks, 33 drinks, 212 voice recordings, 0 packages to install, and lines of code by part"></div>
 
 Zero packages means the app itself: it loads one library, the Supabase client, from a CDN. Three packages are used for testing only.
 
@@ -226,7 +226,7 @@ flowchart LR
     S --> U[112 logic tests]
     U --> D[8 database tests<br>on real Postgres]
     D --> P[10 analytics tests]
-    P --> W[343 browser checks<br>320 to 1280 px]
+    P --> W[344 browser checks<br>320 to 1280 px]
     W --> M{Merge}
     M --> V[Vercel: the app]
     M --> Q[Supabase: new migrations]
