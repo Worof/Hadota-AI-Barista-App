@@ -80,7 +80,7 @@ if __name__ == "__main__":
     srv = subprocess.Popen([sys.executable, "-m", "http.server", str(PORT)], cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
     try:
         import importlib.util
-        for f, table in (("readme_sims.py", "SIMS"), ("readme_svg.py", "DRAW")):
+        for f, table in (("readme_sims.py", "SIMS"), ("readme_svg.py", "DRAW"), ("handbook_shots.py", "SHOTS")):
             sp = importlib.util.spec_from_file_location(f[:-3], os.path.join(ROOT, "scripts", f)); m = importlib.util.module_from_spec(sp); m.ROOT, m.OUT, m.URL, m.Film, m.app = ROOT, OUT, URL, Film, app; sp.loader.exec_module(m); APP.update(getattr(m, table))
         with sync_playwright() as p:
             b = p.chromium.launch()
