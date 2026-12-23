@@ -1,6 +1,7 @@
 """Browser tests: what Hadota remembers, fresh beans, the coffee of the day, a photo of the cup, coffee for guests, taste training.
 Run: python3 tests/remembers.py   (needs: pip install playwright && playwright install chromium). SHOTS=folder saves pictures of the screens."""
 import json, os, subprocess, sys, time
+from datetime import datetime
 from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); PORT = 8799; SHOTS = os.environ.get("SHOTS")
 srv = subprocess.Popen([sys.executable, "-m", "http.server", str(PORT)], cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
@@ -9,10 +10,10 @@ def chk(n, ok, x=""): print(("PASS " if ok else "FAIL ") + n + (f"  [{x}]" if x 
 try:
     with sync_playwright() as p:
         b = p.chromium.launch()
-        def new(name="محمد", g="m", w=400, at="2027-03-10T09:30:00"):
+        def new(name="محمد", g="m", w=400, at="2027-03-10T09:30:00+02:00"):
             c = b.new_context(viewport={"width": w, "height": 860}, service_workers="block", timezone_id="Africa/Cairo"); pg = c.new_page(); pg.on("pageerror", lambda e: errs.append(str(e)))
             pg.route("**/api.open-meteo.com/**", lambda r: (wx.append(r.request.url), r.fulfill(json={"daily": {"temperature_2m_max": [36.4]}}, headers={"access-control-allow-origin": "*"})))
-            if at: pg.clock.install(time=at)
+            if at: pg.clock.install(time=datetime.fromisoformat(at))
             pg.goto(URL); pg.wait_for_timeout(500); pg.click("#quiet"); pg.fill("#nm", name); pg.click("[data-a=start]"); pg.click(f"[data-a=gset][data-g={g}]"); pg.wait_for_timeout(150); pg.evaluate("me().arm='learner';sv()"); return pg
         def shot(pg, n):
             if SHOTS: pg.wait_for_timeout(250); pg.screenshot(path=os.path.join(SHOTS, n + ".png"), full_page=True)
@@ -49,7 +50,7 @@ try:
         chk("no milk for someone who cannot have it", all(ev(f"drinkById('{pick('me()', '{nodairy:1}', t, f'Date.now()+{i}*DAY')['drink']}').milkMl") == 0 for i in range(10) for t in ("10", "35"))); chk("cold days are hot, hot days mostly iced", all(pick("me()", "{}", "9", f"Date.now()+{i}*DAY")["serve"] == "hot" for i in range(10)) and sum(pick("me()", "{}", "38", f"Date.now()+{i}*DAY")["serve"] == "iced" for i in range(10)) >= 7)
         c = pick("{history:[],cups:[{at:Date.now()-DAY,mg:520}]}"); chk("a lot of caffeine yesterday: gentler today", c["wish"].get("caffeine") == "gentle" and any("520" in x for x in c["why"]))
         ev("window.__n=[];0"); pg.select_option("#tm1", "8"); pg.wait_for_timeout(100); nd = ev("window.__n"); chk("a morning reminder is planned for tomorrow at that hour", len(nd) == 1 and nd[0][0] == "today" and ev("new Date(window.__n[0][2]).getHours()") == 8 and ev("isoOf(window.__n[0][2])") == "2027-03-11", str(nd)); pg.click("[data-a=todaymake]"); pg.wait_for_timeout(250); chk("one tap makes it", ev("S.e.today") == 1 and ev("S.R.drink.id") == ev("S.e.drink")); go("#home"); chk("and then the card is gone", pg.query_selector(".today") is None)
-        ev("ACCT=null;0"); ni = new(at="2027-03-10T20:00:00"); ni.evaluate("startOrder({ans:{serve:'hot',drink:'turkish'}},true);location.hash='#home'"); ni.wait_for_timeout(200); chk("not in the evening", ni.query_selector(".today") is None)
+        ev("ACCT=null;0"); ni = new(at="2027-03-10T20:00:00+02:00"); ni.evaluate("startOrder({ans:{serve:'hot',drink:'turkish'}},true);location.hash='#home'"); ni.wait_for_timeout(200); chk("not in the evening", ni.query_selector(".today") is None)
         # ---------- photo ----------
         go("#photo"); chk("without an account he says what is needed", "محتاجة حساب" in txt()); ev("ACCT={id:'U',name:'محمد'};Backend.readCup=async b=>{window.__b=b;return{found:true,sees:'<b>وش</b> فاتح',sure:'low',tips:[{why:'طحنة خشنة',fix:'نعّم سنّة'}]}};render()"); pg.click("[data-a=phset][data-v=bitter]"); pg.select_option("#pht", "ibrik"); pg.set_input_files("#phf", os.path.join(ROOT, "icons/icon-512.png")); pg.wait_for_function("()=>window.__b&&!PHW&&PHR"); s = ev("({...window.__b,image:window.__b.image.slice(0,23)})"); chk("the photo goes out small, with the tool and the taste", s == {"image": "data:image/jpeg;base64,", "what": "cup", "tool": "ibrik", "taste": "bitter", "woman": False}, str(s)); chk("the answer is text, and called a guess", "<b>وش</b>" in txt() and "تخمين بس" in txt()); shot(pg, "photo")
         ev("Backend.readCup=async()=>({found:false});0"); pg.set_input_files("#phf", os.path.join(ROOT, "icons/icon-192.png")); pg.wait_for_function("()=>document.querySelector('#toast').textContent.includes('مش شايف')"); chk("nothing to see: he says so", "مش شايف قهوة" in txt("#toast"))

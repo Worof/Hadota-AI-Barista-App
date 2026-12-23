@@ -1,6 +1,7 @@
 """Browser tests: coffee for guests. Reading orders, the timed plan, the live guide, the guests' own link.
 Run: python3 tests/party.py   (needs: pip install playwright && playwright install chromium). SHOTS=folder saves pictures of the screens."""
 import json, os, re, subprocess, sys, time
+from datetime import datetime
 from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); PORT = 8800; SHOTS = os.environ.get("SHOTS")
 srv = subprocess.Popen([sys.executable, "-m", "http.server", str(PORT)], cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
@@ -10,8 +11,8 @@ SERVER = """window.__c=[];window.__picks=[];Backend.partyStart=async at=>{window
 try:
     with sync_playwright() as p:
         b = p.chromium.launch()
-        def new(name="محمد", g="m", w=400, at="2027-03-10T18:00:00"):
-            c = b.new_context(viewport={"width": w, "height": 860}, service_workers="block", timezone_id="Africa/Cairo"); pg = c.new_page(); pg.on("pageerror", lambda e: errs.append(str(e))); pg.clock.install(time=at)
+        def new(name="محمد", g="m", w=400, at="2027-03-10T18:00:00+02:00"):
+            c = b.new_context(viewport={"width": w, "height": 860}, service_workers="block", timezone_id="Africa/Cairo"); pg = c.new_page(); pg.on("pageerror", lambda e: errs.append(str(e))); pg.clock.install(time=datetime.fromisoformat(at))
             pg.goto(URL); pg.wait_for_timeout(500); pg.click("#quiet")
             if name: pg.fill("#nm", name); pg.click("[data-a=start]"); pg.click(f"[data-a=gset][data-g={g}]"); pg.wait_for_timeout(150)
             return pg
