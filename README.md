@@ -558,15 +558,16 @@ Hadota has **one voice: an Egyptian-accented man**. He is silent until the visit
 
 ```mermaid
 flowchart LR
-  Q["What the user typed"] --> G["Gate: 14 experts<br/>softmax, 14 KB"]
-  G --> A["Attention over the knowledge base<br/>words, letters, rare words, last answer"]
-  G --> O["Order reader<br/>drink, sugar, milk, flavour"]
-  A -->|sure| R["Answer + source"]
-  O --> B["Blend, made in one tap"]
-  A -->|not sure| S["ask-hadota on the server<br/>expert prompt + facts found by search"]
-  S --> R
-  R --> F["Thumbs up / down"] --> A
+  Q["What the person typed"] --> C{"Pregnancy or heart?"}
+  C -->|yes| F["Reviewed answer"]
+  C -->|no| M{"Signed in and online?"}
+  M -->|yes| L["ask-hadota: language model<br/>rules + all 65 checked entries + 33 drinks + 25 beans<br/>+ taste, last blends, time + last 20 messages"]
+  L --> V["Reply checked: text, steps, drink, map, sources"]
+  M -->|no, or the model is busy| B["Small brain on the phone<br/>gate, attention, order reader"]
 ```
+
+- The model is Gemini 3.8 Flash, then 3.6 Flash, then 3.5 Flash-Lite if one is busy (`LLM_MODELS` changes the list). 40 questions a day each (`CHAT_PER_DAY`). On Google's free tier the text may be used to improve Google's products, web search is not included, and Google's terms ask for a paid plan for users in the EEA, UK or Switzerland.
+- After editing `engine.js` run `npm run catalog`, then deploy `ask-hadota` again (`--no-verify-jwt`: it checks the person itself).
 
 - `brain.js` runs on the phone, offline. It is a small mixture of experts with attention over 65 checked entries. **It is not a large language model**; open conversation comes from the model behind `ask-hadota`, which needs an `LLM_KEY`.
 - It reads Franco ("3ayez 2ahwa sa23a"), forgives one wrong letter in a word, and tells a complaint or a "how do I" from an order even when a drink is named.
@@ -612,7 +613,7 @@ flowchart LR
 1. **Supabase:** create a project, run `supabase/schema.sql` and then `supabase/migrations/002_social_and_requests.sql` then `003_fixes.sql`, `004_brain_and_notifications.sql`, `005_knowledge_seed.sql` `006_checked_facts_and_search.sql` and `007_test_notification.sql`, in that order, in the SQL editor (002 to 007 are safe to re-run), disable *Confirm email* for the MVP (or configure SMTP), copy the Project URL and the anon key into `config.js`. Under *Authentication → URL Configuration* set the Site URL to your Vercel URL.
 2. **Vercel:** import the GitHub repo, framework preset **Other**, no build command, output directory the repo root. Every push redeploys.
 3. **`vercel.json`:** a recommended file is in `docs/vercel.example.json` (no-cache for `sw.js`, basic security headers, clean URLs). Use it as a reference for your own.
-4. **Functions:** `supabase functions deploy ask-hadota`, `supabase functions deploy hadota-voice`, `supabase functions deploy send-push --no-verify-jwt`. Then open `https://<project>.supabase.co/functions/v1/send-push` once, so it makes its push keys.
+4. **Functions:** `supabase functions deploy ask-hadota --no-verify-jwt`, `supabase functions deploy hadota-voice`, `supabase functions deploy send-push --no-verify-jwt`. Then open `https://<project>.supabase.co/functions/v1/send-push` once, so it makes its push keys.
 5. **Keys (optional, in Edge Functions > Secrets):** `LLM_KEY` for the chat model; `AZURE_SPEECH_KEY` and `AZURE_SPEECH_REGION` for the live voice.
 
 ## 18. Testing

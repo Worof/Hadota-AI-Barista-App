@@ -18,6 +18,7 @@
     "test:voice": "python3 tests/voice.py",
     "voice:lines": "node scripts/voice-lines.mjs",
     "test:smart": "python3 tests/smart.py",
+    "catalog": "node scripts/make_catalog.mjs",
     "facts": "node scripts/score_facts.mjs",
     "brain:train": "node scripts/train_router.mjs && node scripts/seed_knowledge.mjs",
     "test:features": "python3 tests/features.py",

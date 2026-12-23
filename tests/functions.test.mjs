@@ -1,19 +1,26 @@
 // The parts of the server functions that decide things: what the model is told, what is accepted back, and what a push message says.
 import test from "node:test"; import assert from "node:assert/strict"; import fs from "node:fs"; import path from "node:path"; import { fileURLToPath } from "node:url";
-import { clean, messages, parse, EXPERTS, DRINKS } from "../supabase/functions/ask-hadota/core.js"; import { message } from "../supabase/functions/send-push/core.js";
+import { clean, messages, parse, DRINKS } from "../supabase/functions/ask-hadota/core.js"; import { message } from "../supabase/functions/send-push/core.js";
+import { catalog, file } from "../scripts/make_catalog.mjs";
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
-test("input is cut to size, and unknown experts or roles are dropped", () => {
-  const i = clean({ q: "س".repeat(900), expert: "constructor", history: [{ role: "system", text: "x" }, ...Array(9).fill({ role: "user", text: "ه".repeat(900) })] });
-  assert.equal(i.q.length, 400); assert.equal(i.expert, "chat"); assert.equal(i.history.length, 6); assert.ok(i.history.every((m) => m.role === "user" && m.text.length === 400)); assert.equal(clean(null).q, "");
+const KN = [{ id: "p-fishawy", title: "الفيشاوي", answer: "في خان الخليلي", steps: null }, { id: "v60", title: "V60", answer: "٢٥٠ مل", steps: ["صب", "استنى"] }];
+test("input is cut to size, and roles other than user and assistant are dropped", () => {
+  const i = clean({ q: "س".repeat(3000), history: [{ role: "system", text: "x" }, ...Array(30).fill({ role: "user", text: "ه".repeat(3000) })] });
+  assert.equal(i.q.length, 1000); assert.equal(i.history.length, 20); assert.ok(i.history.every((m) => m.role === "user" && m.text.length === 1200)); assert.equal(clean(null).q, "");
 });
-test("facts, taste and chat reach the model as data, after the rules", () => {
-  const m = messages(clean({ q: "أقعد فين؟", expert: "place", rules: "بتحب الغامق", history: [{ role: "user", text: "سلام" }] }), [{ title: "الفيشاوي", answer: "في خان الخليلي" }]);
-  assert.equal(m[0].role, "system"); assert.ok(m[0].content.includes(EXPERTS.place)); assert.ok(!m[0].content.includes("خان الخليلي")); assert.match(m.at(-1).content, /خان الخليلي[\s\S]*بتحب الغامق[\s\S]*سلام[\s\S]*أقعد فين/);
+test("the model gets everything Hadota knows, the taste, the time and the whole conversation in order", () => {
+  const m = messages(clean({ q: "وده؟", rules: "العميل ست", ctx: "لاتيه ٥ نجوم", history: [{ role: "user", text: "سلام" }, { role: "assistant", text: "أهلاً" }] }), KN, new Date("2026-12-23T00:00:00Z"));
+  assert.deepEqual(m.map((x) => x.role), ["system", "user", "assistant", "user"]); assert.match(m[0].content, /\[p-fishawy\][\s\S]*خان الخليلي/); assert.match(m[0].content, /turkish: /); assert.match(m[0].content, /يرجاشيف/); assert.match(m[0].content, /صب ثم استنى/);
+  assert.match(m.at(-1).content, /الأربعاء[\s\S]*العميل ست[\s\S]*لاتيه ٥ نجوم[\s\S]*وده؟$/); assert.ok(!m[0].content.includes("العميل ست، كلّمها"));
+  assert.equal(messages(clean({ q: "أ" }), KN)[0].content, messages(clean({ q: "ب", rules: "ج" }), KN)[0].content);   // the shared part is the same for everybody
 });
-test("the model's reply is checked: only real drinks and known values pass", () => {
+test("two messages in a row from one side are joined, and the last one is always the user's", () => { const m = messages(clean({ q: "تالت", history: [{ role: "user", text: "أول" }, { role: "user", text: "تاني" }] }), []); assert.deepEqual(m.map((x) => x.role), ["system", "user"]); assert.match(m[1].content, /أول\nتاني[\s\S]*تالت$/); });
+test("the model's reply is checked: only real drinks, known facts and plain text pass", () => {
   assert.deepEqual(parse('```json\n{"text":"تمام","order":{"drink":"latte","serve":"iced","sweetness":"evil","x":1}}\n```'), { text: "تمام", order: { drink: "latte", serve: "iced" } });
-  assert.equal(parse('{"text":"أهلاً","order":{"drink":"rocket"}}').order, null); assert.deepEqual(parse("كلام عادي"), { text: "كلام عادي", order: null }); assert.deepEqual(parse('{"text": "مقطو'), { text: "", order: null }); assert.deepEqual(parse(null), { text: "", order: null });
+  assert.deepEqual(parse('{"text":"**شوف**\\n\\nكده","steps":["1. صب",7,"٢- استنى"],"next":["أ","ب","ج","د"],"kb":["[v60]","nope","v60"],"map":" طنطا ","evil":1}', new Set(["v60"])), { text: "شوف\nكده", order: null, steps: ["صب", "استنى"], next: ["أ", "ب", "ج"], kb: ["v60"], map: "طنطا" });
+  assert.equal(parse('{"text":"أهلاً","order":{"drink":"rocket"}}').order, null); assert.deepEqual(parse("كلام عادي"), { text: "كلام عادي", order: null }); assert.deepEqual(parse('{"text": "مقطو'), { text: "", order: null }); assert.deepEqual(parse(null), { text: "", order: null }); assert.equal(parse('{"text":{"a":1}}').text, "");
 });
+test("the catalogue the model reads is the app's own", () => assert.equal(fs.readFileSync(file, "utf8"), catalog));
 test("the drinks the model may pick all exist in the app", () => { const { DRINKS: D } = new Function(fs.readFileSync(path.join(root, "engine.js"), "utf8") + ";return {DRINKS}")(); for (const d of DRINKS) assert.ok(D.some((x) => x.id === d), d); });
 test("push messages say who did what and open the right page", () => {
   assert.deepEqual(message({ id: 1, kind: "comment", post_id: "P", body: "تحفة", n: 1 }, "سارة"), { title: "سارة علّق على منشورك", body: "«تحفة»", url: "#post/P", tag: "comment-P" });
