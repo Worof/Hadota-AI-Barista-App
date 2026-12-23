@@ -67,28 +67,6 @@ export function parse(raw, ids) {
   return r;
 }
 
-/** Try the models in order without waiting on a slow one: a failure starts the next at once, silence starts it after `wait` ms, and the first good answer wins.
- *  When all are busy they get one more round. call(model, signal) resolves to an answer, or throws (error.fatal = stop everything). */
-export function relay(models, call, { wait = 8000, total = 40000, pause = 1500, rounds = 2 } = {}) {
-  const queue = Array.from({ length: rounds }, () => models).flat(), stop = new AbortController(), why = [];
-  return new Promise((done) => {
-    let i = 0, live = 0, over = false, timer;
-    const end = (v) => { if (over) return; over = true; clearTimeout(timer); clearTimeout(limit); done({ ...v, why: why.join(", ") }); stop.abort(); };
-    const limit = setTimeout(() => { why.push("out of time"); end({}); }, total);
-    const next = () => {
-      clearTimeout(timer); if (over) return;
-      if (i >= queue.length) { if (!live) end({}); return; }
-      const model = queue[i++]; live++;
-      timer = setTimeout(next, wait);
-      Promise.resolve().then(() => call(model, stop.signal)).then((value) => end({ model, value }), (e) => {
-        live--; if (over) return; why.push(model + " " + (e?.message || e)); if (e?.fatal) return end({});
-        clearTimeout(timer); timer = setTimeout(next, i >= models.length && i % models.length === 0 ? pause : 0);
-      });
-    };
-    next();
-  });
-}
-
 /** One spelling for the same question: no diacritics, one alef, one yeh, no punctuation. */
 export const plain = (q) => String(q ?? "").toLowerCase().normalize("NFKC").replace(/[\u064b-\u065f\u0670\u0640]/g, "").replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[^\p{L}\p{N}\s]/gu, " ").replace(/\s+/g, " ").trim();
 const words = (list) => new RegExp("(?:^| )و?(?:لل|[فبلك])?(?:ال)?(?:" + list + ")(?= |$)");
@@ -97,5 +75,3 @@ const THINK = words("ليه|لماذا|فرق|قارن|قارنلي|مقارنه
 export const hard = (inp) => { const q = plain(inp.q); return q.length > 45 || (String(inp.q).match(/[?؟]/g) || []).length > 1 || THINK.test(q) || (inp.history?.length > 0 && q.split(" ").length <= 3 && !/^(?:شكرا|تسلم|تمام|ماشي|حلو|سلام|اوك|ok|thanks|باي)/.test(q)); };
 /** A general coffee question that anybody could ask, with nothing about the person in it: its answer may be kept and reused. */
 export const shared = (inp) => { const q = plain(inp.q); return !inp.history?.length && q.length >= 8 && q.length <= 80 && !/\d/.test(q) && ASKS.test(q) && !MINE.test(q) && !CARE.test(q); };
-/** Which models to try, in order. `models` runs from the best to the lightest. */
-export const order = (models, best) => (best ? models : [...models].reverse());

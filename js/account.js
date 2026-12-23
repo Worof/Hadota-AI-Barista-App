@@ -18,6 +18,7 @@ V.account = () => {
 };
 async function afterAuth(a) {
   ACCT = a;
+  emit("auth", a);
   watchA();
   syncPush();
   learnShared();

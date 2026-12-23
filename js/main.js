@@ -52,6 +52,10 @@ const PARENT = {
   account: "",
   chat: "",
   alerts: "",
+  brew: "",
+  caffeine: "",
+  shelf: "",
+  owner: "",
 };
 /* ---- render: routing, say-once, subscriptions ---- */
 function render() {
@@ -183,6 +187,7 @@ $("#quiet").onclick = () => {
   audio();
   enter();
 };
+if ((window.HADOTA_CONFIG || {}).env === "test") document.body.insertAdjacentHTML("beforeend", '<div class="testmark">نسخة تجربة</div>');
 Backend.init()
   .then(a => {
     if (a) afterAuth(a);

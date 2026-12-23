@@ -81,7 +81,8 @@ function nxt() {
   if (!S.q && S.ans.drink) {
     const m = me(),
       lr = armOf(m) === "learner";
-    S.R = recommend(S.ans, lr ? warm(m.model) : newModel(12), lr ? m.prefs : undefined);
+    const have = haveBeans();
+    S.R = recommend(S.ans, lr ? warm(m.model) : newModel(12), lr ? m.prefs : undefined, have);
     S.e = {
       id: uid2(),
       at: Date.now(),
@@ -93,6 +94,7 @@ function nxt() {
       explored: S.R.explored,
       roast: S.R.roast,
       method: S.R.method,
+      home: have ? 1 : undefined,
       pred: lr && m.model.n ? Math.round(stats(m.model, S.R.x, 0).mean * 100) / 100 : null,
     };
     m.history = [...m.history, S.e].slice(-50);
@@ -105,7 +107,9 @@ function nxt() {
       explored: S.R.explored,
       pred: S.e.pred,
       n_rated: m.model.n,
+      shelf: !!have,
     });
+    emit("blend", S.e);
   }
 }
 function reset() {
@@ -195,21 +199,33 @@ const favBtn = e => {
 /* ---- the recipe (shared by the result page and the recipe page) ---- */
 /* these ingredients meet the hot coffee before the milk */
 const FIRST = ["mocha", "white-mocha", "cinnamon-latte", "spanish-latte", "shaken-espresso"];
+/* the steps of a recipe, with the seconds to wait where there are any (brew.js) */
+function stepsOf(R) {
+  const d = R.dose,
+    fin = finishOf(R.drink.id, R.serve),
+    first = FIRST.includes(R.drink.id),
+    v = { water: d.waterMl, g: d.grams, grind: A(GRIND_NAMES[R.grind]), min: d.minutes, temp: d.tempC, shots: d.shots },
+    milk =
+      R.milk && R.drink.id !== "blended-iced"
+        ? f(R.serve === "hot" ? T.extra.milkHot : T.extra.milkIced, { ml: R.milk.ml, milk: A(MILKS.find(x => x.id === R.milk.id).name) })
+        : "",
+    sugar = R.sweetness.tsp
+      ? f(T.result.sugarSome, {
+          tsp: R.sweetness.tsp,
+          type: R.sweetness.sweetener ? A(SWEETENERS.find(x => x.id === R.sweetness.sweetener).name) : "",
+        })
+      : T.result.sugarNone,
+    adds = R.addons.map(x => A(ADDONS.find(y => y.id === x).name));
+  return [
+    ...(T.steps[R.method] || []).map((s, i) => ({ t: f(s, v), s: waitOf(R.method, i, d.minutes) })),
+    ...[first && fin, milk, !first && fin, R.drink.id !== "arabic" && sugar, adds.length && f(T.extra.addons, { list: adds.join("، ") })]
+      .filter(Boolean)
+      .map(t => ({ t, s: 0 })),
+  ];
+}
 function recipeCards(R, a) {
   const d = R.dose,
     tw = tahweeg(R, a);
-  const steps = (T.steps[R.method] || []).map(s =>
-    f(s, { water: d.waterMl, g: d.grams, grind: A(GRIND_NAMES[R.grind]), min: d.minutes, temp: d.tempC, shots: d.shots }),
-  );
-  const fin = finishOf(R.drink.id, R.serve);
-  const mk =
-    R.milk && !["blended-iced"].includes(R.drink.id)
-      ? f(R.serve === "hot" ? T.extra.milkHot : T.extra.milkIced, { ml: R.milk.ml, milk: A(MILKS.find(x => x.id === R.milk.id).name) })
-      : "";
-  const sw = R.sweetness.tsp
-    ? f(T.result.sugarSome, { tsp: R.sweetness.tsp, type: R.sweetness.sweetener ? A(SWEETENERS.find(x => x.id === R.sweetness.sweetener).name) : "" })
-    : T.result.sugarNone;
-  const adn = R.addons.map(x => A(ADDONS.find(y => y.id === x).name));
   const meter = (k, v) =>
     `<div class="lv"><span>${T.result[k]}</span><span class="mt" aria-hidden="true">${[0, 1, 2, 3].map(i => `<i class="${i <= v ? "f" : ""}"></i>`).join("")}</span><b>${lvl(k, v)}</b></div>`;
   const tags = l => `<div class="tags">${l.map(x => `<span class="tag">${x}</span>`).join("")}</div>`;
@@ -224,16 +240,8 @@ function recipeCards(R, a) {
     })
     .join("، ")}</p>
 ${R.drink.id === "arabic" ? `<h3>البهارات</h3><p class="mute">هيل مجروش حوالي ٨ جم للكمية دي، وزعفران أو قرنفل لو بتحب. بتتحط في الآخر، مش بتتطحن مع البن.</p>` : `<h3>التحويجة اللي بتتطحن مع البن</h3>`}${R.drink.id === "arabic" ? "" : tw.length ? tags(tw.map(t => `${t.n} ${t.g} جم`)) + `<p class="mute">المقادير لكل ١٠٠ جم بن، وبتتطحن معاه قبل التحضير.</p>` : `<p class="mute">من غير تحويجة المرة دي. الطعم اللي اخترته أحلى مع بن صافي.</p>`}</div></section>
-<section class="card"><h3>${T.result.recipe}</h3><ol class="make">${[
-    ...steps,
-    ...(FIRST.includes(R.drink.id) && fin ? [fin] : []),
-    ...(mk ? [mk] : []),
-    ...(!FIRST.includes(R.drink.id) && fin ? [fin] : []),
-    R.drink.id === "arabic" ? "" : sw,
-    ...(adn.length ? [f(T.extra.addons, { list: adn.join("، ") })] : []),
-  ]
-    .filter(Boolean)
-    .map(x => `<li><span>${x}</span></li>`)
+<section class="card"><h3>${T.result.recipe}</h3><ol class="make">${stepsOf(R)
+    .map(x => `<li><span>${x.t}</span></li>`)
     .join("")}</ol></section></div>`;
 }
 
@@ -311,7 +319,7 @@ V.ask = () => {
   return split(`<div class="qtop">${S.stack.length ? `<button class="back" data-a="back">${ic("back")}رجوع</button>` : ""}<div class="bar" role="progressbar" aria-label="تقدمك في الأسئلة" aria-valuenow="${pc}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pc}%"></i></div><span class="mute">${f(T.app.progress, { n })}</span></div>
 <div class="say">${FACE}<div><p id="bb" class="sm-only"></p><h2 id="qh" tabindex="-1">${T.q[q.id].ask}</h2></div></div>
 <div class="opts ${q.id === "serve" ? "two" : ""}" id="ops">${optsHTML(q)}</div>
-${S.stack.length ? "" : `<div class="wish"><label for="wi">أو قولها بكلامك</label><div class="crow"><input type="text" id="wi" maxlength="300" enterkeyhint="go" placeholder="مثلاً: ساقعة بالكراميل ومش مسكرة"><button class="btn" data-a="wish">ظبّطها</button></div></div>`}<div class="qfoot">${q.multi ? `<button class="btn" id="ct" data-a="cont" ${S.sel.length ? "" : "disabled"}>${T.app.continue} <span id="pk">(${S.sel.length} من ${q.max})</span></button>` : ""}<button class="btn alt" data-a="vans" ${q.multi ? `aria-label="جاوب بصوتك"` : ""}>${ic("mic")}${q.multi ? "" : "جاوب بصوتك"}</button></div>`);
+${S.stack.length ? "" : `<div class="wish"><label for="wi">أو قولها بكلامك</label><div class="crow"><input type="text" id="wi" maxlength="300" enterkeyhint="go" placeholder="مثلاً: ساقعة بالكراميل ومش مسكرة"><button class="btn" data-a="wish">ظبّطها</button></div></div>`}${S.stack.length ? "" : plug("ask")}<div class="qfoot">${q.multi ? `<button class="btn" id="ct" data-a="cont" ${S.sel.length ? "" : "disabled"}>${T.app.continue} <span id="pk">(${S.sel.length} من ${q.max})</span></button>` : ""}<button class="btn alt" data-a="vans" ${q.multi ? `aria-label="جاوب بصوتك"` : ""}>${ic("mic")}${q.multi ? "" : "جاوب بصوتك"}</button></div>`);
 };
 function uiSel() {
   document.querySelectorAll("#ops .opt").forEach(b => {
@@ -343,9 +351,10 @@ function res() {
     e = S.e,
     rt = e.rating || 0;
   return `<div class="say">${FACE}<div><p id="bb" class="sm-only"></p><h2 id="qh" tabindex="-1">قهوتك جاهزة</h2></div></div><div class="split"><div>${recipeCards(R, S.ans)}</div><div class="stack">${stage("mini lg")}
-<section class="card"><h3>${T.extras.rate}</h3><div class="stars" role="group" aria-label="${T.extras.rate}">${[1, 2, 3, 4, 5].map(n => `<button class="star ${n <= rt ? "on" : ""}" data-a="rate" data-n="${n}" aria-label="${n} من 5" aria-pressed="${n === rt}">${ic("star")}</button>`).join("")}</div>${rt ? `<p role="status">${T.extras[rt >= 4 ? "thanksHigh" : "thanksLow"]}</p>` : ""}
+<section class="card"><h3>${T.extras.rate}</h3>${starsHTML(e)}${rt ? `<p role="status">${T.extras[rt >= 4 ? "thanksHigh" : "thanksLow"]}</p>` : ""}
 <p class="mute">${R.explored ? T.learn.explored + " " : ""}${m.model.n ? f(T.learn.n, { n: m.model.n }) : T.learn.none}</p></section>
-<div class="acts">${favBtn(e)}<button class="btn alt" data-a="share">${ic("share")}${T.extras.share}</button><a class="btn alt" href="#shoplist" data-a="order">${ic("list")}ضيف البن لقايمة التسوق</a><button class="btn" data-a="again">${ic("pot")}جرّب خلطة تانية</button></div>${opinionBox(e)}</div></div>`;
+<section class="stack">${plug("recipe", e)}</section>
+<div class="acts">${favBtn(e)}<button class="btn alt" data-a="share">${ic("share")}${T.extras.share}</button><a class="btn alt" href="#shoplist" data-a="order">${ic("list")}ضيف البن لقايمة التسوق</a><button class="btn alt" data-a="again">${ic("pot")}جرّب خلطة تانية</button></div>${opinionBox(e)}</div></div>`;
 }
 
 /* ---- favourites and recipe pages ---- */
@@ -419,29 +428,6 @@ Object.assign(ACT, {
       sv();
     }
     reset();
-    render();
-  },
-  rate(t) {
-    const n = +t.dataset.n,
-      m = me(),
-      r = rewardOfRating(n);
-    if (armOf(m) === "learner") m.model = learn(m.model, S.e.x, r, S.e.reward);
-    const again = S.e.rated ? 1 : 0;
-    S.e.rating = n;
-    S.e.reward = r;
-    S.e.rated = 1;
-    sv();
-    if (Backend.rateRecipe && ACCT) Backend.rateRecipe({ recipe: rid(S.e), drink: S.e.drink, roast: S.e.roast, x: S.e.x, reward: r }).catch(() => {});
-    if (!mute) speak(T.extras[n >= 4 ? "thanksHigh" : "thanksLow"]);
-    track("rated", {
-      rating: n,
-      drink: S.e.drink,
-      roast: S.e.roast,
-      beans: S.e.blend.map(b => b.bean),
-      explored: S.e.explored,
-      pred: S.e.pred,
-      rerate: again,
-    });
     render();
   },
   ftag(t) {

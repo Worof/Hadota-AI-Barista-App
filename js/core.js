@@ -135,6 +135,7 @@ const IP = {
   hot: '<path d="M5 10h12v5a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5zM17 11.500h1.500a2.500 2.500 0 0 1 0 5H17M9 7c-1.200-1.300 1.200-2.200 0-4M13 7c-1.200-1.300 1.200-2.200 0-4"/>',
   iced: '<path d="M6 8h12l-1.500 13h-9zM5 8h14M13 8l2-6M9 12h3v3H9zM12.500 15.500h3v3h-3"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2"/>',
   star: '<path d="m12 2.500 2.900 6.100 6.700.8-4.900 4.600 1.300 6.600-6-3.300-6 3.300 1.300-6.600L2.400 9.400l6.700-.8z"/>',
   bell: '<path d="M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 2h-15zM10 21h4"/>',
   up: '<path d="M7 11v9H4v-9zM7 11l4-7c1.700 0 2.500 1.200 2.200 2.800L12.500 10H19a1.800 1.800 0 0 1 1.700 2.200l-1.500 6.300A2 2 0 0 1 17.200 20H7"/>',
@@ -160,6 +161,22 @@ const lvl = (k, i) => T.result.levels[k][i];
 const V = {},
   ON = {},
   ACT = {};
+/* places on a page where a feature may add something of its own: PLUG.home.push(() => html). "more" takes [link, icon, label, count], "context" is for the chat */
+const PLUG = { home: [], ask: [], recipe: [], bean: [], more: [], context: [] },
+  plug = (k, ...a) => PLUG[k].map(fn => fn(...a)).join("");
+/* news between features: on("rated", fn), emit("rated", cup). Names: auth, blend, cooked, rated */
+const BUS = {},
+  on = (k, fn) => {
+    (BUS[k] = BUS[k] || []).push(fn);
+  },
+  emit = (k, v) => {
+    for (const fn of BUS[k] || [])
+      try {
+        fn(v);
+      } catch (e) {
+        logErr(e);
+      }
+  };
 let ACCT = null;
 const tid = () => location.hash.split("/")[1] || "";
 /* what the user sees; the technical cause goes to the console for the developer */
@@ -167,7 +184,7 @@ const errMsg = e => {
   const m = String((e && e.message) || e),
     code = String((e && e.code) || ""),
     all = code + " " + m;
-  console.error("Hadota:", e);
+  logErr(e);
   return /table_full/.test(m)
     ? "الترابيزة كملت."
     : /confirm-email/.test(m)

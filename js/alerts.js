@@ -1,5 +1,6 @@
 /* Notifications: the list, the bell, and push messages to the phone. */
 const NEWS = [
+  ["2026-12-23T12:00", "جديد: يلا نعملها سوا خطوة بخطوة، وعدّاد الكافيين، والبن اللي عندك في البيت، وتقييم القهوة بدوسة واحدة."],
   ["2026-12-23", "حدوتة بقى ينادي عليك باسمك، ويكلم الستات بصيغة الستات."],
   ["2026-12-22", "حدوتة بقى يفهمك أحسن، حتى لو كتبت فرانكو، وكل معلومة في الدليل اتراجعت على مصادرها."],
 ];
@@ -9,6 +10,7 @@ let AL = [],
   ALERR = false,
   alSeen = null;
 const KINDS = [
+  ["rate", "فكّرني أقيّم قهوتي"],
   ["like", "لايك على منشوري"],
   ["comment", "تعليق على منشوري"],
   ["reply", "رد في كلام أنا مشارك فيه"],
@@ -33,10 +35,11 @@ const alertText = a => {
       declined: "طلب الانضمام ماتقبلش",
       table_post: w + " نشر في ترابيزتك",
       update: "جديد في حدوتة",
+      rate: "قهوتك طلعت إزاي؟ قيّمها بدوسة",
     }[a.kind] || "إشعار جديد"
   );
 };
-const alertHref = a => (a.post ? "#post/" + a.post : a.table ? "#table/" + a.table : "#alerts");
+const alertHref = a => (a.kind === "rate" ? "#home" : a.post ? "#post/" + a.post : a.table ? "#table/" + a.table : "#alerts");
 const AIC = {
   like: "heart",
   comment: "talk",
@@ -47,6 +50,7 @@ const AIC = {
   declined: "people",
   table_post: "people",
   update: "star",
+  rate: "star",
 };
 function bellUI() {
   const n = unread(),
@@ -167,7 +171,7 @@ async function syncPush() {
     try {
       await takePush();
     } catch (e) {
-      console.error("Hadota:", e);
+      logErr(e);
     }
     await pushState();
   }
@@ -248,7 +252,7 @@ Object.assign(ACT, {
       toast("تمام، الإشعارات هتوصلك على الجهاز ده");
       if (Backend.testPush) Backend.testPush().catch(() => {});
     } catch (e) {
-      console.error("Hadota:", e);
+      logErr(e);
       await dropPush();
       toast("مقدرناش نشغّل الإشعارات دلوقتي. جرّب بعد شوية.");
     }
@@ -272,7 +276,7 @@ Object.assign(ACT, {
     try {
       toast((await Backend.testPush()) ? "بعتنالك إشعار. هيوصلك كمان ثواني." : "جرّبت كتير النهارده. جرّب تاني بكره.");
     } catch (e) {
-      console.error("Hadota:", e);
+      logErr(e);
       toast("مقدرناش نبعت الإشعار دلوقتي. جرّب بعد شوية.");
     }
   },

@@ -44,7 +44,7 @@ async function askModel(q, past, x) {
       Backend.ask({
         q,
         expert: x,
-        ctx: tasteCtx(),
+        ctx: [tasteCtx(), ...PLUG.context.map(fn => fn())].filter(Boolean).join(". "),
         rules: whoL() + ruleLines(me() && me().prefs).join("، "),
         history: past.slice(-20).map(m => ({ role: m.u ? "user" : "assistant", text: m.text + (m.steps ? " " + m.steps.join(" ") : "") })),
       }),
@@ -80,6 +80,35 @@ async function askModel(q, past, x) {
   return null;
 }
 let QUOTA = false;
+const firstQ = l => (l || []).map(k => (k.q || [])[0]).filter(Boolean);
+/* one kind of answer of his small brain (brain.js), one entry. A new kind = a new line here */
+const REPLY = {
+  order: t => orderReply(t.order),
+  off: () => ({ text: Brain.OFF, clip: "off", chips: ASKS.slice(0, 2) }),
+  where: (t, { sorry }) => ({
+    text:
+      sorry +
+      (t.city
+        ? `معنديش أماكن متأكد منها في ${t.city}، ومش هخترعلك اسم من دماغي. دوّر على الخريطة، وابدأ باللي تقييمه عالي وبيقولك البن بتاعه منين ومحمص إمتى.`
+        : "معرفش انت فين دلوقتي. الخريطة هتوريك اللي حواليك، أو قولّي اسم مدينتك وأشوف عندي إيه."),
+    map: t.city,
+    chips: ["ارشحلي كافيه في القاهرة", "اشرب قهوة فين في اسكندرية"],
+  }),
+  noinfo: t => ({
+    text: `معنديش معلومة مؤكدة عن «${t.name}»، ومش هقول رأي من غير مصدر. جرّب مية جرام الأول، وشوف تاريخ التحميص على الكيس.`,
+    chips: ["ماركات البن المصرية"],
+  }),
+  again: t => ({ text: "معلش، فهمتك غلط. قولهالي بكلمة تانية، أو اختار أقرب واحدة لقصدك:", eng: "unsure", chips: firstQ(t.facts) }),
+  kb: (t, { sorry, more }) => {
+    const c = cardOf(t.kb);
+    return { ...c, text: (t.conf >= SURE ? sorry : "") + c.text, chips: more };
+  },
+  unsure: t => ({
+    text: "مش متأكد إني فهمتك صح. قولها بطريقة تانية، أو اختار سؤال قريب:",
+    eng: "unsure",
+    chips: t.facts && t.facts.length ? firstQ(t.facts).slice(0, 3) : ASKS.slice(0, 3),
+  }),
+};
 /* one question in, one reply out */
 async function answer(q) {
   const past = CH.filter(m => m.text),
@@ -104,53 +133,8 @@ async function answer(q) {
     const r = await askModel(q, past.slice(0, -1), x);
     if (r) return r;
   }
-  if (t.type === "order") {
-    const r = orderReply(t.order);
-    if (r) return { ...r, x, eng: "device" };
-  }
-  if (t.type === "off") return { text: Brain.OFF, clip: "off", x, eng: "device", chips: ASKS.slice(0, 2) };
-  const sorry = t.fixed ? "معاك حق، فهمتك غلط. " : "";
-  if (t.type === "where")
-    return {
-      text:
-        sorry +
-        (t.city
-          ? `معنديش أماكن متأكد منها في ${t.city}، ومش هخترعلك اسم من دماغي. دوّر على الخريطة، وابدأ باللي تقييمه عالي وبيقولك البن بتاعه منين ومحمص إمتى.`
-          : "معرفش انت فين دلوقتي. الخريطة هتوريك اللي حواليك، أو قولّي اسم مدينتك وأشوف عندي إيه."),
-      map: t.city,
-      x,
-      eng: "device",
-      chips: ["ارشحلي كافيه في القاهرة", "اشرب قهوة فين في اسكندرية"],
-    };
-  if (t.type === "noinfo")
-    return {
-      text: `معنديش معلومة مؤكدة عن «${t.name}»، ومش هقول رأي من غير مصدر. جرّب مية جرام الأول، وشوف تاريخ التحميص على الكيس.`,
-      x,
-      eng: "device",
-      chips: ["ماركات البن المصرية"],
-    };
-  if (t.type === "again")
-    return {
-      text: "معلش، فهمتك غلط. قولهالي بكلمة تانية، أو اختار أقرب واحدة لقصدك:",
-      x,
-      eng: "unsure",
-      chips: t.facts.map(k => (k.q || [])[0]).filter(Boolean),
-    };
-  if (t.type === "kb" && t.conf >= SURE) {
-    const c = cardOf(t.kb);
-    return { ...c, text: sorry + c.text, x, eng: "device", chips: more };
-  }
-  if (t.type === "kb") return { ...cardOf(t.kb), x, eng: "device", chips: more };
-  return {
-    text: "مش متأكد إني فهمتك صح. قولها بطريقة تانية، أو اختار سؤال قريب:",
-    x,
-    eng: "unsure",
-    chips: (t.facts || [])
-      .map(k => (k.q || [])[0])
-      .filter(Boolean)
-      .slice(0, 3)
-      .concat(t.facts && t.facts.length ? [] : ASKS.slice(0, 3)),
-  };
+  const r = (REPLY[t.type] || REPLY.unsure)(t, { sorry: t.fixed ? "معاك حق، فهمتك غلط. " : "", more }) || REPLY.unsure(t);
+  return { x, eng: "device", ...r };
 }
 const KBX = () => {
   const l = Brain.entries();
@@ -190,9 +174,22 @@ function voteA(t, v) {
     BIAS[m.kb] = Math.max(-1.2, Math.min(1, (BIAS[m.kb] || 0) + v * 0.35));
   }
   t.parentNode.querySelectorAll("[data-a=aup],[data-a=adown]").forEach(b => b.setAttribute("aria-pressed", (b.dataset.a === "aup") === (v === 1)));
-  if (Backend.voteAnswer && ACCT) Backend.voteAnswer({ q: m.q, a: m.text, kb: m.kb, expert: m.x, engine: m.eng, vote: v }).catch(() => {});
+  if (Backend.voteAnswer && ACCT)
+    m.vid = Backend.voteAnswer({ q: m.q, a: m.text, kb: m.kb, expert: m.x, engine: m.eng, vote: v }).catch(e => {
+      logErr(e);
+      return null;
+    });
+  const box = t.closest(".m");
+  if (box) box.querySelectorAll(".why").forEach(x => x.remove());
+  if (v === -1 && box)
+    box.insertAdjacentHTML(
+      "beforeend",
+      `<div class="why tags" role="group" aria-label="إيه المشكلة؟">${Object.entries(WHYS)
+        .map(([k, l]) => `<button class="tag" data-a="why" data-i="${t.dataset.i}" data-w="${k}">${l}</button>`)
+        .join("")}</div>`,
+    );
   track("answer_vote", { vote: v, engine: m.eng, kb: m.kb || null });
-  toast(v === 1 ? "تسلم، هفتكر إن ده نفعك" : "شكراً، هحسّن الرد ده");
+  toast(v === 1 ? "تسلم، هفتكر إن ده نفعك" : "شكراً. إيه المشكلة فيه؟");
 }
 /* ---- actions: a button with data-a="name" runs ACT.name(button) ---- */
 Object.assign(ACT, {
@@ -232,7 +229,7 @@ Object.assign(ACT, {
     try {
       r = await answer(q);
     } catch (e) {
-      console.error("Hadota:", e);
+      logErr(e);
       r = { text: "حصلت مشكلة وأنا بفكر. ابعتها تاني.", eng: "unsure" };
     }
     const w = calm() ? 0 : 450 - (Date.now() - t0);
@@ -257,6 +254,14 @@ Object.assign(ACT, {
   },
   adown(t) {
     voteA(t, -1);
+  },
+  async why(t) {
+    const m = CH[+t.dataset.i];
+    t.parentNode.remove();
+    toast("وصلت، هنظبطه");
+    track("answer_why", { why: t.dataset.w, engine: m.eng });
+    const id = await m.vid;
+    if (id && Backend.sayWhy) Backend.sayWhy(id, t.dataset.w).catch(logErr);
   },
   make(t) {
     const o = CH[+t.dataset.i].order;

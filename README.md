@@ -87,7 +87,7 @@ It speaks Egyptian Arabic, has a café-ambience entrance with the barista greeti
 ```mermaid
 flowchart LR
   subgraph Device["User device (PWA)"]
-    UI["UI · app.js"]
+    UI["UI · js/*.js"]
     ENG["Engine · engine.js<br/>rules → LinUCB → taste offsets"]
     LS[("localStorage<br/>profile · model · log")]
     SW["Service worker<br/>offline cache"]
@@ -121,7 +121,7 @@ One session end to end:
 sequenceDiagram
   autonumber
   actor U as User
-  participant UI as app.js
+  participant UI as js/*.js
   participant E as engine.js
   participant L as localStorage
   participant S as Supabase
@@ -162,7 +162,7 @@ sequenceDiagram
 ## 5. Repository map
 
 ```text
-index.html · app.js            UI, routing, community, feedback box, learning panel, A/B arm, telemetry
+index.html · js/               the screens, one job per file (map: docs/ARCHITECTURE.md)
 style.css                      design tokens, light and dark themes, every component
 hadota.js                      the animated character: looks, walks, reacts (layers cut by scripts/cut_hadota.py)
 engine.js                      QUESTIONS, nextQuestion, recommend, LinUCB (newModel/learn/stats), taste offsets, tags
@@ -176,11 +176,12 @@ supabase/migrations/002_*.sql  members-only tables, join requests approved by al
 supabase/migrations/003_*.sql  counters that cannot be faked, deletable reposted posts, media deletion, delete_my_data()
 supabase/migrations/004_*.sql  notifications, push, shared learning, answer votes, knowledge base, daily limits
 supabase/migrations/005_*.sql  the coffee knowledge itself (generated from knowledge.js)
-supabase/functions/ask-hadota  Edge Function: server-side LLM call
+supabase/migrations/006-009    checked facts, trial push, kept answers, error reports, rating reminders, owner's page
+supabase/functions/            ask-hadota (chat) · read-bag (photo of a coffee bag) · send-push · hadota-voice · _shared (AI model, sign-in check)
 tests/                         engine · learning · simulator · e2e (Playwright) · voice
 analytics/                     Python package: metrics, charts, HTML report
 scripts/                       demo event generator, voice-lines.mjs (lines to record), train_router.mjs (brain), seed_knowledge.mjs, cut_hadota.py (character)
-docs/                          LEARNING.md · TESTING.md · DEPLOY.ar.md · animated assets
+docs/                          ARCHITECTURE.md · PROCESS.md · LEARNING.md · TESTING.md · DEPLOY.ar.md · animated assets
 reference-src/                 original TypeScript sources (archive)
 ```
 
@@ -198,7 +199,7 @@ reference-src/                 original TypeScript sources (archive)
 | 6 | Test suites, simulator, analytics package, CI | "Master full-stack" quality bar |
 | 7 | PWA, male-first voice picker, recorded-voice pipeline | Installable app and the right voice |
 
-**Runtime construction.** `index.html` loads `config.js`, the Supabase UMD script, then `engine.js`, `data.js`, `backend.js`, `hadota.js`, `app.js`. These are classic scripts sharing one global scope, which keeps the engine importable in Node tests with a two-line loader (`new Function(src + "return {…}")`).
+**Runtime construction.** `index.html` loads `config.js`, the Supabase UMD script, then `engine.js`, `data.js`, `backend.js`, `hadota.js` and the files in `js/`. These are classic scripts sharing one global scope, which keeps the engine importable in Node tests with a two-line loader (`new Function(src + "return {…}")`).
 
 **State.** One user object per account, in `localStorage` and (when signed in) mirrored to `user_data`:
 
@@ -288,7 +289,7 @@ flowchart LR
 
 Strength scales dose by 0.9 / 1 / 1.15. These values are checked by tests against accepted ranges (§18).
 
-**Tahweeg** (spices ground with the beans, suggested, never chosen by the user) in `app.js`: cardamom 4 g, cinnamon 2 g, clove 0.5 g, nutmeg 0.3 g, anise 1 g, black pepper 0.4 g, mastic 0.5 g, ginger 1 g, saffron 0.1 g **per 100 g of beans**; Arabic coffee defaults to cardamom 10 g + saffron + clove; nutty/cocoa flavours add cinnamon and cardamom, sweet flavours add mastic and cinnamon, roasted flavours add cardamom and clove; fruity/floral wishes get none. *These ratios are reasonable defaults, not roaster-verified.*
+**Tahweeg** (spices ground with the beans, suggested, never chosen by the user) in `js/blend.js`: cardamom 4 g, cinnamon 2 g, clove 0.5 g, nutmeg 0.3 g, anise 1 g, black pepper 0.4 g, mastic 0.5 g, ginger 1 g, saffron 0.1 g **per 100 g of beans**; Arabic coffee defaults to cardamom 10 g + saffron + clove; nutty/cocoa flavours add cinnamon and cardamom, sweet flavours add mastic and cinnamon, roasted flavours add cardamom and clove; fruity/floral wishes get none. *These ratios are reasonable defaults, not roaster-verified.*
 
 ## 9. AI architecture
 
@@ -325,7 +326,7 @@ Design choices that matter: **cold start is the rules** (trust = 0), **nothing t
 | Expert scoring (`scoreBean`) | Hand-built rules | **Active** | The reliable baseline |
 | LinUCB per user | Contextual bandit (online ridge regression + UCB) | **Active** | Custom ~40-line implementation, no library |
 | Taste offsets + Arabic keyword reader | Heuristic online adaptation, regex NLU | **Active** | Only produces tags a user could tap |
-| Control-group A/B | Experiment design | **Active** (10 %) | `HOLDOUT` in `app.js` |
+| Control-group A/B | Experiment design | **Active** (10 %) | `HOLDOUT` in `js/core.js` |
 | Understanding (`brain.js`) | Mixture of experts + attention retrieval, trained on 449 sentences | **Active** | 14 KB, on the phone, offline |
 | Browser STT | Web Speech `SpeechRecognition` (`ar-EG`) | **Active** (Chrome) | Audio is processed by the browser vendor |
 | Egyptian male voice | **ElevenLabs** `eleven_v4`, voice Khaled | **Active** for the 40 short lines | Free plan: non-commercial, credit required (§15) |
@@ -580,6 +581,13 @@ flowchart LR
 - He asks once "أكلمك كراجل ولا كست؟" (`u.g`, changeable in the menu). Texts are written in the masculine; `gender.js` turns them feminine for women as they reach the screen or the voice. What members wrote themselves is marked `data-raw` and never changed. A sentence that is spelled the same but sounds different has its own recording under `"f:..."` in the manifest.
 - He recommends places only in cities he has checked sources for. For any other city he says so and opens the map. "انا بقول طنطا مش اسكندرية" is taken as a correction: the refused answer is not repeated. `tests/conversations.txt` holds these dialogues.
 
+### 15f. After the blend
+- **Rating** (`js/rate.js`): a card on the first page 15 minutes to 4 days after a blend, stars on every recipe, and a server reminder (25 minutes after brewing together, otherwise an hour; once a day at most, never between 11pm and 9am).
+- **Brewing together** (`js/brew.js`): the recipe's own steps with their waiting times. The timer keeps running on other pages.
+- **Caffeine** (`js/caffeine.js`): an estimate, 7 mg per gram of arabica and twice that for robusta, which gives Mayo Clinic's 63 mg for a 9 g espresso. Limits are EFSA's. It says so on the page, and it is not medical advice.
+- **Beans at home** (`js/shelf.js`): `recommend(..., have)` uses only them. A photo of the bag goes to `read-bag` (5 a day per person) and is not stored.
+- **Owner's page** (`#owner`): errors, answers people did not like with their reason, totals. Only for ids in `app_owners`.
+
 ### 15c. Notifications
 
 Database triggers write a row for each like, comment, reply, repost, join request, decision and table post. The app shows them under the bell. If the person allowed it, `send-push` delivers them with the app closed. To tell everybody about an update, add one row to `app_updates` in the Table Editor. Signed-in people are invited on the home and community pages (the browser is asked only after they tap), get a trial notification at once, and are registered again on every visit if the phone dropped them. The bell page has a trial button (`test_push`, 5 a day). On an iPhone this works only after the app is added to the Home Screen.
@@ -620,13 +628,15 @@ flowchart LR
 
 | Command | Suite | What it proves |
 |---|---|---|
-| `npm test` | 77 Node tests: engine, learning, NLU, the brain, the server functions and the Supabase adapter | Coffee rules on 1500 random questionnaires; the learner learns; opinions and spoken answers are understood; the Supabase calls, buckets and mappings are right (against a fake client) |
-| `npm run test:db` | 2 database tests (needs `npm ci`) | The real SQL files run on a real Postgres engine (PGlite): counters cannot be faked, reposted posts can be deleted, people can only delete their own files and data |
+| `npm run lint` | Style and mistakes in every script | Unknown names, duplicate keys, two files using one name |
+| `npm test` | 104 Node tests: engine, learning, NLU, the brain, the server functions and the Supabase adapter | Coffee rules on 1500 random questionnaires; the learner learns; opinions and spoken answers are understood; the Supabase calls, buckets and mappings are right (against a fake client) |
+| `npm run test:db` | 3 database tests (needs `npm ci`) | The real SQL files run on a real Postgres engine (PGlite): counters cannot be faked, reposted posts can be deleted, people can only delete their own files and data |
 | `npm run test:py` | 10 analytics tests | The report detects a real improvement and refuses to invent one |
 | `npm run e2e` | 21 browser checks (Playwright) | Questionnaire → result → rating → opinion → usage → reload → delete my data |
 | `npm run test:features` | 42 browser checks | Favourites, recipe pages, usage, product and article pages, one-time speech, voice answers, audio stops when hidden, join requests approved by every member, members-only content, news feed (post, photo, like, comment, repost), all routes without errors |
 | `npm run test:voice` | 9 voice checks | Recordings first, only an Egyptian male device voice after that, never half a voice |
 | `npm run test:smart` | 32 browser checks | Chat, blends from plain words, notifications, push, guide, voice order, mute |
+| `npm run test:newer` | 38 browser checks | One-tap rating, brewing together, caffeine, beans at home, photo of the bag, why an answer was bad, owner's page, test copy |
 | `npm run sim` | Held-out evaluation | Regenerates the table in §13 |
 | `npm run test:all` | Everything | |
 

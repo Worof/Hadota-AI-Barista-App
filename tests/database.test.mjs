@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import {PGlite} from "@electric-sql/pglite";import {pgcrypto} from "@electric-sql/pglite/contrib/pgcrypto";import fs from "fs";
 const R=new URL("../supabase/",import.meta.url);
 async function mk(files){const db=new PGlite({extensions:{pgcrypto}});
-await db.exec(`create role anon;create role authenticated;create schema auth;create schema storage;
+await db.exec(`create role anon;create role authenticated;create role service_role;create schema auth;create schema storage;
 create table auth.users(id uuid primary key,email text,raw_user_meta_data jsonb default '{}');
 create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.uid',true),'')::uuid$$;
 create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);
@@ -78,4 +78,33 @@ test("004/005: notifications, push hook, shared taste, feedback and knowledge", 
   assert.equal((await as(a,"select id from search_knowledge('ازاي اعمل وش للقهوة',3)")).rows[0].id,"wesh");await as(a,"select * from search_knowledge($1,3)",["'); drop table x; -- ' | & !"]);
   assert.equal((await as(a,"select use_quota('chat',1) q")).rows[0].q,true);assert.equal((await as(a,"select use_quota('chat',1) q")).rows[0].q,false);
   await as(a,"select delete_my_data()");assert.equal((await q("select 1 from recipe_ratings where user_id=$1",[a])).length,0);
+});
+
+test("008/009: kept answers, error reports, why, rating reminders and the owner's page", async () => {
+  const L=fs.readdirSync(new URL("migrations/",R)).sort().map(f=>"migrations/"+f);
+  const{db,U:[a,b],as}=await mk(["schema.sql",...L,L.at(-1)]);const q=async(s,p)=>(await db.query(s,p)).rows;
+  await assert.rejects(as(a,"select * from chat_answers"));
+  // errors: a guest may report, the same problem is one line with a counter, nobody can read them, and it cannot be flooded
+  const guest=async sql=>{await db.exec("set request.uid='';set role anon");try{return await db.query(sql)}finally{await db.exec("reset role")}};
+  await guest("select report_error('boom','js/chat.js:3','chat','1.1.0','Chrome')");await as(a,"select report_error('boom','js/chat.js:3','home','1.1.0','Safari')");
+  let e=await q("select * from app_errors");assert.equal(e.length,1);assert.equal(e[0].n,2);assert.equal(e[0].page,"home");await assert.rejects(guest("select * from app_errors"));await assert.rejects(as(a,"select * from app_errors"));
+  await guest("select count(report_error('x'||i)) from generate_series(1,400) i");assert.equal((await q("select 1 from app_errors")).length,300);
+  // why: only on my own vote, only that column
+  const id=(await as(a,"insert into answer_feedback(question,answer,engine,vote) values('q','a','model',-1) returning id")).rows[0].id;
+  await as(a,"update answer_feedback set why='wrong' where id=$1",[id]);await as(b,"update answer_feedback set why='long' where id=$1",[id]);assert.equal((await q("select why from answer_feedback"))[0].why,"wrong");
+  await assert.rejects(as(a,"update answer_feedback set vote=1 where id=$1",[id]));await assert.rejects(as(a,"update answer_feedback set why='other' where id=$1",[id]));
+  // reminders: one per person, sent when due, one a day, not after rating, not when muted, not at night
+  const cairo=async t=>(await q("select to_char(polite_time($1::timestamptz) at time zone 'Africa/Cairo','DD HH24:MI') t",[t]))[0].t;
+  assert.equal(await cairo("2026-12-23T12:00:00Z"),"23 14:00");assert.equal(await cairo("2026-12-23T21:30:00Z"),"24 10:00");assert.equal(await cairo("2026-12-23T02:00:00Z"),"23 10:00");
+  const due=()=>db.exec("update rate_reminders set due_at=now()-interval '1 minute'"),run=async()=>(await q("select send_due_reminders() n"))[0].n;
+  await as(a,"select remind_rating('r1','تركي',30)");await as(a,"select remind_rating('r2','لاتيه',30)");assert.equal((await q("select recipe from rate_reminders")).map(x=>x.recipe).join(),"r2");assert.equal(await run(),0);
+  await due();assert.equal(await run(),1);const n=(await as(a,"select kind,body from notifications")).rows;assert.deepEqual(n,[{kind:"rate",body:"لاتيه"}]);
+  await as(a,"select remind_rating('r3','x',30)");await due();assert.equal(await run(),0);
+  await as(b,"select remind_rating('r1','x',30)");await as(b,"select cancel_reminder('r1')");assert.equal((await q("select 1 from rate_reminders")).length,0);
+  await as(b,"insert into notification_prefs(muted) values('{rate}')");await as(b,"select remind_rating('r1','x',30)");await due();await run();assert.equal((await as(b,"select 1 from notifications")).rows.length,0);
+  await assert.rejects(as(a,"select send_due_reminders()"));await assert.rejects(guest("select remind_rating('r','x',30)"));
+  // the owner's page: empty for everybody else
+  assert.equal((await as(a,"select owner_report() r")).rows[0].r,null);await assert.rejects(as(a,"insert into app_owners values($1)",[a]));await db.query("insert into app_owners values($1)",[a]);
+  const r=(await as(a,"select owner_report() r")).rows[0].r;assert.equal(r.errors.length,30);assert.deepEqual(r.votes,{up:0,down:1});assert.equal(r.down[0].why,"wrong");assert.equal(r.people,2);assert.equal((await as(b,"select owner_report() r")).rows[0].r,null);
+  await as(a,"select delete_my_data()");assert.equal((await q("select 1 from answer_feedback")).length,0);
 });
