@@ -27,7 +27,7 @@ ${last ? `<section class="sec"><h2>آخر خلطة ليك</h2><div class="list">
 <section class="sec duo"><a class="card" href="#chat">${ic("talk")}<h3>اسأل حدوتة</h3><p class="mute">اسأله عن أي حاجة، أو قوله نفسك في إيه وهو يظبطهالك.</p></a><a class="card" href="#guide">${ic("book")}<h3>دليل القهوة</h3><p class="mute">${KB.filter(k => k.sec).length} موضوع عن قهوة مصر والعالم العربي: وصفات وماركات وأماكن.</p></a></section>
 <section class="sec"><h2>${T.site.how.title}</h2><ol class="steps3">${T.site.how.steps.map(x => `<li><div><h3>${x.title}</h3><p class="mute">${x.text}</p></div></li>`).join("")}</ol></section>
 <section class="sec band"><p class="count"><b>${BEANS.length}</b> نوع بن من <b>${c}</b> بلد، و<b>${DRINKS.length}</b> مشروب، و<b>${FLAVORS.length}</b> نكهة.</p><a class="btn" href="#shop">اتفرج على أنواع البن</a></section>
-<footer>${T.site.footer.tagline} ${T.site.footer.privacy}<br>${f(T.site.footer.rights, { year: 2026, brand: "حدوتة" })}</footer>`;
+<footer>${T.site.footer.tagline} <a href="#privacy">الخصوصية</a><br>${f(T.site.footer.rights, { year: 2026, brand: "حدوتة" })}</footer>`;
 };
 V.favorites = () => {
   const u = me();

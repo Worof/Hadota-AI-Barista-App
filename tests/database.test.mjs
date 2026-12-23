@@ -108,3 +108,37 @@ test("008/009: kept answers, error reports, why, rating reminders and the owner'
   const r=(await as(a,"select owner_report() r")).rows[0].r;assert.equal(r.errors.length,30);assert.deepEqual(r.votes,{up:0,down:1});assert.equal(r.down[0].why,"wrong");assert.equal(r.people,2);assert.equal((await as(b,"select owner_report() r")).rows[0].r,null);
   await as(a,"select delete_my_data()");assert.equal((await q("select 1 from answer_feedback")).length,0);
 });
+
+test("010: block, report, limits, people with your taste, delete my account", async () => {
+  const L=fs.readdirSync(new URL("migrations/",R)).sort().map(f=>"migrations/"+f);
+  const{db,U:[a,b],as}=await mk(["schema.sql",...L,L.at(-1)]);const q=async(s,p)=>(await db.query(s,p)).rows;
+  const id=i=>{const c="0123456789abcdef"[i];return c.repeat(8)+"-"+[4,4,4].map(()=>c.repeat(4)).join("-")+"-"+c.repeat(12)};const add=async i=>{await db.query("insert into auth.users(id,email) values($1,'u@x.co')",[id(i)]);return id(i)};
+  const[c,d,o]=[await add(3),await add(4),await add(5)];await db.query("insert into app_owners values($1)",[o]);const sees=async u=>(await as(u,"select body from posts order by created_at")).rows.map(r=>r.body);
+  // block: not seen, not notified, and the other side is untouched
+  const p=(await as(a,"insert into posts(body,hidden) values('أ',true) returning id,hidden")).rows[0];assert.equal(p.hidden,false);const pb=(await as(b,"insert into posts(body) values('ب') returning id")).rows[0].id;
+  await as(a,"insert into blocks(blocked) values($1)",[b]);assert.deepEqual(await sees(a),["أ"]);assert.deepEqual(await sees(b),["أ","ب"]);await assert.rejects(as(a,"insert into blocks(blocked) values($1)",[a]));
+  await as(b,"insert into post_likes(post_id) values($1)",[p.id]);await as(b,"insert into post_comments(post_id,body) values($1,'x')",[p.id]);assert.equal((await as(a,"select 1 from notifications")).rows.length,0);assert.equal((await as(a,"select 1 from post_comments")).rows.length,0);
+  await as(c,"insert into post_likes(post_id) values($1)",[p.id]);assert.equal((await as(a,"select 1 from notifications")).rows.length,1);assert.equal((await as(b,"select 1 from blocks")).rows.length,0);await as(a,"delete from blocks");assert.equal((await sees(a)).length,2);
+  // report: once per person, not my own, three people hide it, the owner decides
+  const rep=async(u,k,t,w="abuse")=>(await as(u,"select report_content($1,$2,$3) r",[k,String(t),w])).rows[0].r;
+  assert.equal(await rep(b,"post",pb),false);assert.equal(await rep(a,"post","nope"),false);await assert.rejects(rep(a,"post",pb,"because"));await rep(a,"post",pb);await rep(a,"post",pb);await rep(c,"post",pb);assert.deepEqual(await sees(d),["أ","ب"]);
+  await rep(d,"post",pb,"spam");assert.deepEqual(await sees(d),["أ"]);assert.deepEqual(await sees(b),["أ","ب"]);await assert.rejects(as(a,"select * from reports"));
+  assert.equal((await as(a,"select owner_report() r")).rows[0].r,null);let r=(await as(o,"select owner_report() r")).rows[0].r.reports;assert.equal(r.length,1);assert.equal(r[0].n,3);assert.deepEqual(r[0].reasons.sort(),["abuse","spam"]);
+  await assert.rejects(as(a,"select owner_moderate('post',$1,true)",[pb]));await as(o,"select owner_moderate('post',$1,false)",[pb]);assert.equal((await sees(d)).length,2);await rep(o,"post",pb);assert.equal((await sees(d)).length,2);
+  const cm=(await as(b,"insert into post_comments(post_id,body) values($1,'سيء') returning id",[pb])).rows[0].id;await rep(a,"comment",cm);await as(o,"select owner_moderate('comment',$1,true)",[String(cm)]);assert.equal((await q("select 1 from post_comments where id=$1",[cm])).length,0);
+  // a private table's message cannot be reported (or found) from outside
+  const t=(await as(a,"insert into tables(host,title,capacity) values($1,'tt',4) returning id",[a])).rows[0].id,m=(await as(a,"insert into messages(table_id,user_id,body) values($1,$2,'سر') returning id",[t,a])).rows[0].id;assert.equal(await rep(b,"message",m),false);
+  await db.query("insert into table_members values($1,$2)",[t,d]);assert.equal((await as(d,"select 1 from messages")).rows.length,1);await as(d,"insert into blocks(blocked) values($1)",[a]);assert.equal((await as(d,"select 1 from messages")).rows.length,0);await as(d,"delete from blocks");
+  // the removed photo may be deleted by the owner, and nothing else
+  await db.query("insert into storage.objects(bucket_id,name) values('media',$1),('media',$2)",[b+"/bad.jpg",b+"/ok.jpg"]);const pm=(await as(b,"insert into posts(media_path,media_type) values($1,'image') returning id",[b+"/bad.jpg"])).rows[0].id;
+  assert.equal((await as(o,"select owner_moderate('post',$1,true) r",[pm])).rows[0].r.media,b+"/bad.jpg");await as(o,"delete from storage.objects");assert.deepEqual((await q("select name from storage.objects")).map(x=>x.name),[b+"/ok.jpg"]);
+  // flooding
+  for(let i=0;i<5;i++)await as(c,"insert into posts(body) values('x')");await assert.rejects(as(c,"insert into posts(body) values('x')"),/rate limit/);
+  // people with my taste: nobody's name, nothing until 10 people rate, 3 people for a drink, near ones only, not what I already rated
+  const v=k=>"{"+Array.from({length:12},(_,i)=>i===k?1:0.1).join(",")+"}",rate=(u,n,k,drink,w=1)=>as(u,"insert into recipe_ratings(recipe,drink,x,reward) values($1,$2,$3,$4)",[n,drink,v(k),w]);
+  for(const[i,x]of["1","2","3"].entries())await rate(a,x,0,i?"turkish":"moka");const near=[];for(let i=6;i<12;i++)near.push(await add(i));for(const u of near.slice(0,5))for(const x of["1","2","3"])await rate(u,x,0,x==="1"?"cortado":"turkish");
+  assert.equal((await as(a,"select * from people_like_me()")).rows.length,0);for(const u of[near[5],b,c,d,await add(12),await add(13),await add(14),await add(15)])for(const x of["1","2","3"])await rate(u,x,7,"mocha");
+  let l=(await as(a,"select * from people_like_me()")).rows;assert.equal(l[0].drink,"cortado");assert.equal(l[0].n,5);assert.ok(!l.some(x=>x.drink==="turkish"));assert.equal((await as(o,"select * from people_like_me()")).rows.length,0);
+  // the account goes with everything in it
+  await as(b,"select delete_my_account()");for(const[t2,k]of[["profiles","id"],["posts","author"],["recipe_ratings","user_id"],["blocks","user_id"]])assert.equal((await q(`select 1 from ${t2} where ${k}=$1`,[b])).length,0,t2);assert.ok((await q("select 1 from profiles")).length>5);
+});

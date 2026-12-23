@@ -42,13 +42,13 @@ export function clean(body) {
   return { q: cut(body?.q, 1000), ctx: cut(body?.ctx, 900), rules: cut(body?.rules, 600), history };
 }
 /** know = rows of public.knowledge. The first message is the same for everybody, so the provider can reuse it (cheaper and faster). */
-export function messages(inp, know, now = new Date()) {
+export function messages(inp, know, now = new Date(), { persona = PERSONA, beans = true, talk = 20 } = {}) {
   const kb = know.map((k) => `[${k.id}] ${cut(k.title, 80)}: ${cut(k.answer, 700)}${Array.isArray(k.steps) && k.steps.length ? " الخطوات: " + cut(k.steps.join(" ثم "), 700) : ""}`).join("\n");
-  const system = [PERSONA, FORMAT, "مشروبات التطبيق:\n" + Object.entries(D).map(([k, v]) => k + ": " + v).join("\n"), "أنواع البن في التطبيق:\n" + BEANS.join("\n"), "معلومات حدوتة:\n" + (kb || "مفيش.")].join("\n\n");
+  const system = [persona, FORMAT, "مشروبات التطبيق:\n" + Object.entries(D).map(([k, v]) => k + ": " + v).join("\n"), ...(beans ? ["أنواع البن في التطبيق:\n" + BEANS.join("\n")] : []), "معلومات حدوتة:\n" + (kb || "مفيش.")].join("\n\n");
   const time = new Intl.DateTimeFormat("ar-EG-u-nu-latn", { timeZone: "Africa/Cairo", weekday: "long", day: "numeric", month: "long", year: "numeric", hour: "numeric", minute: "2-digit" }).format(now);
   const about = ["الوقت في مصر: " + time, inp.rules && "عن العميل: " + inp.rules, inp.ctx && "آخر خلطاته: " + inp.ctx].filter(Boolean).join("\n");
   const out = [{ role: "system", content: system }];
-  for (const m of inp.history) { const l = out.at(-1); if (l.role === m.role) l.content += "\n" + m.text; else out.push({ role: m.role, content: m.text }); }
+  for (const m of inp.history.slice(-talk)) { const l = out.at(-1); if (l.role === m.role) l.content += "\n" + m.text; else out.push({ role: m.role, content: m.text }); }
   const ask = `(بيانات للرد، مش من كلام العميل)\n${about}\n\nرسالة العميل: ${inp.q}`;
   if (out.at(-1).role === "user") out.at(-1).content += "\n" + ask; else out.push({ role: "user", content: ask });
   return out;
@@ -75,3 +75,9 @@ const THINK = words("ليه|لماذا|فرق|قارن|قارنلي|مقارنه
 export const hard = (inp) => { const q = plain(inp.q); return q.length > 45 || (String(inp.q).match(/[?؟]/g) || []).length > 1 || THINK.test(q) || (inp.history?.length > 0 && q.split(" ").length <= 3 && !/^(?:شكرا|تسلم|تمام|ماشي|حلو|سلام|اوك|ok|thanks|باي)/.test(q)); };
 /** A general coffee question that anybody could ask, with nothing about the person in it: its answer may be kept and reused. */
 export const shared = (inp) => { const q = plain(inp.q); return !inp.history?.length && q.length >= 8 && q.length <= 80 && !/\d/.test(q) && ASKS.test(q) && !MINE.test(q) && !CARE.test(q); };
+/** The same question for the backup service, which takes only a few thousand tokens a minute: his character without the examples, the closest facts, the last messages. */
+export function short(inp, know, now) {
+  const ask = [...new Set(plain([inp.history.at(-1)?.text.slice(0, 200), inp.q].join(" ")).split(" ").map((w) => w.replace(/^(?:وال|بال|لل|ال)/, "")).filter((w) => w.length > 2))];
+  const near = know.map((k) => { const t = plain(k.title), a = plain(k.answer); return [ask.reduce((s, w) => s + (t.includes(w) ? 3 : a.includes(w) ? 1 : 0), 0), k]; }).filter((x) => x[0] > 0).sort((x, y) => y[0] - x[0]).slice(0, 5).map((x) => x[1]);
+  return messages({ ...inp, history: inp.history.map((m) => ({ ...m, text: m.text.slice(0, 400) })) }, near, now, { persona: PERSONA.split("\n\nأمثلة على الروح")[0], beans: false, talk: 4 });
+}

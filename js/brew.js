@@ -45,7 +45,7 @@ V.brew = () => {
   return split(
     `${backTo("#recipe/" + rid(e), "الوصفة")}<div class="brew"><p class="mute">${esc(recipeTitle(e))}</p><div class="qtop"><div class="bar" role="progressbar" aria-label="الخطوات" aria-valuemin="1" aria-valuemax="${steps.length}" aria-valuenow="${BR.i + 1}"><i style="width:${((BR.i + 1) / steps.length) * 100}%"></i></div><span class="mute">${BR.i + 1} من ${steps.length}</span></div>
 <h2 id="qh" tabindex="-1" class="bstep">${esc(s.t)}</h2>${wait}
-<div class="acts">${BR.i ? `<button class="btn alt" data-a="bback">اللي قبلها</button>` : ""}${last ? `<button class="btn" data-a="bdone">${ic("check")}خلصت</button>` : `<button class="btn" data-a="bnext">الخطوة اللي بعدها</button>`}</div></div>`,
+<div class="acts">${BR.i ? `<button class="btn alt" data-a="bback">اللي قبلها</button>` : ""}${last ? `<button class="btn" data-a="bdone">${ic("check")}خلصت</button>` : `<button class="btn" data-a="bnext">الخطوة اللي بعدها</button>`}</div>${plug("brew")}</div>`,
     stage("", BR.i ? "" : "أنا معاك خطوة بخطوة"),
   );
 };

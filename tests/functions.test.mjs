@@ -66,3 +66,13 @@ test("a coffee bag: only a real picture goes out, only known fields come back", 
   assert.deepEqual(bag.parse('{"found":false,"name":"x"}'), { found: false }); assert.deepEqual(bag.parse('{"found":true}'), { found: false }); assert.equal(bag.parse("sorry"), null);
   assert.equal(bag.messages("data:image/png;base64,AA")[1].content[1].image_url.url, "data:image/png;base64,AA");
 });
+
+test("the backup service: asked only when the first gave nothing, with a shorter question", async () => {
+  const { backup } = await import("../supabase/functions/_shared/llm.js"), { short } = await import("../supabase/functions/ask-hadota/core.js"), asked = [];
+  const make = (name, value) => ({ models: [name], light: "", ask: async (m, r, o) => { asked.push([name, m, o]); return { model: value && name, value, why: value ? "" : name + " 503" }; } });
+  let ai = backup(make("a", "hi"), make("b", "yo")); assert.equal((await ai.ask("long", 0, { best: true, spare: () => "short" })).value, "hi"); assert.equal(asked.length, 1); assert.equal(asked[0][2].spare, undefined);
+  ai = backup(make("a", null), make("b", "yo")); const r = await ai.ask("long", 0, { spare: () => "short" }); assert.equal(r.value, "yo"); assert.equal(r.why, "a 503"); assert.equal(asked.at(-1)[1], "short"); assert.deepEqual(ai.models, ["a"]);
+  assert.equal((await ai.ask("photo", 0, {})).value, null); assert.equal(asked.at(-1)[0], "a"); const one = make("a"); assert.equal(backup(one, null), one); assert.equal(backup(null, null), null);
+  const know = Array.from({ length: 60 }, (_, i) => ({ id: "k" + i, title: i === 7 ? "كنكة القهوة التركي" : "موضوع " + i, answer: "كلام ".repeat(120) })), inp = clean({ q: "انضف الكنكة ازاي؟", history: Array.from({ length: 12 }, (_, i) => ({ role: i % 2 ? "assistant" : "user", text: "كلام طويل ".repeat(100) })) });
+  const m = short(inp, know), all = m.map((x) => x.content).join(""); assert.ok(m[0].content.includes("[k7]")); assert.ok(!m[0].content.includes("[k9]")); assert.ok(all.length < 13000, String(all.length)); assert.ok(m.length <= 6); assert.match(m.at(-1).content, /الكنكة ازاي/);
+});

@@ -43,3 +43,14 @@ export function provider({ key, url, models, go = fetch, log = console.error }) 
     return { model: got.model, value: got.value?.value, usage: got.value?.usage, why: got.why };
   } };
 }
+
+/** Two services as one. The second is asked only when the first gave nothing, and only with `spare()`: a shorter set of messages, because free services take less at a time.
+ *  A question without `spare` (a photo) stays with the first. */
+export function backup(first, second) {
+  if (!first || !second) return first;
+  return { ...first, async ask(messages, read, { spare, ...o } = {}) {
+    const got = await first.ask(messages, read, spare ? { total: 22000, ...o } : o); if (got.value || !spare) return got;
+    const more = await second.ask(spare(), read, { max: 1500, rounds: 1, total: 15000 });
+    return { ...more, why: [got.why, more.why].filter(Boolean).join(" | ") };
+  } };
+}

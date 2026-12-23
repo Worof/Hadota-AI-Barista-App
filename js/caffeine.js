@@ -30,7 +30,7 @@ const isLate = (h = new Date().getHours()) => h >= 18 || h < 4;
 function addCup(name, mg) {
   const u = me();
   if (!u) return;
-  u.cups = [...(u.cups || []).filter(c => c.at > Date.now() - 30 * 864e5), { id: uid2(), at: Date.now(), name, mg }].slice(-300);
+  u.cups = [...(u.cups || []).filter(c => c.at > Date.now() - 62 * 864e5), { id: uid2(), at: Date.now(), name, mg }].slice(-300);
   sv();
   const s = cafSum(cupsOn());
   toast(

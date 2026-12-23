@@ -56,6 +56,9 @@ const PARENT = {
   caffeine: "",
   shelf: "",
   owner: "",
+  r: "",
+  story: "",
+  privacy: "",
 };
 /* ---- render: routing, say-once, subscriptions ---- */
 function render() {

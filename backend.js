@@ -91,6 +91,18 @@ if(ok){
   /* a photo of a coffee bag -> what is written on it. The picture is not kept. */
   async readBag(image){const{data,error}=await c.functions.invoke("read-bag",{body:{image}});return error||!data?{found:false,reason:"unreachable"}:data},
   async ownerReport(){const{data,error}=await c.rpc("owner_report");if(error)throw error;return data},
+  /* 010: what people report, whom I do not want to see, drinks people with my taste liked, and leaving for good */
+  async report(kind,target,reason){const{data,error}=await c.rpc("report_content",{kind,target:String(target),reason});if(error)throw error;return data===true},
+  async blocks(){const{data,error}=await c.from("blocks").select("blocked,profiles!blocks_blocked_fkey(name)").order("created_at",{ascending:false});if(error)throw error;return data.map(b=>({id:b.blocked,name:(b.profiles&&b.profiles.name)||"؟"}))},
+  async block(id){chk(await c.from("blocks").upsert({user_id:user.id,blocked:id},{ignoreDuplicates:true}))},
+  async unblock(id){chk(await c.from("blocks").delete().eq("user_id",user.id).eq("blocked",id))},
+  async moderate(kind,target,remove){const{data,error}=await c.rpc("owner_moderate",{kind,target:String(target),remove});if(error)throw error;
+   if(data&&data.media){const r=await c.storage.from(data.private?"media-private":"media").remove([data.media]);if(r.error||!(r.data||[]).length)console.error("Hadota: the post was removed but its file was not:",data.media,r.error||"no permission")}},
+  async peopleLikeMe(){const{data,error}=await c.rpc("people_like_me");if(error)throw error;return data||[]},
+  /* the photos first, because nobody can delete them once the account is gone */
+  async deleteAccount(){if(!user)throw new Error("no-account");clearTimeout(qt);q.length=0;const{data,error}=await c.from("posts").select("media_path,table_id").eq("author",user.id).not("media_path","is",null).limit(1000);if(error)throw error;
+   for(const b of["media","media-private"]){const l=data.filter(p=>!!p.table_id===(b==="media-private")).map(p=>p.media_path);if(l.length)chk(await c.storage.from(b).remove(l))}
+   chk(await c.rpc("delete_my_account"));user=null;await c.auth.signOut({scope:"local"}).catch(()=>{})},
   async answerScores(){const{data,error}=await c.rpc("answer_scores");if(error)throw error;return Object.fromEntries((data||[]).map(r=>[r.kb_id,Number(r.bias)]))},
   /* answers edited in the Table Editor reach the app without publishing it again */
   async knowledge(){const{data,error}=await c.from("knowledge").select("id,expert,section,title,keywords,questions,answer,steps").eq("active",true).limit(500);if(error)throw error;return data}}
@@ -142,6 +154,6 @@ const B={get kind(){return pick().kind},get needsEmail(){return pick().needsEmai
 ["signUp","signIn","signOut","loadData","saveData","deleteData","watchTables","watchMessages","create","request","cancelRequest","vote","leave","remove","say","watchFeed","post","like","unlike","comment","watchComments","deletePost","myActivity"].forEach(m=>{B[m]=(...a)=>pick()[m](...a)});
 B.init=async()=>{const p=pick(),a=await p.init();return a||(p===PV?LC.init():null)};
 /* only a real server can do these; the app checks that the method exists before using it */
-if(SB)["topics","ask",...(CFG.liveVoice?["voice"]:[]),"track","sendFeedback","watchAlerts","readAlerts","mutedAlerts","muteAlerts","pushKey","savePush","testPush","dropPush","rateRecipe","tastePrior","voteAnswer","sayWhy","remind","cancelReminder","readBag","ownerReport","answerScores","knowledge"].forEach(m=>{B[m]=(...a)=>SB[m](...a)});
+if(SB)["topics","ask",...(CFG.liveVoice?["voice"]:[]),"track","sendFeedback","watchAlerts","readAlerts","mutedAlerts","muteAlerts","pushKey","savePush","testPush","dropPush","rateRecipe","tastePrior","voteAnswer","sayWhy","remind","cancelReminder","readBag","ownerReport","report","blocks","block","unblock","moderate","peopleLikeMe","deleteAccount","answerScores","knowledge"].forEach(m=>{B[m]=(...a)=>SB[m](...a)});
 return B;
 })();

@@ -11,11 +11,11 @@ on("auth", () => {
       })
       .catch(() => {});
 });
-PLUG.more.push(() => (OWN ? ["#owner", "chart", "لوحة صاحب التطبيق", OWN.errors.length] : null));
+PLUG.more.push(() => (OWN ? ["#owner", "chart", "لوحة صاحب التطبيق", OWN.errors.length + (OWN.reports || []).length] : null));
 V.owner = () => {
   if (!OWN) return `<div class="card empty"><h3>الصفحة دي لصاحب التطبيق بس</h3><a class="btn" href="#home">الرئيسية</a></div>`;
   const n = (v, l) => `<div><b>${v}</b>${l}</div>`;
   return `${backTo("#more", "القايمة")}${head("لوحة صاحب التطبيق")}<div class="stats">${n(OWN.people, "حساب")}${n(OWN.chats, "سؤال في أسبوع")}${n(OWN.ratings.n, "تقييم")}${n(`${OWN.votes.up} / ${OWN.votes.down}`, "عجبه / معجبوش")}</div>
-<div class="split even"><section><h3>أعطال عند الناس</h3>${OWN.errors.length ? OWN.errors.map(e => `<div class="note" data-raw><small>${tstr(e.last_at)}، ${e.n} مرة، نسخة ${esc(e.version)}</small><p dir="ltr"><b>${esc(e.message)}</b></p><p class="mute" dir="ltr">${esc(e.place)} · ${esc(e.page)} · ${esc(e.browser)}</p></div>`).join("") : `<p class="mute">مفيش أعطال.</p>`}</section>
+${reportsHTML(OWN.reports)}<div class="split even"><section><h3>أعطال عند الناس</h3>${OWN.errors.length ? OWN.errors.map(e => `<div class="note" data-raw><small>${tstr(e.last_at)}، ${e.n} مرة، نسخة ${esc(e.version)}</small><p dir="ltr"><b>${esc(e.message)}</b></p><p class="mute" dir="ltr">${esc(e.place)} · ${esc(e.page)} · ${esc(e.browser)}</p></div>`).join("") : `<p class="mute">مفيش أعطال.</p>`}</section>
 <section><h3>ردود معجبتش الناس</h3>${OWN.down.length ? OWN.down.map(d => `<div class="note" data-raw><small>${tstr(d.at)}${d.why ? `، ${WHYS[d.why]}` : ""}</small><p><b>${esc(d.q)}</b></p><p class="mute">${esc(d.a)}</p></div>`).join("") : `<p class="mute">لسه مفيش.</p>`}</section></div>`;
 };

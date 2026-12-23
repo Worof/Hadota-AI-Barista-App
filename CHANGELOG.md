@@ -3,6 +3,20 @@
 One entry for each version people get. The number is in `package.json` and `js/errors.js` (a test keeps them the same).
 Third number = fixes, second = something new, first = something old stops working.
 
+## 1.2.0 (December 2026)
+**New**
+- Hadota fixes the cup, not only the blend: "bitter" or "sour" changes the grind, the time or the amount for that person's own brewing tool, one thing at a time, and remembers what worked.
+- Hands-free brewing: "اللي بعدها", "ابدأ الوقت", "وقّف" (where the browser can listen).
+- A recipe can be sent as a link and as a picture. The link has no name in it.
+- The coffee story of a month, with a picture to share.
+- "People with your taste liked": drinks only, and only after enough people have rated.
+- Report and block in El Hakawateya. Three reports from three people hide something until the owner decides.
+- A privacy page, and "delete my account".
+
+**Inside**
+- Limits on posts, comments, messages and tables per minute.
+- The chat can have a second AI service as a backup (`LLM2_KEY`, `LLM2_URL`, `LLM2_MODELS`). Off until the three are set.
+
 ## 1.1.1 (December 2026)
 - Hadota says "الوقت خلص!" when the brewing timer ends, and "اللي بعدها." after the first step.
 

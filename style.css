@@ -278,3 +278,11 @@ details summary{cursor:pointer;font-weight:600;font-size:1.1rem;min-height:30px}
 .shr{flex-wrap:wrap}.rrow.shr>span:first-child{flex:1 0 11rem}.shr select{flex:0 1 12rem;width:auto}.shs{margin-top:var(--s3)}
 .kvs{margin:0 0 var(--s2)}.kvs div{display:flex;gap:var(--s2);padding:.35rem 0;border-bottom:1px solid var(--line)}.kvs dt{color:var(--mute);flex:0 0 8rem}.kvs dd{margin:0;min-width:0;overflow-wrap:anywhere}
 .m .why{margin:var(--s2) 0 0}.testmark{position:fixed;inset-inline-start:.5rem;bottom:calc(var(--tabs) + .5rem);z-index:30;background:var(--olive);color:#fff;border-radius:8px;padding:.1rem .6rem;font-size:.8rem;pointer-events:none}
+
+/* 1.2: tuned brews, listening, the coffee story, reporting */
+.tune ul{margin:0 0 var(--s2);padding-inline-start:1.2rem}.ears{margin-top:var(--s4)}.ears .btn[aria-pressed=true]{border-color:var(--link);color:var(--link)}.ears p{margin-top:var(--s1)}
+.story dl{margin:0}.story dl>div{padding:var(--s2) 0;border-top:1px solid var(--line)}.story dl>div:first-child{border:0;padding-top:0}.story dt{color:var(--mute);font-size:.95rem}.story dd{margin:0;font-weight:600;font-size:1.1rem}
+.quick small{display:block}
+.flag{background:none;border:0;color:var(--mute);min-width:44px;min-height:44px;padding:0;cursor:pointer;display:inline-grid;place-items:center;border-radius:10px;vertical-align:middle}.flag:hover{color:var(--link)}.flag.end{margin-inline-start:auto}.m .flag{min-height:36px}
+.flag svg{stroke-width:3.4}.note .acts{margin-top:var(--s2)}
+#sheet{margin:auto;width:min(92vw,440px);max-height:88vh;overflow:auto;color:var(--ink)}#sheet::backdrop{background:rgba(18,10,5,.6)}#sheet .acts{margin-top:var(--s4)}
