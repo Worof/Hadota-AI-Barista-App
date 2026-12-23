@@ -113,7 +113,7 @@ PLUG.home.push(() => {
   const u = me(),
     k = monthBefore(monthKey(Date.now()));
   if (!u || new Date().getDate() > 7 || u.toldStory === k || !enough(storyOf(u, k))) return "";
-  return `<section class="card rc"><h2>حكايتك مع القهوة في ${monthName(k)}</h2><p class="mute">مشروبك المفضل، وأكتر بن في خلطاتك، وذوقك راح فين.</p><div class="acts"><a class="btn" href="#story/${k}">شوفها</a><button class="txtbtn" data-a="storyseen" data-k="${k}">مش دلوقتي</button></div></section>`;
+  return `<section class="card rc"><h2>حكايتك مع القهوة في ${monthName(k)}</h2><p class="mute">مشروبك المفضل، وأكتر بن في خلطاتك، وذوقك راح فين.</p><div class="acts"><a class="btn" href="#story/${k}">افتح الحكاية</a><button class="txtbtn" data-a="storyseen" data-k="${k}">مش دلوقتي</button></div></section>`;
 });
 PLUG.more.push(() => (me() ? ["#story", "book", "حكاية الشهر"] : null));
 Object.assign(ACT, {

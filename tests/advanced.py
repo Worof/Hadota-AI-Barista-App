@@ -72,6 +72,9 @@ try:
         f = new("سارة", "f"); f.evaluate("startOrder({ans:{serve:'hot',drink:'french-press'}},true);learnFrom('',['too-bitter'],S.e);0"); t = ""; code = link.split("#")[1]
         for h in ("#recipe/x", "#story", "#privacy", "#" + code): f.evaluate(f"location.hash='{h}'.replace('/x','/'+rid(S.e))"); f.wait_for_timeout(200); t += "\n" + f.inner_text("#view")
         f.evaluate("location.hash='#brew/'+rid(S.e)"); f.wait_for_timeout(200); t += f.inner_text("#view"); open("/tmp/fem.txt", "w").write(t); left = [w for w in ("دوس ", "قول ", "ماتكتبش ", "بتروحي لنفس", "اطلب من صاحبك", "جرّبها زي", "عايز ", "انت ") if w in t]; chk("a woman is spoken to as a woman", not left, str(left))
+        f.evaluate("me().shelf={'brazil-santos':'medium'};Backend.deleteAccount=async()=>{};ACCT={id:'U',name:'سارة'};0"); btn = ""
+        for h in ("#home", "#account", "#more", "#shelf", "#privacy", "#guide", "#shop", "#brew/x", "#recipe/x", "#" + code): f.evaluate(f"location.hash='{h}'.replace('/x','/'+rid(S.e))"); f.wait_for_timeout(200); btn += "\n" + f.evaluate("[...document.querySelectorAll('#view button,#view a.btn')].map(b=>b.textContent+' '+(b.ariaLabel||'')).join('\\n')")
+        ladies = [w for w in ("امسحي", "ضيفي", "اسمعيني", "ابعتي", "اعملي خلطة", "ظبّطيها", "دوسي", "قيّمي", "جرّبي", "غيّري") if w in btn]; chk("but her buttons are her words to him, and he is a man", not ladies and "امسح حسابي" in btn and "ابعت رأيي" in btn and "اسمعني" in btn, str(ladies)); f.evaluate("ACCT=null;0")
         wide = []
         for w in (320, 390, 768, 1280):
             z = new(w=w); z.evaluate("startOrder({ans:{serve:'hot',drink:'french-press'}},true);learnFrom('',['too-bitter'],S.e);addCup('x',50);0")

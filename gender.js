@@ -17,4 +17,6 @@ const P=[["يا باشا","يا ست الكل"],["وانت ماشي","وانتي
  "اختار إنت يا حدوتة","ناس بتشرب","الوش عايز","عايز ينضم","سيبها عليك","حدوتة سجّل","مش عايز حد","ابعتلي إشعار","لايك"].map(x=>Array.isArray(x)?x:[x,x]);
 const alt=l=>l.sort((a,b)=>b.length-a.length).join("|"),S="ها|هم|ه|ني";
 const PM=new Map(P),R=new RegExp(`${B}(?:(${alt([...PM.keys()])})|([وف]?)(?:(${alt(Object.keys(W))})|(${alt(DO.split(" "))})(${S}|لي)?|(${alt(DO2.split(" "))})(${S})|((?:[به]?ت|ما ?ت)(?:${alt(YOU.split(" "))}))(${S})?|(${alt(DID.split(" "))})(${S})?))${E}`,"g");
-return t=>String(t).replace(R,(m,p,w,x,a,as,b,bs,y,ys,d,ds)=>p?PM.get(p):x?(w||"")+W[x]:a?w+a+"ي"+(as||""):b?w+b+"ي"+bs:y?w+y+"ي"+(ys||""):w+d+"ي"+(ds||""))})();
+const one=t=>t.replace(R,(m,p,w,x,a,as,b,bs,y,ys,d,ds)=>p?PM.get(p):x?(w||"")+W[x]:a?w+a+"ي"+(as||""):b?w+b+"ي"+bs:y?w+y+"ي"+(ys||""):w+d+"ي"+(ds||""));
+/* «...» is a button's name or something she says to him, so it stays as it is */
+return t=>String(t).split(/(«[^»]*»)/).map((x,i)=>i%2?x:one(x)).join("")})();

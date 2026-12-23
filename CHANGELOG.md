@@ -3,6 +3,9 @@
 One entry for each version people get. The number is in `package.json` and `js/errors.js` (a test keeps them the same).
 Third number = fixes, second = something new, first = something old stops working.
 
+## 1.2.1 (December 2026)
+- Buttons are the person talking to Hadota, so they no longer turn feminine for a woman ("امسح حسابي", not "امسحي حسابي"). What he says to her still does.
+
 ## 1.2.0 (December 2026)
 **New**
 - Hadota fixes the cup, not only the blend: "bitter" or "sour" changes the grind, the time or the amount for that person's own brewing tool, one thing at a time, and remembers what worked.

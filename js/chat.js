@@ -162,7 +162,7 @@ V.chat = () => {
   return split(
     `${head("اسأل حدوتة", "", `<a class="btn alt sm" href="#guide">${ic("book")}دليل القهوة</a>`)}<div class="say sm-only">${FACE}<div><p>اسألني في أي حاجة عن القهوة${me() ? " يا " + nm() : ""}، أو قولّي نفسك في إيه.</p></div></div>
 ${CH.length ? `<div class="chat" id="chl" role="log" aria-live="polite">${CH.map(bubble).join("")}${WAIT ? `<div class="m dots" aria-label="حدوتة بيفكر"><i></i><i></i><i></i></div>` : ""}</div>${WAIT ? "" : chips(l && l.chips)}` : chips(ASKS)}
-<div class="crow"><textarea id="ci" rows="1" maxlength="1000" placeholder="اكتب سؤالك أو طلبك" aria-label="سؤالك"></textarea><button class="btn alt" data-a="mic" aria-label="اتكلم بدل ما تكتب">${ic("mic")}</button><button class="btn" data-a="send" id="sb" ${WAIT ? "disabled" : ""}>ابعت</button></div>${!Backend.ask ? "" : ACCT ? `<p class="mute fine">كلامك هنا بيتبعت من غير اسمك لذكاء جوجل عشان نرد عليك. ماتكتبش بيانات خاصة.</p>` : `<p class="mute fine">حدوتة دلوقتي بيجاوب من معلوماته بس. <a href="#account">سجّل دخول</a> عشان يفهم أي كلام ويرد عليك أذكى.</p>`}`,
+<div class="crow"><textarea id="ci" rows="1" maxlength="1000" placeholder="اكتب سؤالك أو طلبك" aria-label="سؤالك"></textarea><button class="btn alt" data-a="mic" aria-label="هسأل بصوتي">${ic("mic")}</button><button class="btn" data-a="send" id="sb" ${WAIT ? "disabled" : ""}>ابعت</button></div>${!Backend.ask ? "" : ACCT ? `<p class="mute fine">كلامك هنا بيتبعت من غير اسمك لذكاء جوجل عشان نرد عليك. ماتكتبش بيانات خاصة.</p>` : `<p class="mute fine">حدوتة دلوقتي بيجاوب من معلوماته بس. <a href="#account">سجّل دخول</a> عشان يفهم أي كلام ويرد عليك أذكى.</p>`}`,
     stage("", CH.length ? "" : "اسألني في أي حاجة عن القهوة"),
   );
 };

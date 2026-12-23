@@ -80,7 +80,7 @@ function hear() {
 }
 PLUG.brew.push(() =>
   HearAPI()
-    ? `<div class="ears"><button class="btn alt" data-a="ears" aria-pressed="${EARS_ON}">${ic("mic")}${EARS_ON ? "سامعك، دوس للإيقاف" : "إيدي مشغولة، اسمعني"}</button><p class="mute">${EARS_ON ? "قول «اللي بعدها» أو «ابدأ الوقت» أو «وقّف» أو «اللي قبلها»." : "وانت بتعمل القهوة قول «اللي بعدها» من غير لمس الشاشة. المتصفح هو اللي بيحوّل صوتك لكلام."}</p></div>`
+    ? `<div class="ears"><button class="btn alt" data-a="ears" aria-pressed="${EARS_ON}">${ic("mic")}${EARS_ON ? "وقّف السماعة" : "إيدي مشغولة، اسمعني"}</button><p class="mute">${EARS_ON ? "سامعك. قول «اللي بعدها» أو «ابدأ الوقت» أو «وقّف» أو «اللي قبلها»." : "وانت بتعمل القهوة قول «اللي بعدها» من غير لمس الشاشة. المتصفح هو اللي بيحوّل صوتك لكلام."}</p></div>`
     : "",
 );
 Object.assign(ACT, {
