@@ -1,6 +1,7 @@
 /* Rating in one tap: a card on the first page for the last cup, stars on every recipe, and a reminder after the coffee. */
 const RATE_FROM = 15 * 6e4,
-  RATE_TO = 4 * 864e5;
+  RATE_TO = 4 * 864e5,
+  SKIP_FOR = 3 * 36e5; // "not made yet" asks again after three hours
 let JUST = null; // the cup rated a moment ago, waiting for "what was wrong / right?"
 const starsHTML = (e, act = "rate") =>
   `<div class="stars" role="group" aria-label="${T.extras.rate}">${[1, 2, 3, 4, 5].map(n => `<button class="star ${n <= (e.rating || 0) ? "on" : ""}" data-a="${act}" data-n="${n}" data-id="${rid(e)}" aria-label="${n} من 5" aria-pressed="${n === e.rating}">${ic("star")}</button>`).join("")}</div>`;
@@ -26,7 +27,15 @@ function rateEntry(e, n) {
 }
 const pendingCup = (now = Date.now()) => {
   const e = ((me() || {}).history || []).slice(-1)[0];
-  return e && e.x && !e.rating && !e.skip && e.reward === undefined && now - e.at > RATE_FROM && now - e.at < RATE_TO ? e : null;
+  return e &&
+    e.x &&
+    !e.rating &&
+    !(e.skip && (e.skip === 1 || now - e.skip < SKIP_FOR)) &&
+    e.reward === undefined &&
+    now - e.at > RATE_FROM &&
+    now - e.at < RATE_TO
+    ? e
+    : null;
 };
 const rateCard = () => {
   if (!me()) return "";
@@ -46,6 +55,8 @@ const drawRate = () => {
   if (el) el.innerHTML = rateCard();
 };
 PLUG.home.push(() => `<div id="rc">${rateCard()}</div>`);
+/* the best moment to offer notifications: there is a cup to be reminded of */
+PLUG.recipe.push(e => (S.e === e && !e.rating ? `<div class="pushask">${askPush()}</div>` : ""));
 const remind = (e, minutes) => {
   if (Backend.remind && ACCT && !e.rating) Backend.remind({ recipe: rid(e), title: recipeTitle(e), minutes }).catch(logErr);
 };
@@ -80,9 +91,9 @@ Object.assign(ACT, {
   qskip(t) {
     const e = findE(t.dataset.id);
     if (!e) return;
-    e.skip = 1;
+    e.skip = Date.now();
     sv();
-    if (Backend.cancelReminder && ACCT) Backend.cancelReminder(rid(e)).catch(logErr);
+    remind(e, SKIP_FOR / 6e4);
     drawRate();
   },
 });

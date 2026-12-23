@@ -95,6 +95,8 @@ if(ok){
   /* reminders planned ahead (011): "peak", "low", "today", one of each */
   async planNudge(what,body,at){if(user)chk(await c.rpc("plan_nudge",{what,body:body.slice(0,160),due:new Date(at).toISOString()}))},
   async cancelNudge(what){if(user)chk(await c.rpc("cancel_nudge",{what}))},
+  async myReminders(){const{data,error}=await c.rpc("my_reminders");if(error)throw error;return data},
+  async announce(txt){const{data,error}=await c.rpc("owner_announce",{txt});if(error)throw error;return data},
   /* guests choose from a link (012). partyInfo and partyPick work without an account; only somebody with the link gets an answer */
   async partyStart(at){const{data,error}=await c.rpc("party_start",{at:at?new Date(at).toISOString():null});if(error)throw error;return data},
   async partyEnd(){chk(await c.rpc("party_end"))},
@@ -165,6 +167,6 @@ const B={get kind(){return pick().kind},get needsEmail(){return pick().needsEmai
 ["signUp","signIn","signOut","loadData","saveData","deleteData","watchTables","watchMessages","create","request","cancelRequest","vote","leave","remove","say","watchFeed","post","like","unlike","comment","watchComments","deletePost","myActivity"].forEach(m=>{B[m]=(...a)=>pick()[m](...a)});
 B.init=async()=>{const p=pick(),a=await p.init();return a||(p===PV?LC.init():null)};
 /* only a real server can do these; the app checks that the method exists before using it */
-if(SB)["topics","ask",...(CFG.liveVoice?["voice"]:[]),"track","sendFeedback","watchAlerts","readAlerts","mutedAlerts","muteAlerts","pushKey","savePush","testPush","dropPush","rateRecipe","tastePrior","voteAnswer","sayWhy","remind","cancelReminder","readBag","readCup","planNudge","cancelNudge","partyStart","partyEnd","watchParty","partyInfo","partyPick","ownerReport","report","blocks","block","unblock","moderate","peopleLikeMe","deleteAccount","answerScores","knowledge"].forEach(m=>{B[m]=(...a)=>SB[m](...a)});
+if(SB)["topics","ask",...(CFG.liveVoice?["voice"]:[]),"track","sendFeedback","watchAlerts","readAlerts","mutedAlerts","muteAlerts","pushKey","savePush","testPush","dropPush","rateRecipe","tastePrior","voteAnswer","sayWhy","remind","cancelReminder","readBag","readCup","planNudge","cancelNudge","myReminders","announce","partyStart","partyEnd","watchParty","partyInfo","partyPick","ownerReport","report","blocks","block","unblock","moderate","peopleLikeMe","deleteAccount","answerScores","knowledge"].forEach(m=>{B[m]=(...a)=>SB[m](...a)});
 return B;
 })();

@@ -33,6 +33,7 @@ async function afterAuth(a) {
       sv();
     }
   } catch (e) {}
+  emit("ready", a);
   render();
 }
 /* ---- actions: a button with data-a="name" runs ACT.name(button) ---- */

@@ -30,7 +30,7 @@ Deno.serve(async (req) => {
     webpush.setVapidDetails(base, k.publicKey, k.privateKey);
     const body = JSON.stringify(message(n, a?.name)); let sent = 0;
     await Promise.all((subs || []).map(async (s) => {
-      try { await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, body, { TTL: 86400 }); sent++; }
+      try { await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, body, { TTL: 86400, urgency: "high" }); sent++; }
       catch (e) { if ([404, 410].includes((e as { statusCode?: number }).statusCode || 0)) await db.from("push_subscriptions").delete().eq("endpoint", s.endpoint); else console.error("push", e); }
     }));
     return json({ sent });

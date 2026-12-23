@@ -1,5 +1,6 @@
 /* Notifications: the list, the bell, and push messages to the phone. */
 const NEWS = [
+  ["2026-12-24T03:00", "الإشعارات بقت أوضح: قهوة النهارده كل يوم الصبح، ومواعيد التذكيرات الجاية مكتوبة في صفحة الإشعارات."],
   ["2026-12-24T02:00", "جديد في قهوة الضيوف: لكل واحد مشروبه، ورابط يختاروا منه بنفسهم، وخطة بالدقيقة عشان كله يجهز سوا."],
   ["2026-12-24T01:00", "جديد: حدوتة بيفتكر اللي تقولهوله، وبيعد البن اللي عندك، وبيرشحلك قهوة كل يوم. وكمان: صوّر قهوتك، وقهوة الضيوف، ودرّب لسانك."],
   ["2026-12-24", "جديد: حدوتة بيظبط الطحنة والوقت لأدواتك انت، وبيسمعك وانت بتعمل القهوة، وتقدر تبعت وصفتك لصاحبك، وتشوف حكايتك مع القهوة كل شهر."],
@@ -16,6 +17,7 @@ const KINDS = [
   ["rate", "فكّرني أقيّم قهوتي"],
   ["beans", "البن بتاعي: أحسن أيامه وقرب يخلص"],
   ["today", "قهوة النهارده"],
+  ["guest", "ضيف اختار قهوته"],
   ["like", "لايك على منشوري"],
   ["comment", "تعليق على منشوري"],
   ["reply", "رد في كلام أنا مشارك فيه"],
@@ -43,19 +45,22 @@ const alertText = a => {
       rate: "قهوتك طلعت إزاي؟ قيّمها بدوسة",
       beans: "البن اللي عندك",
       today: "قهوة النهارده",
+      guest: "ضيف اختار قهوته",
     }[a.kind] || "إشعار جديد"
   );
 };
 const alertHref = a =>
   a.kind === "rate" || a.kind === "today"
     ? "#home"
-    : a.kind === "beans"
-      ? "#shelf"
-      : a.post
-        ? "#post/" + a.post
-        : a.table
-          ? "#table/" + a.table
-          : "#alerts";
+    : a.kind === "guest"
+      ? "#guests"
+      : a.kind === "beans"
+        ? "#shelf"
+        : a.post
+          ? "#post/" + a.post
+          : a.table
+            ? "#table/" + a.table
+            : "#alerts";
 const AIC = {
   like: "heart",
   comment: "talk",
@@ -69,6 +74,7 @@ const AIC = {
   rate: "star",
   beans: "bag",
   today: "hot",
+  guest: "people",
 };
 function bellUI() {
   const n = unread(),
@@ -126,7 +132,10 @@ const alRow = (href, i, h, t, at, isNew) =>
 const alList = () => {
   const l = AL.map(a => ({ at: Date.parse(a.at), h: alRow(alertHref(a), AIC[a.kind] || "bell", alertText(a), a.text, tstr(a.at), !a.read) }))
     .concat(
-      NEWS.map(n => ({ at: Date.parse(n[0]) - 864e5, h: alRow("#home", "star", "جديد في حدوتة", gv(n[1]), dstr(n[0]), n[0] > (SAWNEWS || "")) })),
+      NEWS.slice(0, 3).map(n => ({
+        at: Date.parse(n[0]) - 864e5,
+        h: alRow("#home", "star", "جديد في حدوتة", gv(n[1]), dstr(n[0]), n[0] > (SAWNEWS || "")),
+      })),
     )
     .sort((a, b) => b.at - a.at);
   return (
@@ -154,6 +163,7 @@ function openAlerts() {
         .catch(() => {});
     bellUI();
   }, 1200);
+  loadSoon();
   pushState().then(() => {
     const p = $("#pushb");
     if (p) p.innerHTML = pushHTML();
@@ -194,6 +204,7 @@ async function syncPush() {
     await pushState();
   }
   askUI();
+  emit("push", PUSH);
 }
 /* the invitation on the home and community pages: only to someone signed in who has not answered yet. "Later" hides it for two weeks */
 const askPush = () =>
@@ -203,7 +214,7 @@ const askPush = () =>
   (UI.pushLater || 0) > Date.now() ||
   !((PUSH === "off" && Notification.permission === "default") || PUSH === "install")
     ? ""
-    : `<div class="warn pask">${ic("bell")}<div><b>تحب نقولك لما حد يعلّق أو يعمل لايك؟</b>${PUSH === "install" ? `<p>على الآيفون: دوس مشاركة في المتصفح، واختار «إضافة إلى الشاشة الرئيسية»، وافتح حدوتة من هناك.</p><div class="acts"><button class="btn alt sm" data-a="pushlater">فهمت</button></div>` : `<p>هيوصلك إشعار حتى لو حدوتة مقفول، وتقدر تقفله في أي وقت.</p><div class="acts"><button class="btn sm" data-a="pushon">شغّل الإشعارات</button><button class="btn alt sm" data-a="pushlater">بعدين</button></div>`}</div></div>`;
+    : `<div class="warn pask">${ic("bell")}<div><b>تحب حدوتة يبعتلك إشعارات؟</b>${PUSH === "install" ? `<p>على الآيفون: دوس مشاركة في المتصفح، واختار «إضافة إلى الشاشة الرئيسية»، وافتح حدوتة من هناك.</p><div class="acts"><button class="btn alt sm" data-a="pushlater">فهمت</button></div>` : `<p>قهوة النهارده كل يوم ٩ الصبح، وتذكير تقيّم قهوتك، ولما حد يعلّق أو ضيف يختار قهوته. بتوصل وحدوتة مقفول، وتقدر تختار منها أو تقفلها في أي وقت.</p><div class="acts"><button class="btn sm" data-a="pushon">شغّل الإشعارات</button><button class="btn alt sm" data-a="pushlater">بعدين</button></div>`}</div></div>`;
 function askUI() {
   document.querySelectorAll(".pushask").forEach(e => {
     e.innerHTML = askPush();
@@ -231,12 +242,29 @@ const pushHTML = () =>
         : PUSH === "blocked"
           ? `<p class="mute">الإشعارات مقفولة من إعدادات المتصفح. افتحها من هناك لو عايزها توصلك.</p>`
           : `<div class="list"><button class="row" role="switch" aria-checked="${PUSH === "on"}" data-a="${PUSH === "on" ? "pushoff" : "pushon"}"><span>ابعتلي إشعار على الجهاز ده<span class="mute">يوصلك حتى لو حدوتة مقفول</span></span><i class="sw"></i></button>${PUSH === "on" && Backend.testPush ? `<button class="row" data-a="pushtest">${ic("bell")}<span>ابعتلي إشعار تجربة</span></button>` : ""}</div>`;
+/* the reminders the server is keeping, with their time */
+let SOON = [];
+const SOONW = { rate: "تقيّم قهوتك", peak: "البن في أحسن أيامه", low: "البن قرّب يخلص", today: "قهوة النهارده" };
+const soonHTML = () =>
+  SOON.length
+    ? `<h3>التذكيرات الجاية</h3><div class="list">${SOON.map(s => `<div class="rrow"><span><b>${SOONW[s.what] || ""}</b><span class="mute" data-raw>${esc(s.body)}</span></span><small>${tstr(s.at)}</small></div>`).join("")}</div>${PUSH === "on" ? "" : `<p class="mute">هتلاقيها هنا بس. شغّل الإشعارات عشان توصلك وحدوتة مقفول.</p>`}`
+    : "";
+function loadSoon() {
+  if (!Backend.myReminders || !ACCT) return;
+  Backend.myReminders()
+    .then(l => {
+      SOON = l || [];
+      const e = $("#soon");
+      if (e) e.innerHTML = soonHTML();
+    })
+    .catch(logErr);
+}
 const muteHTML = () =>
   !ACCT || !Backend.muteAlerts
     ? ""
     : `<h3 class="sec">عايز تعرف بإيه؟</h3><div class="list">${KINDS.map(([k, l]) => `<button class="row" role="switch" aria-checked="${!MUTED.includes(k)}" data-a="amute" data-k="${k}"><span>${l}</span><i class="sw"></i></button>`).join("")}</div>`;
 V.alerts = () =>
-  `${head("الإشعارات")}<div class="split"><div id="al">${alList()}</div><div class="stack">${ACCT ? `<div id="pushb">${pushHTML()}</div><div>${muteHTML()}</div>` : `<div class="card"><h3>ادخل بحسابك</h3><p class="mute">بالحساب هتعرف لما حد يعلّق على منشورك، أو يعجبه، أو يقبلك في ترابيزة.</p><a class="btn" href="#account">سجّل دخول أو اعمل حساب</a></div>`}</div></div>`;
+  `${head("الإشعارات")}<div class="split"><div id="al">${alList()}</div><div class="stack">${ACCT ? `<div id="pushb">${pushHTML()}</div><div id="soon">${soonHTML()}</div><div>${muteHTML()}</div>` : `<div class="card"><h3>ادخل بحسابك</h3><p class="mute">بالحساب هتعرف لما حد يعلّق على منشورك، أو يعجبه، أو يقبلك في ترابيزة.</p><a class="btn" href="#account">سجّل دخول أو اعمل حساب</a></div>`}</div></div>`;
 if ("serviceWorker" in navigator)
   navigator.serviceWorker.addEventListener("message", e => {
     const g = e.data && e.data.go;
@@ -276,6 +304,7 @@ Object.assign(ACT, {
     }
     await pushState();
     askUI();
+    emit("push", PUSH);
   },
   async pushoff() {
     UI.push = "off";
