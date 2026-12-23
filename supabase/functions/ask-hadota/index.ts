@@ -3,7 +3,7 @@
 // Defaults are Google Gemini's OpenAI-compatible endpoint. Note: on Gemini's free tier Google may use the text to improve its products.
 // Without LLM_KEY it returns {text:""} and the app keeps using the on-device brain. The function checks who is asking by itself (use_quota needs a signed-in person).
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
-import { clean, messages, parse } from "./core.js";
+import { clean, messages, parse, relay } from "./core.js";
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type" };
 const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...cors, "Content-Type": "application/json" } });
 const base = Deno.env.get("SUPABASE_URL")!, env = (k: string, d = "") => Deno.env.get(k) || d;
@@ -31,18 +31,17 @@ Deno.serve(async (req) => {
       const { data: ok, error } = await db.rpc("use_quota", { what: "chat", max_n: Number(env("CHAT_PER_DAY", "40")) });
       if (error || !ok) return json({ text: "", reason: error ? "sign-in" : "quota" });
     }
-    const know = await knowledge(db), msgs = messages(inp, know), ids = new Set(know.map((k) => k.id)), until = Date.now() + 40000; let why = "";
-    for (const model of models) {                      // a busy, missing or used-up model hands over to the next one
-      const left = until - Date.now(); if (left < 4000) break;
-      try {
-        const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + key }, signal: AbortSignal.timeout(Math.min(left, 22000)),
-          body: JSON.stringify({ model, max_tokens: 4000, reasoning_effort: "low", response_format: { type: "json_object" }, messages: msgs }) });
-        if (!r.ok) { why = model + " " + r.status; console.error("model", why, (await r.text()).slice(0, 300)); if (r.status === 401) break; continue; }
-        const d = await r.json(), out = parse(d?.choices?.[0]?.message?.content, ids);
-        if (out.text) return json(test ? { ...out, model, usage: d.usage } : out);
-        why = model + " empty"; console.error("model", why, d?.choices?.[0]?.finish_reason);
-      } catch (e) { why = model + " " + (e as Error).name; console.error("model", why); }
-    }
+    const know = await knowledge(db), msgs = messages(inp, know), ids = new Set(know.map((k) => k.id));
+    const got = await relay(models, async (model: string, signal: AbortSignal) => {   // a busy, missing, slow or used-up model hands over to the next one
+      const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + key }, signal,
+        body: JSON.stringify({ model, max_tokens: 4000, reasoning_effort: "low", response_format: { type: "json_object" }, messages: msgs }) });
+      if (!r.ok) { console.error("model", model, r.status, (await r.text()).slice(0, 300)); throw Object.assign(new Error(String(r.status)), { fatal: r.status === 401 }); }
+      const d = await r.json(), out = parse(d?.choices?.[0]?.message?.content, ids);
+      if (!out.text) throw new Error("empty " + (d?.choices?.[0]?.finish_reason || ""));
+      return { out, usage: d.usage };
+    }) as { model?: string; value?: { out: Record<string, unknown>; usage: unknown }; why: string };
+    if (got.value) return json(test ? { ...got.value.out, model: got.model, usage: got.value.usage, why: got.why } : got.value.out);
+    const why = got.why; console.error("no answer:", why);
     return json({ text: "", reason: "model", ...(test ? { why } : {}) });
   } catch (e) { console.error(e); return json({ text: "", reason: "error" }); }
 });
