@@ -1,6 +1,6 @@
 // The parts of the server functions that decide things: what the model is told, what is accepted back, and what a push message says.
 import test from "node:test"; import assert from "node:assert/strict"; import fs from "node:fs"; import path from "node:path"; import { fileURLToPath } from "node:url";
-import { clean, messages, parse, relay, DRINKS } from "../supabase/functions/ask-hadota/core.js"; import { message } from "../supabase/functions/send-push/core.js";
+import { clean, messages, parse, relay, hard, order, plain, shared, DRINKS } from "../supabase/functions/ask-hadota/core.js"; import { message } from "../supabase/functions/send-push/core.js";
 import { catalog, file } from "../scripts/make_catalog.mjs";
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const KN = [{ id: "p-fishawy", title: "الفيشاوي", answer: "في خان الخليلي", steps: null }, { id: "v60", title: "V60", answer: "٢٥٠ مل", steps: ["صب", "استنى"] }];
@@ -39,3 +39,15 @@ test("busy models get a second round, a refused key stops at once, and silence e
   let aborted = false; const s = await relay(["a"], (m, sig) => new Promise(() => sig.addEventListener("abort", () => { aborted = true; })), { ...quick, total: 60 }); assert.match(s.why, /out of time/); assert.ok(aborted);
 });
 test("fact codes never show up in what people read", () => assert.deepEqual(parse('{"text":"اسم قديم [v60], [p-fishawy]. خد [بالك] [xx]","steps":["صب [v60, p-fishawy]."]}', new Set(["v60", "p-fishawy"])), { text: "اسم قديم. خد [بالك] [xx]", order: null, steps: ["صب."] }));
+const ask = (q, history = []) => clean({ q, history }), before = [{ role: "user", text: "الإسبريسو بتاعي" }, { role: "assistant", text: "خشّن الطحنة" }];
+test("simple messages go to the light model, thinking ones to the best", () => {
+  for (const q of ["سلام عليكم", "صباح الخير", "شكراً", "عايز لاتيه ساقع", "انت مين"]) assert.equal(hard(ask(q)), false, q);
+  for (const q of ["القهوة بتطلع مُرة", "لاتيه ولا كابتشينو؟", "فين في طنطا؟", "أنا حامل", "el espresso 7amed leh", "بن فاتح وكنكة وعايز أعمل حاجة تنفع لستة ضيوف بعد الغدا"]) assert.equal(hard(ask(q)), true, q);
+  assert.equal(hard(ask("طب والوقت", before)), true); assert.equal(hard(ask("تسلم", before)), false); assert.deepEqual(order(["a", "b", "c"], false), ["c", "b", "a"]);
+});
+test("only general questions with nothing personal in them are reused", () => {
+  for (const q of ["إيه الفرق بين المحوج والسادة؟", "ازاي اعمل قهوة تركي", "يعني إيه كريما؟", "ايه هو الكولد برو"]) assert.equal(shared(ask(q)), true, q);
+  for (const q of ["ازاي اعمل قهوة لمراتي", "ايه القهوة المناسبة للحامل", "ازاي اعمل قهوة للحامل", "ازاي اعمل قهوة وانا عندي ضغط", "اشرب ايه دلوقتي", "ايه احسن كافيه في طنطا", "ازاي اكلمك على 01012345678", "سلام"]) assert.equal(shared(ask(q)), false, q);
+  assert.equal(shared(ask("ازاي اعمل قهوة تركي", before)), false); assert.equal(plain("إيه الفَرق؟"), plain("ايه  الفرق"));
+});
+test("«يا باشا» stays in a greeting and goes from other answers", () => { assert.equal(parse('{"text":"وعليكم السلام يا باشا!"}').text, "وعليكم السلام يا باشا!"); assert.equal(parse('{"text":"يا باشا! النار عالية يا باشا، هدّيها."}').text, "النار عالية، هدّيها."); });
