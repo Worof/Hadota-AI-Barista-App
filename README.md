@@ -176,6 +176,7 @@ supabase/migrations/002_*.sql  members-only tables, join requests approved by al
 supabase/migrations/003_*.sql  counters that cannot be faked, deletable reposted posts, media deletion, delete_my_data()
 supabase/migrations/004_*.sql  notifications, push, shared learning, answer votes, knowledge base, daily limits
 supabase/migrations/005_*.sql  the coffee knowledge itself (generated from knowledge.js)
+supabase/migrations/013        reminders that arrive, news from the owner
 supabase/migrations/012        guests choose from a link
 supabase/migrations/011        reminders planned ahead (beans, coffee of the day)
 supabase/migrations/010        report, block, limits, similar taste, delete my account

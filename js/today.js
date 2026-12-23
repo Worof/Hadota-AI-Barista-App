@@ -162,15 +162,35 @@ const todayCard = () => {
     )}</select>${wxOf() !== null ? `<small class="mute">الطقس من <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a></small>` : ""}${Backend.planNudge && ACCT ? `<label for="tm1">أفكّرك بيها كل يوم؟</label><select id="tm1"><option value="">لأ</option>${[7, 8, 9, 10, 11].map(x => `<option value="${x}" ${u.morning === x ? "selected" : ""}>الساعة ${x} الصبح</option>`).join("")}</select>` : ""}</div></section>`;
 };
 PLUG.home.unshift(() => `<div id="td">${todayCard()}</div>`);
-let PLANNED = 0;
+let PLANNED = 0,
+  READY = false; // the account's saved choices have come, so an old "no" is not mistaken for no answer
+/* once an hour at most, the server's reminders are brought up to date. Allowing notifications includes the coffee of the day at 9, until the person says otherwise */
+function planAll(force) {
+  if (!ACCT || !me() || !READY || (!force && Date.now() - PLANNED < 36e5)) return;
+  PLANNED = Date.now();
+  if (PUSH === "on" && me().morning === undefined) {
+    me().morning = 9;
+    sv();
+  }
+  planBeans();
+  if (me().morning) planToday();
+}
+on("auth", () => {
+  READY = false;
+  PLANNED = 0;
+});
+on("ready", () => {
+  READY = true;
+  planAll(1);
+});
+on("push", p => {
+  if (p === "on" && me() && me().morning === undefined) planAll(1);
+});
 ON.home = () => {
   getWx();
-  if (!ACCT || Date.now() - PLANNED < 36e5) return;
-  PLANNED = Date.now();
-  planBeans();
-  if (me() && me().morning) planToday();
+  planAll();
 };
-/* tomorrow's reminder is written today. Somebody who does not open the app for a day gets one, and then silence */
+/* tomorrow's reminder is written today. The server repeats it for two more mornings, then stops */
 function planToday() {
   const u = me();
   if (!Backend.planNudge || !ACCT || !u) return;
@@ -193,7 +213,7 @@ document.addEventListener("change", e => {
     me().morning = +e.target.value || 0;
     sv();
     planToday();
-    toast(me().morning ? "تمام. لو مفتحتش حدوتة يوم، مش هزنّ عليك." : "مش هفكّرك");
+    toast(me().morning ? "تمام. ولو مفتحتش حدوتة ٣ أيام، هبطّل أفكّرك." : "مش هفكّرك");
     if (me().morning && PUSH === "off" && Notification.permission === "default") ACT.pushon(e.target);
   }
 });

@@ -3,6 +3,12 @@
 One entry for each version people get. The number is in `package.json` and `js/errors.js` (a test keeps them the same).
 Third number = fixes, second = something new, first = something old stops working.
 
+## 1.4.1 (December 2026)
+- Reminders arrive by themselves: after brewing on time (also at night), after "not made yet" again in three hours, and the coffee of the day at 9 for whoever allows notifications (three mornings without a visit, then it stops).
+- The invitation to turn on notifications says what will come, and also shows after a blend.
+- The notifications page lists the next reminders with their times.
+- A guest's choice from the link reaches the host's phone. The owner can send news to everybody.
+
 ## 1.4.0 (December 2026)
 **Coffee for guests, rebuilt**
 - Every guest has a drink of their own: any of the app's drinks, hot or iced, sugar, milk, decaf. Written in one sentence with names, or picked. Regulars are remembered.

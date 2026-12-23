@@ -165,7 +165,7 @@ const V = {},
 /* places on a page where a feature may add something of its own: PLUG.home.push(() => html). "more" takes [link, icon, label, count, 1 = among the tools], "context" is for the chat */
 const PLUG = { home: [], ask: [], recipe: [], brew: [], bean: [], more: [], context: [] },
   plug = (k, ...a) => PLUG[k].map(fn => fn(...a)).join("");
-/* news between features: on("rated", fn), emit("rated", cup). Names: auth, blend, cooked, drank, rated; "recipe" (a new recipe before it is saved, may be changed)
+/* news between features: on("rated", fn), emit("rated", cup). Names: auth, ready (the saved data has come), push (this device's notifications changed), blend, cooked, drank, rated; "recipe" (a new recipe before it is saved, may be changed)
    and "opinion" ({e, tags, acts}: what was said about a cup, and the list of what he will do about it, which may be added to) */
 const BUS = {},
   on = (k, fn) => {

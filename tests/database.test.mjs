@@ -152,8 +152,8 @@ test("011: planned reminders: one of each sort, at a polite time, only my own", 
   const h=Object.fromEntries((await q("select what,extract(hour from due_at at time zone 'Africa/Cairo')::int h from nudges where user_id=$1",[a])).map(x=>[x.what,x.h]));assert.equal(h.today,7);assert.equal(h.low,10);
   await as(b,"select cancel_nudge('peak')");assert.equal((await q("select 1 from nudges where user_id=$1",[a])).length,3);await as(a,"select cancel_nudge('peak')");
   assert.equal((await q("select send_due_nudges() n"))[0].n,0);await db.query("update nudges set due_at=now() where user_id=$1",[a]);assert.equal((await q("select send_due_nudges() n"))[0].n,2);
-  assert.deepEqual((await as(a,"select kind from notifications order by kind")).rows.map(x=>x.kind),["beans","today"]);assert.equal((await as(b,"select 1 from notifications")).rows.length,0);assert.equal((await q("select 1 from nudges where user_id=$1",[a])).length,0);
-  await as(b,"select delete_my_data()");assert.equal((await q("select 1 from nudges")).length,0);
+  assert.deepEqual((await as(a,"select kind from notifications order by kind")).rows.map(x=>x.kind),["beans","today"]);assert.equal((await as(b,"select 1 from notifications")).rows.length,0);assert.deepEqual((await q("select what from nudges where user_id=$1",[a])).map(x=>x.what),["today"]);/* the next morning */
+  for(const u of[a,b])await as(u,"select delete_my_data()");assert.equal((await q("select 1 from nudges")).length,0);
 });
 
 test("012: guests choose from a link without an account, and only the host sees who", async () => {
@@ -167,4 +167,14 @@ test("012: guests choose from a link without an account, and only the host sees 
   for(let i=2;i<=30;i++)assert.equal(await pick(c,i),true);assert.equal(await pick(c,31),false);assert.equal(await pick(c,30,{sugar:"light"}),true);
   await as(b,"select party_end()");assert.equal((await q("select 1 from parties")).length,1);await db.query("update parties set created_at=now()-interval '4 days'");assert.equal((await anon("select party_info($1) r",[c])).r,null);assert.equal(await pick(c,1),false);const c2=(await as(a,"select party_start() c")).rows[0].c;assert.notEqual(c2,c);assert.equal((await q("select 1 from party_picks")).length,0);
   await pick(c2,1);await as(a,"select delete_my_data()");assert.equal((await q("select 1 from parties")).length+(await q("select 1 from party_picks")).length,0);
+});
+
+test("013: on time after brewing, three mornings, a guest's choice, news from the owner, what is coming", async () => {
+  const L=fs.readdirSync(new URL("migrations/",R)).sort().map(f=>"migrations/"+f);const{db,U:[a,b],as}=await mk(["schema.sql",...L,L.at(-1)]);const q=async(s,p)=>(await db.query(s,p)).rows;
+  const due=async()=>(await q("select round(extract(epoch from due_at-now())/60)::int m from rate_reminders where user_id=$1",[a]))[0].m;await as(a,"select remind_rating('r','x',25)");assert.ok(Math.abs(await due()-25)<=1);await as(a,"select remind_rating('r','x',60)");const h=(await q("select extract(hour from due_at at time zone 'Africa/Cairo')::int h from rate_reminders"))[0].h;assert.ok(h>=9&&h<23);
+  await as(a,"select plan_nudge('today','لاتيه',now()+interval '1 day')");const s=(await as(a,"select my_reminders() r")).rows[0].r;assert.deepEqual(s.map(x=>x.what).sort(),["rate","today"]);assert.deepEqual((await as(b,"select my_reminders() r")).rows[0].r,[]);
+  for(let i=0;i<4;i++){await db.query("update nudges set due_at=now()-interval '1 minute'");await q("select send_due_nudges()")}assert.equal((await q("select 1 from notifications where kind='today'")).length,3);assert.equal((await q("select 1 from nudges")).length,0);
+  await as(a,"select plan_nudge('low','x',now()+interval '1 day')");await db.query("update nudges set due_at=now()");await q("select send_due_nudges()");assert.equal((await q("select 1 from nudges")).length,0);
+  const c=(await as(a,"select party_start() c")).rows[0].c;for(const g of["none","sweet"])await q("select party_pick($1,'00000000-0000-4000-8000-000000000001','ليلى','latte','hot',$2,false,'')",[c,g]);assert.deepEqual((await as(a,"select body from notifications where kind='guest'")).rows,[{body:"ليلى"}]);
+  await assert.rejects(as(a,"select owner_announce('خبر')"),/not-owner/);await db.query("insert into app_owners values($1)",[a]);await assert.rejects(as(a,"select owner_announce('  ')"));assert.equal((await as(a,"select owner_announce('خبر') n")).rows[0].n,0);assert.equal((await q("select 1 from notifications where kind='update'")).length,2);await assert.rejects(as(a,"select owner_announce('تاني')"),/rate limit/);
 });
