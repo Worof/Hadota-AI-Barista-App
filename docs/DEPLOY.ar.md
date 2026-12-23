@@ -65,7 +65,7 @@ docs/TESTING.md              الاختبار والتصحيح
 
 نشر الـ Edge Functions:
 ```bash
-supabase functions deploy ask-hadota
+supabase functions deploy ask-hadota --no-verify-jwt
 supabase functions deploy hadota-voice
 supabase functions deploy send-push --no-verify-jwt
 ```

@@ -66,8 +66,8 @@ if(ok){
   track(ev){if(!user)return;q.push({at:new Date(ev.t).toISOString(),name:ev.name,arm:ev.arm,session:ev.sid,props:ev.props});clearTimeout(qt);qt=setTimeout(flush,4000)},
   async sendFeedback(f){if(!user)return;chk(await c.from("feedback").insert({tags:f.tags,rating:f.rating,drink:f.drink,roast:f.roast}))},
   async topics(){const{data,error}=await c.rpc("trending_topics");if(error)throw error;return(data||[]).map(r=>({word:r.word,n:Number(r.n)}))},
-  /* Data out: the question, the last few lines of this chat, the last blend and the taste rules. No name, no id. Returns {text,order} or {text:"",reason}. */
-  async ask(m){const cut=(x,n)=>x?String(x).slice(0,n):"",{data,error}=await c.functions.invoke("ask-hadota",{body:{q:cut(m.q,400),expert:cut(m.expert,20),ctx:cut(m.ctx,200),rules:cut(m.rules,500),history:(m.history||[]).slice(-6).map(h=>({role:h.role,text:cut(h.text,400)}))}});return error||!data?{text:"",reason:"unreachable"}:data},
+  /* Data out: the question, this chat, the last blends with their stars and the taste rules. No name, no id. Returns {text,steps,order,map,next,kb} or {text:"",reason}. */
+  async ask(m){const cut=(x,n)=>x?String(x).slice(0,n):"",{data,error}=await c.functions.invoke("ask-hadota",{body:{q:cut(m.q,1000),expert:cut(m.expert,20),ctx:cut(m.ctx,900),rules:cut(m.rules,600),history:(m.history||[]).slice(-20).map(h=>({role:h.role,text:cut(h.text,1200)}))}});return error||!data?{text:"",reason:"unreachable"}:data},
   /* a real Egyptian male voice for sentences that have no recording; null when it is not set up */
   async voice(text){const{data,error}=await c.functions.invoke("hadota-voice",{body:{text:String(text).slice(0,600)}});return !error&&data&&typeof data==="object"&&data.size>500?new Blob([data],{type:"audio/mpeg"}):null},
   /* notifications (004). RLS returns only my own rows. */

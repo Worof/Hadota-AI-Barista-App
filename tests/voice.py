@@ -50,6 +50,8 @@ try:
         fw = pg.evaluate("""()=>{signIn('منى');me().g='f';const L=[T.hadota.greeting+' يا منى! '+T.lines.welcomeBack.replace(' يا {{name}}',''),'يا منى، أكلمك كراجل ولا كست؟',T.lines.intro.replace('{{name}}','منى'),T.extras.thanksHigh,T.extras.thanksLow,'فهمتك. الخلطة دي على كلامك بالظبط.','أحلى فنجان ليك','بتزغزغني!','صحصحت؟','عينيا ليك',...T.cheers.map(c=>T.result.intro.replace('{{name}}','منى')+' '+c),...Object.values(T.q).filter(q=>q.ask).flatMap(q=>T.callouts.map(c=>c.replace('{{name}}','منى')+q.ask))];
           return{miss:L.filter(l=>!withName(fem(l)).every(Boolean)),f:Object.keys(VM).filter(k=>k.startsWith('f:')).length,male:(me().g='m',withName(T.q.drink.ask)[0]),female:(me().g='f',withName(T.q.drink.ask)[0])}}""")
         chk("a woman hears every line, with her name", not fw["miss"], json.dumps(fw["miss"][:3], ensure_ascii=False)); chk("same spelling, her own recording", fw["f"] == 7 and fw["male"] != fw["female"])
+        nm2 = pg.evaluate("""()=>{signIn('منى');const q=['serve','drink','strength','flavor','sweetness'];me().history=[];const L=[callOf('serve',true),...q.map(x=>callOf(x,false))];me().history=[{}];return[L.filter(l=>l.includes('منى')).length,callOf('serve',true).includes('منى'),L.slice(1).every(l=>withName(l+' '+T.q.serve.ask).every(Boolean))]}""")
+        chk("the name comes at the start and in the taste question, not in every question", nm2 == [2, False, True], str(nm2))
         b.close()
 finally: srv.terminate()
 print("ALL PASSED" if all(res) else "FAILURES"); sys.exit(0 if all(res) else 1)
