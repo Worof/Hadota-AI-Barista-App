@@ -1,5 +1,5 @@
 {
- "version": "1.5.0",
+ "version": "1.5.1",
  "catalog": {
   "beans": 25,
   "origins": 22,
@@ -20,7 +20,7 @@
   "sqlFiles": 14,
   "sqlLines": 1484,
   "testFiles": 20,
-  "testLines": 2010,
+  "testLines": 2012,
   "runtimeDependencies": 0
  },
  "database": {
@@ -38,7 +38,7 @@
   "send-push"
  ],
  "voice": {
-  "clips": 190,
+  "clips": 212,
   "names": 121
  },
  "weight": {
@@ -57,10 +57,10 @@
    "party": 51,
    "remembers": 56,
    "smart": 51,
-   "voice": 23
+   "voice": 24
   }
  },
  "git": {
-  "commits": 65
+  "commits": 67
  }
 }
