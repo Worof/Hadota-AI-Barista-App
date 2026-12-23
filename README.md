@@ -329,7 +329,7 @@ Design choices that matter: **cold start is the rules** (trust = 0), **nothing t
 | Control-group A/B | Experiment design | **Active** (10 %) | `HOLDOUT` in `js/core.js` |
 | Understanding (`brain.js`) | Mixture of experts + attention retrieval, trained on 449 sentences | **Active** | 14 KB, on the phone, offline |
 | Browser STT | Web Speech `SpeechRecognition` (`ar-EG`) | **Active** (Chrome) | Audio is processed by the browser vendor |
-| Egyptian male voice | **ElevenLabs** `eleven_v4`, voice Khaled | **Active** for the 40 short lines | Free plan: non-commercial, credit required (§15) |
+| Egyptian male voice | **ElevenLabs** `eleven_v4`, voice Khaled | **Active** for the 42 short lines | Free plan: non-commercial, credit required (§15) |
 | Chat LLM | Any OpenAI-compatible model; default Gemini Flash-Lite | **Optional** | Used only when the phone is not sure. Needs `LLM_KEY` |
 | Claude (`sample`) | LLM | Only inside the claude.ai preview | Not part of the deployed app |
 | Alternative TTS | Habibi-TTS (EGY), MMS-TTS-ara | Evaluated | MMS-TTS-ara reads Modern Standard Arabic and its licence is non-commercial (check before use) |
@@ -549,7 +549,7 @@ sequenceDiagram
 
 Hadota has **one voice: an Egyptian-accented man**. He is silent until the visitor presses "ادخل القهوة", then says "أيوة جاااي" and the person's name. Names are separate recordings (`"@محمد"` in the manifest, cut by `scripts/cut_names.py`); a name without one is only written. He is chosen in this order, and nothing else is ever used:
 
-1. **Recordings** in `assets/voice/` for every fixed line and every answer in `knowledge.js`. The 40 short lines (welcome, questions, reactions) are included: ElevenLabs, model `eleven_v4`, voice *Khaled - Egyptian storyteller* (`vH0eogIcZsW3TIhM0JK6`). They were made on the free plan, so they are for **non-commercial use with credit to elevenlabs.io** (shown in the menu). Record them again on a paid plan before earning money with the app. The long chat answers have no recording yet and are shown as text.
+1. **Recordings** in `assets/voice/` for every fixed line and every answer in `knowledge.js`. The 42 short lines (welcome, questions, reactions, the brewing timer) are included: ElevenLabs, model `eleven_v4`, voice *Khaled - Egyptian storyteller* (`vH0eogIcZsW3TIhM0JK6`). They were made on the free plan, so they are for **non-commercial use with credit to elevenlabs.io** (shown in the menu). Record them again on a paid plan before earning money with the app. The long chat answers have no recording yet and are shown as text.
 2. **`hadota-voice`** (off unless `liveVoice: true` is set in `config.js`), an optional server function that speaks new sentences with Azure's `ar-EG-ShakirNeural`. It needs `AZURE_SPEECH_KEY` and `AZURE_SPEECH_REGION`.
 3. Only if there are no recordings at all: the device's own *Shakir* voice. Otherwise he stays silent and the caption is enough.
 
