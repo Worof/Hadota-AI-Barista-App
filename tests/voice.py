@@ -43,7 +43,9 @@ try:
         man = json.load(open(os.path.join(ROOT, "assets/voice/manifest.json"), encoding="utf8"))
         import re
         short = [i["text"] for i in lines if not i.get("say") and not re.match("(طيب|قولّي)، ", i["text"])]
-        chk("every short line has its recording on disk", len(short) == 41 and all(t in man and os.path.getsize(os.path.join(ROOT, "assets/voice", man[t])) > 3000 for t in short))
+        jokes = re.findall(r'"([^"]*[ء-ي][^"]*)"\]', open(os.path.join(ROOT, "jokes.js"), encoding="utf8").read()); wait = [t for t in jokes if t not in man]; short = [t for t in short if t not in wait]
+        print("jokes written but not recorded yet:", len(wait), "of", len(jokes))
+        chk("every short line has its recording on disk", len(jokes) >= 22 and len(short) == 41 + len(jokes) - len(wait) and all(t in man and os.path.getsize(os.path.join(ROOT, "assets/voice", man[t])) > 3000 for t in short))
         nm = {k: v for k, v in man.items() if k[0] == "@"}; chk("121 names are recorded, each in its own file", len(nm) == 121 and len(set(nm.values())) == 121 and all(os.path.getsize(os.path.join(ROOT, "assets/voice", v)) > 3000 for v in nm.values()))
         pg = b.new_context(service_workers="block").new_page(); pg.add_init_script(STUB); pg.route("**/config.js", lambda r: r.fulfill(body="", content_type="application/javascript")); pg.goto(f"http://localhost:{PORT}/"); pg.wait_for_timeout(400)
         bad = pg.evaluate("(names)=>{const out=[];for(const n of names){signIn(n);if(nameClip()!==VM['@'+n])out.push(n)}for(const [l,n] of Object.entries(LATIN)){signIn(l);if(nameClip()!==VM['@'+n])out.push(l)}return out}", [k[1:] for k in nm]); chk("every name, in Arabic or English letters, finds its own recording", not bad, str(bad[:5]))

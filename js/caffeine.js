@@ -33,6 +33,7 @@ function addCup(name, mg) {
   u.cups = [...(u.cups || []).filter(c => c.at > Date.now() - 62 * 864e5), { id: uid2(), at: Date.now(), name, mg }].slice(-300);
   sv();
   const s = cafSum(cupsOn());
+  if (s > CAF_DAY) Hadota.react("dizzy");
   toast(
     s > CAF_DAY
       ? `النهارده وصلت لحوالي ${s} مجم. كفاية قهوة لحد بكره.`

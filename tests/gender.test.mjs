@@ -8,3 +8,8 @@ test("words that are not about her stay", () => { for (const t of ["الوش ع�
 test("applying it twice changes nothing", () => { for (const t of all) assert.equal(fem(fem(t)), fem(t), t); });
 test("no masculine command is left in his lines, answers and recipes", () => { const left = /(?<![ء-ي\u064b-\u0652])[وف]?(?:اختار|اكتب|جرّب|اعمل|ضيف|حط|قلّب|صب|سيب|شيلها|سيبها|خد|اسأل|تحبها|بتحب|قولّي|نورتنا|انت|إنت|ابدأ|استنى|املا)(?![ء-ي\u064b-\u0652])/; for (const t of all) if (!/يا حدوتة/.test(t)) assert.ok(!left.test(fem(t)), fem(t)); });
 test("what she says to him stays: «...» is a button's name or her own words", () => { assert.equal(fem("دوس «امسح حسابي» لو عايز تمشي"), "دوسي «امسح حسابي» لو عايزة تمشي"); assert.equal(fem("قول «ابدأ الوقت»"), "قولي «ابدأ الوقت»"); });
+test("his jokes: one sentence each, the same for a man and a woman, and every trick has its move", () => {
+  const { JOKES, QUIPS } = new Function(rd("jokes.js") + ";return {JOKES,QUIPS}")(), l = [...JOKES, ...Object.values(QUIPS)], css = rd("style.css"), js = rd("hadota.js");
+  assert.equal(new Set(l.map((x) => x[1])).size, l.length); assert.ok(JOKES.length >= 18);
+  for (const [move, t] of l) { assert.equal(fem(t), t, t); assert.ok(!/[.!؟?…]/.test(t) && t.length <= 60, t); assert.ok(css.includes(".m-" + move + " "), move); assert.ok(new RegExp("[{,]" + move + ":\\d").test(js), move); }
+});

@@ -3,6 +3,11 @@
 One entry for each version people get. The number is in `package.json` and `js/errors.js` (a test keeps them the same).
 Third number = fixes, second = something new, first = something old stops working.
 
+## 1.5.0 (December 2026)
+- Hadota is funny: 18 jokes with 8 new moves when he is tapped, in a new order each time (dance, spin, sneeze, too much coffee, a dramatic faint, walking backwards, eyebrows, a proud moustache).
+- He yawns, sometimes tells a joke by himself (only written), falls asleep when nobody is there, and complains when he is tickled too much.
+- Whoever asked their phone for less motion sees none of the moves.
+
 ## 1.4.3 (December 2026)
 - Notifications that were cut off on the way are sent again, up to five times. Before, one slow start of the server lost them, and they were seen only inside the app.
 - The trial notification comes ten seconds later, so there is time to close the app. The page then says whether this device really showed it, and what to check if not.

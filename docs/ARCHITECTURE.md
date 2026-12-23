@@ -10,7 +10,7 @@ Plain JavaScript files loaded in order by `index.html`. They share one scope, so
 | `brain.js`, `knowledge.js`, `brain-model.js` | answers on the phone, without internet |
 | `gender.js` | turns his words feminine |
 | `backend.js` | everything that is saved: Supabase, preview, or this device only |
-| `hadota.js` | the character: where he stands and how he moves |
+| `hadota.js`, `jokes.js` | the character: where he stands, how he moves, and what he jokes about |
 | `js/core.js` | helpers, saved data, icons, messages, and the plug-in places below |
 | `js/voice.js` | what he says and hears |
 | `js/blend.js` | questions → recipe → what he learns |

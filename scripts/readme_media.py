@@ -75,7 +75,16 @@ def host(b):
             f.play(2); f.snap(900); pg.evaluate(quiet)
         f.tap("[data-a=hostnext]", 900, 3)
     f.snap(1200); f.save("app-host", 64)
-APP = {"blend": blend, "brew": brew, "memory": memory, "tune": tune, "guests": guests, "host": host}
+def funny(b):
+    """his tricks, frame by frame: the page's own animations are set to each moment, so the film is smooth"""
+    pg = app(b); pg.evaluate("location.hash='#home'"); pg.wait_for_timeout(500); pg.evaluate("Math.random=()=>.4;{const s=document.createElement('style');s.textContent='.testmark{display:none!important}';document.head.append(s)}"); f = Film(pg, 300)
+    y = pg.evaluate("(()=>{const r=document.querySelector('#hb').getBoundingClientRect();scrollTo(0,document.querySelector('.hero .cast').getBoundingClientRect().top+scrollY-140);return 0})()"); pg.wait_for_timeout(200)
+    for m, t, ms in (("dance", "الرقصة دي اسمها هز الكنكة", 2400), ("sneeze", "آسف على العطسة، البن دخل في مناخيري", 2200), ("spin", "لفّيت لفّة كاملة، والفناجين لسه مكانها", 1500), ("dizzy", "سبع فناجين بس، وبقيت شايف كل حاجة اتنين", 2200), ("faint", "سمعت كلمة شاي، ووقعت من طولي", 3400), ("sleep", "", 3800)):
+        pg.evaluate("([m,t])=>{Hadota.react('');document.querySelector('#hb').textContent=t;Hadota.react(m,99999)}", [m, t])
+        for i in range(0, ms, 80): pg.evaluate("t=>document.getAnimations().forEach(a=>{a.pause();a.currentTime=t})", i); f.snap(80)
+        if m != "sleep": f.snap(350)
+    f.fr = [[im.crop((0, 40, 300, 350)), d] for im, d in f.fr]; f.save("app-funny", 64)
+APP = {"funny": funny, "blend": blend, "brew": brew, "memory": memory, "tune": tune, "guests": guests, "host": host}
 if __name__ == "__main__":
     srv = subprocess.Popen([sys.executable, "-m", "http.server", str(PORT)], cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
     try:

@@ -44,6 +44,9 @@ try:
         pg.click("#view .chr"); pg.wait_for_timeout(100)
         check("tapping Hadota makes him react", pg.evaluate("[...Hadota.el.classList].some(c=>c.startsWith('m-'))"))
         pg.fill("#nm", "محمد"); pg.click("[data-a=start]"); pg.wait_for_timeout(300); pg.click("[data-a=gset][data-g=m]"); pg.wait_for_timeout(200)
+        jk = pg.evaluate("""()=>{const J=[...JOKES,...Object.values(QUIPS)].map(x=>x[1]),l=[];const n=Date.now;let t=n();Date.now=()=>t;for(let i=0;i<45;i++){t+=5000;l.push(Hadota.poke())}const j=l.filter(x=>J.includes(x)),q=[];for(let i=0;i<6;i++){t+=300;q.push(Hadota.poke())}Hadota.react('sleep');t+=9000;const w=Hadota.poke();Date.now=n;return{all:new Set(j).size,twice:l.some((x,i)=>x===l[i-1]),combo:q.filter(x=>x===QUIPS.combo[1]).length===1,woke:w===QUIPS.woke[1]}}""")
+        check("tapping him tells every joke before one comes back, and never the same twice in a row", jk["all"] >= 18 and not jk["twice"], str(jk)); check("too much tickling, and waking him up, have their own answers", jk["combo"] and jk["woke"])
+        pg.evaluate("Hadota.react('')")
         check("the same Hadota follows to the next page", pg.evaluate("document.querySelectorAll('.chr').length===1&&!!document.querySelector('#view .face .chr')"))
         pg.evaluate("(()=>{const u=me();u.arm='learner';sv()})()")   # make the test independent of the A/B hash
         check("questionnaire reaches a result", run_flow(pg))

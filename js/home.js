@@ -106,6 +106,16 @@ V.more = () => {
 <div><h3>أدوات حدوتة</h3><div class="list tools">${extra(1)}</div><h3>${T.app.settings}</h3><div class="stack"><div class="list">${sw("mute", "الصوت" + `<span class="mute">${VM && Object.keys(VM).length ? "صوت حدوتة والقهوة حواليه" : "صوت القهوة. كلام حدوتة بيظهر مكتوب"}</span>`, !mute)}<div class="row"><span><label for="vl">${T.app.ambience}</label><input type="range" min="0" max="100" value="${vol * 100}" id="vl"></span></div>${sw("theme", "الوضع الليلي", isDark())}${sw("big", T.app.largeText, !!UI.big)}${window._ip ? `<button class="row" data-a="install">${ic("down")}<span>ثبّت حدوتة على جهازك</span></button>` : ""}</div>
 ${u ? `<div class="list"><button class="row" data-a="out">${ic("user")}<span>مش ${nm()}؟ غيّر الاسم<span class="mute">وصفات ${nm()} هتفضل محفوظة على الجهاز</span></span></button>${u.g ? `<button class="row" data-a="gflip">${ic("talk")}<span>${u.g === "f" ? "حدوتة بيكلمك كست" : "حدوتة بيكلمك كراجل"}<span class="mute">غيّرها</span></span></button>` : ""}<button class="row" data-a="wipe">${ic("trash")}<span>امسح وصفاتي وبيانات ذوقي<span class="mute">${ACCT ? "من الجهاز ومن حسابك" : "من الجهاز ده"}</span></span></button></div>` : ""}</div><p class="mute" style="margin-top:1rem">صوت حدوتة معمول بـ <a href="https://elevenlabs.io" target="_blank" rel="noopener noreferrer">ElevenLabs</a> (elevenlabs.io)</p></div></div>`;
 };
+/* a joke he tells by himself: only written, nobody asked him to talk */
+Hadota.onJoke = l => {
+  const b = $("#hb");
+  if (!b || speaking) return;
+  tk++;
+  b.setAttribute("aria-live", "off"); // a screen reader is not interrupted by a joke
+  b.textContent = l;
+  talk(true);
+  setTimeout(() => talk(false), 1400);
+};
 /* ---- actions: a button with data-a="name" runs ACT.name(button) ---- */
 Object.assign(ACT, {
   hop() {
