@@ -1,5 +1,6 @@
 /* Notifications: the list, the bell, and push messages to the phone. */
 const NEWS = [
+  ["2026-12-24T04:00", "الإشعارات بقت توصل أضمن وحدوتة مقفول. ومن صفحة الإشعارات تقدر تجرّب وتعرف وصلت جهازك ولا لأ."],
   ["2026-12-24T03:00", "الإشعارات بقت أوضح: قهوة النهارده كل يوم الصبح، ومواعيد التذكيرات الجاية مكتوبة في صفحة الإشعارات."],
   ["2026-12-24T02:00", "جديد في قهوة الضيوف: لكل واحد مشروبه، ورابط يختاروا منه بنفسهم، وخطة بالدقيقة عشان كله يجهز سوا."],
   ["2026-12-24T01:00", "جديد: حدوتة بيفتكر اللي تقولهوله، وبيعد البن اللي عندك، وبيرشحلك قهوة كل يوم. وكمان: صوّر قهوتك، وقهوة الضيوف، ودرّب لسانك."],
@@ -26,8 +27,8 @@ const KINDS = [
   ["table_post", "منشور جديد في ترابيزتي"],
   ["update", "أخبار التطبيق"],
 ];
-const newsNew = () => NEWS.filter(n => n[0] > (UI.news || "")).length;
-const unread = () => AL.filter(a => !a.read).length + (newsNew() ? 1 : 0);
+/* the bell counts only what is also sent to the phone. News of the app has its own place under the list, so nobody finds a "notification" here that never arrived */
+const unread = () => AL.filter(a => !a.read).length;
 const alertText = a => {
   const w = a.name || "حد",
     m = a.n > 2 ? ` و${a.n - 1} كمان` : a.n === 2 ? " وواحد كمان" : "";
@@ -130,24 +131,25 @@ function watchA() {
 const alRow = (href, i, h, t, at, isNew) =>
   `<a class="rrow al ${isNew ? "new" : ""}" href="${href}"><span class="aic">${ic(i)}</span><span><b>${esc(h)}</b>${t ? `<span class="mute" data-raw>${esc(t)}</span>` : ""}<small>${at}</small></span>${isNew ? `<span class="vh">جديد</span>` : ""}</a>`;
 const alList = () => {
-  const l = AL.map(a => ({ at: Date.parse(a.at), h: alRow(alertHref(a), AIC[a.kind] || "bell", alertText(a), a.text, tstr(a.at), !a.read) }))
-    .concat(
-      NEWS.slice(0, 3).map(n => ({
-        at: Date.parse(n[0]) - 864e5,
-        h: alRow("#home", "star", "جديد في حدوتة", gv(n[1]), dstr(n[0]), n[0] > (SAWNEWS || "")),
-      })),
-    )
-    .sort((a, b) => b.at - a.at);
+  const l = [...AL]
+    .sort((a, b) => Date.parse(b.at) - Date.parse(a.at))
+    .map(a => alRow(alertHref(a), AIC[a.kind] || "bell", alertText(a), a.text, tstr(a.at), !a.read));
   return (
     (ALERR ? `<div class="warn" style="margin-bottom:1rem">${ic("info")}<p>إشعارات الحكواتية مش واصلة دلوقتي. هنجرّب تاني لوحدنا.</p></div>` : "") +
-    `<div class="list">${l.map(x => x.h).join("")}</div>`
+    (l.length ? `<div class="list">${l.join("")}</div>` : ACCT ? `<div class="card empty"><p class="mute">لسه مفيش إشعارات.</p></div>` : "")
   );
 };
+const newsHTML = () =>
+  `<h3>أخبار التطبيق</h3><div class="list">${NEWS.slice(0, 3)
+    .map(n => alRow("#home", "star", "جديد في حدوتة", gv(n[1]), "", n[0] > SAWNEWS))
+    .join("")}</div>`;
 let SAWNEWS = UI.news || "";
 function openAlerts() {
   SAWNEWS = UI.news || "";
-  const e = $("#al");
+  const e = $("#al"),
+    w = $("#nw");
   if (e) e.innerHTML = alList();
+  if (w) w.innerHTML = newsHTML();
   setTimeout(() => {
     if (page() !== "alerts") return;
     UI.news = NEWS[0][0];
@@ -164,6 +166,7 @@ function openAlerts() {
     bellUI();
   }, 1200);
   loadSoon();
+  loadHealth();
   pushState().then(() => {
     const p = $("#pushb");
     if (p) p.innerHTML = pushHTML();
@@ -241,7 +244,54 @@ const pushHTML = () =>
         ? `<p class="mute">المتصفح ده مش بيدعم الإشعارات. هتلاقيها هنا كل ما تفتح حدوتة.</p>`
         : PUSH === "blocked"
           ? `<p class="mute">الإشعارات مقفولة من إعدادات المتصفح. افتحها من هناك لو عايزها توصلك.</p>`
-          : `<div class="list"><button class="row" role="switch" aria-checked="${PUSH === "on"}" data-a="${PUSH === "on" ? "pushoff" : "pushon"}"><span>ابعتلي إشعار على الجهاز ده<span class="mute">يوصلك حتى لو حدوتة مقفول</span></span><i class="sw"></i></button>${PUSH === "on" && Backend.testPush ? `<button class="row" data-a="pushtest">${ic("bell")}<span>ابعتلي إشعار تجربة</span></button>` : ""}</div>`;
+          : `<div class="list"><button class="row" role="switch" aria-checked="${PUSH === "on"}" data-a="${PUSH === "on" ? "pushoff" : "pushon"}"><span>ابعتلي إشعار على الجهاز ده<span class="mute">يوصلك حتى لو حدوتة مقفول</span></span><i class="sw"></i></button>${PUSH === "on" && Backend.testPush ? `<button class="row" data-a="pushtest">${ic("bell")}<span>ابعتلي إشعار تجربة<span class="mute">بيوصل بعد ١٠ ثواني، فاقفل حدوتة أول ما تدوس</span></span></button>` : ""}</div><div id="ph">${healthHTML()}</div>`;
+/* did it really reach this device? The push service taking it is not enough: the service worker reports when it is on the screen (sw.js, 014) */
+let HEALTH = null;
+const pushHelp = () =>
+  /Android/.test(navigator.userAgent)
+    ? [
+        "إعدادات الموبايل ← التطبيقات ← Chrome (وحدوتة لو منزّلها) ← الإشعارات: لازم تكون شغّالة.",
+        "من نفس الصفحة ← البطارية: اختار «غير مقيّد» أو «بدون قيود»، عشان الموبايل مايقفلش Chrome في الخلفية.",
+        "اتأكد إن «عدم الإزعاج» مقفول.",
+        "على شاومي وأوبو وريلمي: شغّل «التشغيل التلقائي» لـ Chrome.",
+      ]
+    : /iP(hone|ad|od)/.test(navigator.userAgent)
+      ? ["الإعدادات ← الإشعارات ← حدوتة: لازم تكون مسموحة.", "اتأكد إن وضع التركيز مقفول."]
+      : ["المتصفح لازم يكون شغّال، حتى لو في الخلفية.", "إعدادات الجهاز ← الإشعارات: لازم تكون شغّالة للمتصفح."];
+function healthHTML() {
+  if (PUSH !== "on" || !HEALTH) return "";
+  const t = UI.pushTry,
+    waiting = t && HEALTH.shown_at === t.shown,
+    help = (open, h) =>
+      `<details class="ph" ${open ? "open" : ""}><summary>${h}</summary><ul>${pushHelp()
+        .map(x => `<li>${x}</li>`)
+        .join("")}</ul></details>`;
+  if (/^4/.test(HEALTH.fail || ""))
+    return `<div class="warn">${ic("info")}<p>خدمة الإشعارات مش قابلة الجهاز ده. اقفل الإشعارات من الزرار اللي فوق وشغّلها تاني.</p></div>`;
+  if (waiting && Date.now() - t.at < 4e4) return `<p class="mute" role="status">الإشعار في الطريق. اقفل حدوتة واستناه.</p>`;
+  if (waiting)
+    return HEALTH.sent_at === t.sent
+      ? `<div class="warn">${ic("info")}<p>إشعار التجربة لسه ماخرجش من عندنا. جرّب كمان دقيقة.</p></div>`
+      : `<div class="warn">${ic("info")}<div><p>بعتنا الإشعار، بس الجهاز ده ماظهّروش.</p>${help(1, "تعمل إيه؟")}</div></div>`;
+  return HEALTH.shown_at
+    ? `<p class="mute" role="status">آخر إشعار ظهر على الجهاز ده: ${tstr(HEALTH.shown_at)}</p>${help(0, "ماشفتوش أو ماسمعتوش؟")}`
+    : "";
+}
+async function loadHealth() {
+  if (!Backend.pushHealth || !ACCT) return;
+  try {
+    const r = await navigator.serviceWorker.getRegistration(),
+      s = r && (await r.pushManager.getSubscription());
+    HEALTH = s ? await Backend.pushHealth(s.endpoint) : null;
+  } catch (e) {
+    logErr(e);
+  }
+  const e = $("#ph");
+  if (e) e.innerHTML = healthHTML();
+}
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && page() === "alerts") loadHealth();
+});
 /* the reminders the server is keeping, with their time */
 let SOON = [];
 const SOONW = { rate: "تقيّم قهوتك", peak: "البن في أحسن أيامه", low: "البن قرّب يخلص", today: "قهوة النهارده" };
@@ -264,7 +314,7 @@ const muteHTML = () =>
     ? ""
     : `<h3 class="sec">عايز تعرف بإيه؟</h3><div class="list">${KINDS.map(([k, l]) => `<button class="row" role="switch" aria-checked="${!MUTED.includes(k)}" data-a="amute" data-k="${k}"><span>${l}</span><i class="sw"></i></button>`).join("")}</div>`;
 V.alerts = () =>
-  `${head("الإشعارات")}<div class="split"><div id="al">${alList()}</div><div class="stack">${ACCT ? `<div id="pushb">${pushHTML()}</div><div id="soon">${soonHTML()}</div><div>${muteHTML()}</div>` : `<div class="card"><h3>ادخل بحسابك</h3><p class="mute">بالحساب هتعرف لما حد يعلّق على منشورك، أو يعجبه، أو يقبلك في ترابيزة.</p><a class="btn" href="#account">سجّل دخول أو اعمل حساب</a></div>`}</div></div>`;
+  `${head("الإشعارات")}<div class="split"><div id="al">${alList()}</div><div class="stack">${ACCT ? `<div id="pushb">${pushHTML()}</div><div id="soon">${soonHTML()}</div><div>${muteHTML()}</div>` : `<div class="card"><h3>ادخل بحسابك</h3><p class="mute">بالحساب هتعرف لما حد يعلّق على منشورك، أو يعجبه، أو يقبلك في ترابيزة.</p><a class="btn" href="#account">سجّل دخول أو اعمل حساب</a></div>`}<div id="nw">${newsHTML()}</div></div></div>`;
 if ("serviceWorker" in navigator)
   navigator.serviceWorker.addEventListener("message", e => {
     const g = e.data && e.data.go;
@@ -321,7 +371,17 @@ Object.assign(ACT, {
   },
   async pushtest() {
     try {
-      toast((await Backend.testPush()) ? "بعتنالك إشعار. هيوصلك كمان ثواني." : "جرّبت كتير النهارده. جرّب تاني بكره.");
+      const r = await swReady(),
+        s = await r.pushManager.getSubscription();
+      await loadHealth();
+      const was = HEALTH || {};
+      if (!s || !(await Backend.testPush(s.endpoint, 10))) return toast("جرّبت كتير النهارده. جرّب تاني بكره.");
+      UI.pushTry = { at: Date.now(), sent: was.sent_at || null, shown: was.shown_at || null };
+      uiSave();
+      HEALTH = { fail: null, sent_at: null, shown_at: null, ...was };
+      toast("اقفل حدوتة دلوقتي. الإشعار هيوصلك بعد ١٠ ثواني.");
+      askUI();
+      for (const s of [15, 25, 42]) setTimeout(() => page() === "alerts" && loadHealth(), s * 1e3);
     } catch (e) {
       logErr(e);
       toast("مقدرناش نبعت الإشعار دلوقتي. جرّب بعد شوية.");

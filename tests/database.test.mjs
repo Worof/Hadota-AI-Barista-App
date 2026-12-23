@@ -10,7 +10,7 @@ create function auth.uid() returns uuid language sql stable as $$select nullif(c
 create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);
 create table storage.objects(id serial primary key,bucket_id text,name text);alter table storage.objects enable row level security;
 create function storage.foldername(n text) returns text[] language sql immutable as $$select (string_to_array(n,'/'))[1:array_length(string_to_array(n,'/'),1)-1]$$;
-create schema net;create table net.sent(u text,b jsonb,h jsonb);create function net.http_post(url text,body jsonb,headers jsonb) returns bigint language sql security definer as $$insert into net.sent values(url,body,headers);select 1::bigint$$;
+create schema net;create table net.sent(u text,b jsonb,h jsonb);create function net.http_post(url text,body jsonb,headers jsonb,timeout_milliseconds int default 5000) returns bigint language sql security definer as $$insert into net.sent values(url,body,headers);select 1::bigint$$;
 grant usage on schema auth,storage,public to authenticated,anon;grant all on storage.objects to authenticated;grant usage on all sequences in schema storage to authenticated;
 alter default privileges in schema public grant all on tables to authenticated,anon;alter default privileges in schema public grant all on sequences to authenticated;`);
 for(const f of files)await db.exec(fs.readFileSync(new URL(f,R),"utf8"));
@@ -177,4 +177,20 @@ test("013: on time after brewing, three mornings, a guest's choice, news from th
   await as(a,"select plan_nudge('low','x',now()+interval '1 day')");await db.query("update nudges set due_at=now()");await q("select send_due_nudges()");assert.equal((await q("select 1 from nudges")).length,0);
   const c=(await as(a,"select party_start() c")).rows[0].c;for(const g of["none","sweet"])await q("select party_pick($1,'00000000-0000-4000-8000-000000000001','ليلى','latte','hot',$2,false,'')",[c,g]);assert.deepEqual((await as(a,"select body from notifications where kind='guest'")).rows,[{body:"ليلى"}]);
   await assert.rejects(as(a,"select owner_announce('خبر')"),/not-owner/);await db.query("insert into app_owners values($1)",[a]);await assert.rejects(as(a,"select owner_announce('  ')"));assert.equal((await as(a,"select owner_announce('خبر') n")).rows[0].n,0);assert.equal((await q("select 1 from notifications where kind='update'")).length,2);await assert.rejects(as(a,"select owner_announce('تاني')"),/rate limit/);
+});
+
+test("014: a push that was cut off is sent again until it is confirmed, a trial is for one device, opening the app keeps what is known", async () => {
+  const L=fs.readdirSync(new URL("migrations/",R)).sort().map(f=>"migrations/"+f);const{db,U:[a,b],as}=await mk(["schema.sql",...L,L.at(-1)]);const q=async(s,p)=>(await db.query(s,p)).rows,sent=async()=>(await q("select b from net.sent")).map(x=>x.b),again=async()=>(await q("select push_again() n"))[0].n;
+  await db.exec("insert into app_secrets values('functions_url','https://f')");for(const[u,e]of[[a,"1"],[a,"2"],[b,"3"]])await as(u,`select save_push('https://push/${e}','k','a')`);const say=()=>q("select notify($1,null,'update',null,null,'x')",[a]),late=()=>db.exec("update notifications set push_due=now()-interval '1 second' where push_due is not null");
+  // an older send-push does not confirm, so nothing is repeated
+  await say();assert.equal((await sent()).length,1);assert.equal((await q("select 1 from notifications where push_due is not null")).length,0);
+  await db.exec("insert into app_secrets values('push_confirms','1')");await say();assert.equal(await again(),0);await late();assert.equal(await again(),1);const s=await sent();assert.equal(s.length,3);assert.deepEqual(s[1],s[2]);
+  for(let i=0;i<9;i++){await late();await again()}assert.equal((await sent()).length,7);assert.equal((await q("select 1 from notifications where push_due is not null")).length,0);   // the first time and five more
+  await say();await db.exec("update notifications set push_due=null where push_due is not null");await late();assert.equal(await again(),0);await say();await as(a,"update notifications set read_at=now()");await late();assert.equal(await again(),0);
+  await assert.rejects(as(a,"select push_again()"));await assert.rejects(as(a,"select call_push('{}')"));await assert.rejects(as(a,"update notifications set push_due=now()"));await assert.rejects(as(a,"update push_subscriptions set shown_at=now()"));
+  // the trial
+  const n=(await q("select 1 from notifications")).length;assert.equal((await as(a,"select test_push('https://push/3',10) t")).rows[0].t,false);assert.equal((await as(a,"select test_push('https://push/2',99) t")).rows[0].t,true);assert.deepEqual((await sent()).at(-1),{test:a,device:"https://push/2",wait:20});assert.equal((await q("select 1 from notifications")).length,n);
+  // the same person keeps what is known about the device, another person starts clean
+  await db.exec("update push_subscriptions set shown_at=now()");await as(a,"select save_push('https://push/1','k2','a')");assert.deepEqual((await as(a,"select p256dh,shown_at is not null s from push_subscriptions where endpoint='https://push/1'")).rows,[{p256dh:"k2",s:true}]);
+  await as(b,"select save_push('https://push/1','k','a')");assert.deepEqual((await q("select user_id,shown_at from push_subscriptions where endpoint='https://push/1'")),[{user_id:b,shown_at:null}]);
 });

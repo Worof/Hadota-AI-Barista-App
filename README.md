@@ -212,7 +212,7 @@ The AI model, the data store and the voice can each be swapped the same way: [ho
 
 ## The project in numbers
 
-<div align="center"><img src="docs/readme/stats.svg" width="100%" alt="462 automatic checks, 33 drinks, 190 voice recordings, 0 packages to install, and lines of code by part"></div>
+<div align="center"><img src="docs/readme/stats.svg" width="100%" alt="470 automatic checks, 33 drinks, 190 voice recordings, 0 packages to install, and lines of code by part"></div>
 
 Zero packages means the app itself: it loads one library, the Supabase client, from a CDN. Three packages are used for testing only.
 
@@ -221,10 +221,10 @@ Zero packages means the app itself: it loads one library, the Supabase client, f
 ```mermaid
 flowchart LR
     B[Branch] --> S[Style and<br>undefined names]
-    S --> U[110 logic tests]
-    U --> D[7 database tests<br>on real Postgres]
+    S --> U[111 logic tests]
+    U --> D[8 database tests<br>on real Postgres]
     D --> P[10 analytics tests]
-    P --> W[335 browser checks<br>320 to 1280 px]
+    P --> W[341 browser checks<br>320 to 1280 px]
     W --> M{Merge}
     M --> V[Vercel: the app]
     M --> Q[Supabase: new migrations]
