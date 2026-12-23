@@ -1,5 +1,5 @@
 {
- "version": "1.4.3",
+ "version": "1.5.0",
  "catalog": {
   "beans": 25,
   "origins": 22,
@@ -13,14 +13,14 @@
  },
  "code": {
   "appFiles": 43,
-  "appLines": 7913,
+  "appLines": 7936,
   "featureFiles": 33,
   "functionFiles": 13,
   "functionLines": 490,
   "sqlFiles": 14,
   "sqlLines": 1484,
   "testFiles": 20,
-  "testLines": 2000,
+  "testLines": 2010,
   "runtimeDependencies": 0
  },
  "database": {
@@ -42,16 +42,16 @@
   "names": 121
  },
  "weight": {
-  "firstLoadKB": 549,
-  "scripts": 42
+  "firstLoadKB": 559,
+  "scripts": 43
  },
  "checks": {
-  "logic (Node)": 111,
+  "logic (Node)": 112,
   "database (Postgres)": 8,
   "analytics (Python)": 10,
   "browser": {
    "advanced": 58,
-   "e2e": 21,
+   "e2e": 23,
    "features": 42,
    "newer": 39,
    "party": 51,
@@ -61,6 +61,6 @@
   }
  },
  "git": {
-  "commits": 63
+  "commits": 65
  }
 }

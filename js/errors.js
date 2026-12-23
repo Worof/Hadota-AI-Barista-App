@@ -1,6 +1,6 @@
 /* Error reports. Loaded before everything else, so it also catches a file that breaks while loading.
    Sent: the message, the file and line, the page, the version and the browser's name. Never sent: the name, the account, anything typed. */
-const VERSION = "1.4.3";
+const VERSION = "1.5.0";
 const Report = (() => {
   /* what is not a bug: no internet, a blocked sound, a browser extension, a wrong password */
   const NOT_OURS =

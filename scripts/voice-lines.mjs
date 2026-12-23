@@ -13,6 +13,7 @@ add(T.hadota.greeting); add("أكلمك كراجل ولا كست؟"); add(T.line
 T.cheers.forEach((c) => add(T.result.intro + " " + c));
 for (const q of Object.values(T.q)) if (q.ask) { add(q.ask); T.callouts.forEach((c) => add(c + q.ask)); }
 ["يا أهلاً!", "أحلى فنجان ليك", "بتزغزغني!", "صحصحت؟", "عينيا ليك"].forEach((t) => texts.add(t));   // tapping him (hadota.js TRICKS)
+const { JOKES, QUIPS } = new Function(fs.readFileSync(path.join(root, "jokes.js"), "utf8") + ";return {JOKES,QUIPS}")(); [...JOKES, ...Object.values(QUIPS)].forEach((j) => texts.add(j[1]));
 add(T.extras.thanksHigh); add(T.extras.thanksLow); add("اسألني في أي حاجة عن القهوة."); add("فهمتك. الخلطة دي على كلامك بالظبط.");
 const items = [...texts].map((text) => ({ id: crypto.createHash("sha1").update(text).digest("hex").slice(0, 10), text }));
 for (const [key, say] of [["off", OFF], ...KB.map((k) => ["kb:" + k.id, k.a])]) items.push({ id: crypto.createHash("sha1").update(say).digest("hex").slice(0, 10), text: key, say });

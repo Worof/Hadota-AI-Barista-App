@@ -425,6 +425,7 @@ Every change goes: branch → tests → pull request → merge. Merging publishe
 | a page or a feature | one new file in `js/`: [how to](ARCHITECTURE.md) |
 | the database | a **new** numbered file in `supabase/migrations`. Never edit one that already ran |
 | "what is new" in the app | a line in `NEWS` in [`alerts.js`](../js/alerts.js) |
+| a joke or a trick | a line in [`jokes.js`](../jokes.js): one sentence, never "you". A new move is a `.m-name` in `style.css` and its length in `MS` in [`hadota.js`](../hadota.js) |
 | a line he says aloud | `npm run voice:lines` lists every line. Record it, then add it to `assets/voice/manifest.json` |
 | any file the phone loads | raise `V` in [`sw.js`](../sw.js), and the version in `package.json` and `js/errors.js` |
 
@@ -462,7 +463,7 @@ To open this page, add your user id to `app_owners`: [how to](PROCESS.md).
 
 ## 14. Every file
 
-The base: [`engine.js`](../engine.js) knows coffee, [`data.js`](../data.js) holds the texts, [`brain.js`](../brain.js) and [`knowledge.js`](../knowledge.js) answer on the phone, [`backend.js`](../backend.js) saves, [`gender.js`](../gender.js) speaks to women as women, [`hadota.js`](../hadota.js) moves the character. The rest is one job for each file:
+The base: [`engine.js`](../engine.js) knows coffee, [`data.js`](../data.js) holds the texts, [`brain.js`](../brain.js) and [`knowledge.js`](../knowledge.js) answer on the phone, [`backend.js`](../backend.js) saves, [`gender.js`](../gender.js) speaks to women as women, [`hadota.js`](../hadota.js) moves the character, [`jokes.js`](../jokes.js) has his jokes. The rest is one job for each file:
 
 <!-- app:files -->
 

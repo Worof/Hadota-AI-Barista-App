@@ -38,6 +38,8 @@ Every picture here is a recording of the real app, made by a [script](scripts/re
 </tr>
 </table>
 
+<div align="center"><img src="docs/readme/app-funny.gif" width="300" alt="Hadota dances, sneezes coffee beans, spins, gets dizzy, faints when he hears the word tea, and falls asleep"><br><b>Tap him</b><br><sub>A new trick and a new joke each time. Left alone, he falls asleep</sub></div>
+
 ---
 
 ## What he does
@@ -212,7 +214,7 @@ The AI model, the data store and the voice can each be swapped the same way: [ho
 
 ## The project in numbers
 
-<div align="center"><img src="docs/readme/stats.svg" width="100%" alt="470 automatic checks, 33 drinks, 190 voice recordings, 0 packages to install, and lines of code by part"></div>
+<div align="center"><img src="docs/readme/stats.svg" width="100%" alt="473 automatic checks, 33 drinks, 190 voice recordings, 0 packages to install, and lines of code by part"></div>
 
 Zero packages means the app itself: it loads one library, the Supabase client, from a CDN. Three packages are used for testing only.
 
@@ -221,10 +223,10 @@ Zero packages means the app itself: it loads one library, the Supabase client, f
 ```mermaid
 flowchart LR
     B[Branch] --> S[Style and<br>undefined names]
-    S --> U[111 logic tests]
+    S --> U[112 logic tests]
     U --> D[8 database tests<br>on real Postgres]
     D --> P[10 analytics tests]
-    P --> W[341 browser checks<br>320 to 1280 px]
+    P --> W[343 browser checks<br>320 to 1280 px]
     W --> M{Merge}
     M --> V[Vercel: the app]
     M --> Q[Supabase: new migrations]

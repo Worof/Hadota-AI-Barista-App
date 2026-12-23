@@ -145,6 +145,28 @@ button.tag.on{background:var(--pri);color:var(--onpri)}
 .m-shiver .walker{animation:shiver .09s linear infinite alternate}@keyframes shiver{from{transform:translateX(-.8%)}to{transform:translateX(.8%)}}
 .m-love .up{animation:sway .5s ease-in-out infinite alternate}@keyframes sway{from{transform:rotate(-2deg)}to{transform:rotate(2deg)}}
 .m-think .hd{transform:rotate(6deg)}.m-think .pu{transform:translate(2.600px,-2.600px)}.m-think .p-brows{transform:translateY(-14%)}
+/* funny ones: the same parts, no new drawing */
+.m-dance .walker{animation:groove .8s ease-in-out infinite}.m-dance .hd{animation:bob .4s ease-in-out infinite alternate}.m-dance .p-arm-r{animation:shimmy .8s ease-in-out infinite}.m-dance .p-arm-l{animation:shimmy2 .8s ease-in-out infinite}.m-dance .p-leg-l{animation:step .8s ease-in-out infinite}.m-dance .p-leg-r{animation:step .8s -.4s ease-in-out infinite}.m-dance .lid,.m-dance .lash{animation:none;opacity:1}
+@keyframes groove{0%,to{transform:translate(-6%,0) rotate(-8deg)}25%,75%{transform:translate(0,-5%) rotate(0deg)}50%{transform:translate(6%,0) rotate(8deg)}}@keyframes bob{from{transform:rotate(-10deg)}to{transform:rotate(10deg)}}@keyframes shimmy{0%,to{transform:rotate(4deg)}50%{transform:rotate(-46deg)}}@keyframes shimmy2{0%,to{transform:rotate(4deg)}50%{transform:rotate(-14deg)}}
+.m-spin .walker{animation:spin 1.450s cubic-bezier(.4,0,.3,1)}@keyframes spin{0%{transform:translateY(0%) scale(1,1) rotateY(0deg) rotate(0deg)}14%{transform:translateY(3%) scale(1.06,0.9) rotateY(-25deg) rotate(0deg)}74%{transform:translateY(-7%) scale(1,1) rotateY(1080deg) rotate(0deg)}82%{transform:translateY(0%) scale(1,1) rotateY(1080deg) rotate(9deg)}90%{transform:translateY(0%) scale(1,1) rotateY(1080deg) rotate(-6deg)}to{transform:translateY(0%) scale(1,1) rotateY(1080deg) rotate(0deg)}}
+.m-sneeze .hd{animation:sneeze 2.200s ease-in}.m-sneeze .up{animation:sneezeb 2.200s ease-in}.m-sneeze .lid,.m-sneeze .lash{animation:shut 2.200s step-end}.m-sneeze .p-jaw{animation:gasp 2.200s step-end}.m-sneeze .p-brows{transform:translateY(-22%)}
+@keyframes sneeze{0%{transform:rotate(0deg)}14%{transform:rotate(7deg)}22%{transform:rotate(4deg)}44%{transform:rotate(16deg) translateY(-1%)}50%{transform:rotate(-24deg) translateY(5%)}62%{transform:rotate(-15deg) translateY(4%)}82%,to{transform:rotate(0deg)}}@keyframes sneezeb{0%,20%{transform:rotate(0deg) scale(1,1)}44%{transform:rotate(5deg) scale(1.02,1.03)}50%{transform:rotate(-11deg) scale(1.03,.92)}72%,to{transform:rotate(0deg) scale(1,1)}}@keyframes shut{0%{opacity:0}34%{opacity:1}66%,to{opacity:0}}@keyframes gasp{0%{transform:none}14%{transform:translateY(7%)}24%{transform:none}32%{transform:translateY(11%)}50%,to{transform:none}}
+.m-dizzy .walker{animation:shiver .08s linear infinite alternate}.m-dizzy .hd{animation:reel .9s linear infinite}.m-dizzy .pu{transition:none;animation:roll .5s linear infinite}.m-dizzy .lid,.m-dizzy .lash{animation:none;opacity:0}.m-dizzy .p-brows{transform:translateY(-26%)}
+@keyframes reel{0%,to{transform:rotate(-10deg)}25%{transform:rotate(0deg) translateY(-2%)}50%{transform:rotate(10deg)}75%{transform:rotate(0deg) translateY(2%)}}@keyframes roll{0%,to{transform:translate(3.200px,0)}25%{transform:translate(0,2.600px)}50%{transform:translate(-3.200px,0)}75%{transform:translate(0,-2.600px)}}
+.m-dizzy .walker::before,.m-dizzy .walker::after{content:"✦";position:absolute;z-index:2;left:43%;top:-3%;font-size:clamp(14px,calc(var(--cw,260px)*.080),26px);line-height:1;color:var(--gold);animation:orbit 1.100s linear infinite}.m-dizzy .walker::after{animation-delay:-.55s}
+@keyframes orbit{0%,to{transform:translate(170%,0) scale(1)}25%{transform:translate(0,55%) scale(1.25)}50%{transform:translate(-170%,0) scale(1)}75%{transform:translate(0,-45%) scale(.65)}}
+.m-faint .sh,.m-spin .sh{animation:shadow 1.450s ease-in-out}.m-faint .sh{animation:lie 3.400s ease-in}@keyframes lie{0%,25%,88%,to{transform:none}41%,74%{transform:scaleX(1.700)}}.m-moon .sh{animation:moon 2.600s linear}
+.m-faint .walker{transform-origin:47% 97%;animation:faint 3.400s ease-in both}.m-faint .p-arm-r{animation:drama 3.400s ease-out}.m-faint .lid,.m-faint .lash{animation:shut2 3.400s step-end}.m-faint .p-brows{transform:translateY(-20%)}
+@keyframes faint{0%,to{transform:translate(0%,0%) rotate(0deg)}9%{transform:translate(0%,0%) rotate(-6deg)}17%{transform:translate(0%,0%) rotate(7deg)}25%{transform:translate(0%,0%) rotate(-5deg)}41%{transform:translate(-38%,-19%) rotate(78deg)}46%{transform:translate(-38%,-20%) rotate(70deg)}51%,74%{transform:translate(-38%,-19%) rotate(78deg)}88%{transform:translate(0%,0%) rotate(-7deg)}}@keyframes drama{0%,to{transform:none}12%,34%{transform:rotate(-38deg)}50%,74%{transform:rotate(8deg)}}@keyframes shut2{0%{opacity:0}22%{opacity:1}76%,to{opacity:0}}
+.m-moon .walker{animation:moon 2.600s linear}.m-moon .up{animation:none;transform:rotate(4deg)}.m-moon .hd{animation:bob .33s ease-in-out infinite alternate}.m-moon .p-leg-l{animation:glide .65s linear infinite}.m-moon .p-leg-r{animation:glide .65s -.325s linear infinite}
+@keyframes moon{0%{transform:none}45%,55%{transform:translateX(17%)}to{transform:none}}@keyframes glide{0%,to{transform:translateX(-14%)}50%{transform:translateX(14%) translateY(-6%) rotate(5deg)}}
+.m-brows .p-brows{animation:brows .32s ease-in-out infinite alternate}.m-brows .hd{transform:rotate(5deg)}.m-brows .lid,.m-brows .lash{animation:none;opacity:0}@keyframes brows{from{transform:translateY(22%)}to{transform:translateY(-36%)}}
+.m-proud .up{animation:proud 2.300s ease-in-out}.m-proud .hd{transform:rotate(9deg) translateY(-1%)}.m-proud .lid,.m-proud .lash{animation:none;opacity:1}.m-proud .p-brows{transform:translateY(-24%)}@keyframes proud{0%,to{transform:scale(1,1)}25%,70%{transform:scale(1.085,1.045)}48%{transform:scale(1.05,1.02)}}
+.m-yawn .p-jaw{animation:yawn 2.600s ease-in-out}.m-yawn .hd{animation:yawnh 2.600s ease-in-out}.m-yawn .lid,.m-yawn .lash{animation:shut2 2.600s step-end}.m-yawn .up{animation:proud 2.600s ease-in-out}@keyframes yawn{0%,82%,to{transform:none}28%,58%{transform:translateY(12%)}}@keyframes yawnh{0%,to{transform:rotate(0deg)}32%,58%{transform:rotate(15deg)}}
+.m-sleep .hd{animation:nap 3.800s ease-in-out infinite}.m-sleep .lid,.m-sleep .lash{animation:none;opacity:1}.m-sleep .p-brows{transform:translateY(10%)}.m-sleep .up{animation:breathe2 3.800s ease-in-out infinite}.m-sleep .p-arm-r{transform:rotate(7deg)}
+@keyframes nap{0%,to{transform:rotate(-9deg) translateY(2%)}50%{transform:rotate(-14deg) translateY(3.500%)}}@keyframes breathe2{50%{transform:scale(1.018,.985)}}
+.m-sleep .walker::before,.m-sleep .walker::after{content:"خخخ";position:absolute;z-index:2;left:62%;top:2%;font:400 clamp(16px,calc(var(--cw,260px)*.090),30px) Lalezar,sans-serif;color:var(--gold);opacity:0;animation:snore 3.800s ease-out infinite}.m-sleep .walker::after{animation-delay:1.900s}
+@keyframes snore{0%{opacity:0;transform:translate(-30%,40%) scale(.5)}25%{opacity:1}to{opacity:0;transform:translate(70%,-110%) scale(1.15) rotate(10deg)}}
 .m-shy .hd{transform:rotate(9deg)}.m-shy .lid,.m-shy .lash{animation:none;opacity:1}
 .beans{inset:0;pointer-events:none}.beans i{position:absolute;left:46%;top:36%;width:15px;height:20px;border-radius:50%;background:linear-gradient(90deg,#a86a38 43%,#4a2a17 43% 57%,#a86a38 57%);opacity:0;animation:fly 1.150s cubic-bezier(.15,.7,.4,1) both}
 @keyframes fly{0%{opacity:1;transform:rotate(var(--a)) translateY(0) scale(.4)}70%{opacity:1}to{opacity:0;transform:rotate(var(--a)) translateY(-190px) rotate(300deg) scale(1)}}
@@ -160,7 +182,8 @@ button.tag.on{background:var(--pri);color:var(--onpri)}
 .hero{--fl:76px;--cw:min(64vw,255px);margin:calc(var(--s4)*-1) calc(var(--gut)*-1) 0;padding:var(--s5) var(--gut) calc(var(--fl)*.3)}
 .hero .tx>p{color:var(--onwall-mute);font-size:1.08rem;max-width:32em;margin:var(--s3) 0 var(--s4)}.hero label{display:block;font-weight:600;margin-bottom:.5rem}
 .hero .go{display:flex;gap:var(--s1);max-width:30rem}.hero .go input{flex:1;min-width:0;border-color:transparent}.hero .go .btn{width:auto;white-space:nowrap}
-.hero .cast{position:relative;margin-top:var(--s6)}.hero .bub{top:0;inset-inline-start:0}
+/* the bubble grows upwards from above his head, so a long joke never hides his face */
+.hero .cast{position:relative;margin-top:5rem}.hero .bub{bottom:calc(100% + .15rem);inset-inline-start:0;font-size:1.15rem;max-width:min(17rem,100%)}
 .steps3{display:grid;gap:var(--s4);list-style:none;margin:0;padding:0;counter-reset:s}
 .steps3 li{counter-increment:s;display:grid;grid-template-columns:3.2rem 1fr;align-items:start}
 .steps3 li::before,.make li::before{content:counter(s);font:2.8rem/1 var(--display);color:var(--link)}.steps3 h3{margin-bottom:.25rem}
@@ -247,7 +270,7 @@ details summary{cursor:pointer;font-weight:600;font-size:1.1rem;min-height:30px}
 }
 @media(min-width:760px){
  .hero{display:grid;grid-template-columns:1.1fr 1fr;gap:var(--s6);align-items:end;--fl:104px;--cw:min(40vw,56vh,430px);padding-top:var(--s6)}
- .hero .tx{align-self:center;padding-bottom:calc(var(--fl) + 1rem)}.hero .cast{margin:0}.hero .bub{top:4%}
+ .hero .tx{align-self:center;padding-bottom:calc(var(--fl) + 1rem)}.hero .cast{margin:5rem 0 0}.hero .bub{font-size:1.3rem}
  .band{grid-template-columns:1fr auto;align-items:center}.band .btn{justify-self:end}
 }
 @media(min-width:860px){
