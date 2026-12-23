@@ -29,6 +29,7 @@ try:
         cup("french-press"); pg.click("a[href^='#brew/']"); pg.wait_for_timeout(250); chk("brewing shows one step at a time", "1 من" in txt() and pg.query_selector("#tm") is None)
         pg.click("[data-a=bnext]"); pg.click("[data-a=bnext]"); pg.wait_for_timeout(100); chk("a timer where the coffee waits", txt("#tm") == "4:00"); pg.click("[data-a=tgo]"); pg.wait_for_timeout(1300); chk("it counts down", txt("#tm") in ("3:58", "3:59"), txt("#tm"))
         go("#home"); ev("BR.end=Date.now()+300;0"); pg.wait_for_timeout(900); chk("it rings even on another page", "الوقت خلص" in txt("#toast") and ev("BR.end") == 0)
+        pg.wait_for_timeout(400); ev("mute=false;window.__said=[];window.__pc=playClips;playClips=l=>{window.__said.push(...l)};BR.end=Date.now()+200;clearInterval(BRT);BRT=setInterval(tick,100);0"); pg.wait_for_timeout(1700); said = ev("window.__said"); chk("and Hadota says it with his own recording", len(said) == 1 and os.path.getsize(os.path.join(ROOT, said[0])) > 3000, str(said)); ev("mute=true;playClips=window.__pc;0")
         ev("history.back()"); pg.wait_for_timeout(250); chk("and the place is kept", "3 من" in txt())
         while pg.query_selector("[data-a=bnext]"): pg.click("[data-a=bnext]"); pg.wait_for_timeout(60)
         pg.click("[data-a=bdone]"); pg.wait_for_timeout(300); chk("finishing counts the cup and moves the reminder closer", ev("me().cups.length") == 1 and did("remind")[-1][1]["minutes"] == 25)
