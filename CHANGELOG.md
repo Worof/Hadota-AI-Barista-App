@@ -3,6 +3,11 @@
 One entry for each version people get. The number is in `package.json` and `js/errors.js` (a test keeps them the same).
 Third number = fixes, second = something new, first = something old stops working.
 
+## 1.4.2 (December 2026)
+- In the live guide for guests, "wait about 21 minutes" now counts down.
+- The learning simulation (`npm run sim`) runs again.
+- A new README, with recordings and simulations made from the app itself (`npm run readme`).
+
 ## 1.4.1 (December 2026)
 - Reminders arrive by themselves: after brewing on time (also at night), after "not made yet" again in three hours, and the coffee of the day at 9 for whoever allows notifications (three mornings without a visit, then it stops).
 - The invitation to turn on notifications says what will come, and also shows after a blend.

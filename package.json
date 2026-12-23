@@ -1,6 +1,6 @@
 {
   "name": "hadota",
-  "version": "1.4.1",
+  "version": "1.4.2",
   "private": true,
   "type": "module",
   "description": "Hadota - Egyptian Arabic AI barista (static PWA + Supabase)",
@@ -23,6 +23,7 @@
     "brain:train": "node scripts/train_router.mjs && node scripts/seed_knowledge.mjs",
     "test:features": "python3 tests/features.py",
     "test:db": "node --test tests/database.test.mjs",
+    "readme": "node scripts/readme_stats.mjs && python3 scripts/readme_media.py",
     "lint": "eslint . && prettier --check \"js/*.js\"",
     "format": "prettier --write \"js/*.js\"",
     "test:newer": "python3 tests/newer.py",

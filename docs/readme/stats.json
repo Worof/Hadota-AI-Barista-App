@@ -1,0 +1,66 @@
+{
+ "version": "1.4.2",
+ "catalog": {
+  "beans": 25,
+  "origins": 22,
+  "drinks": 33,
+  "flavours": 32,
+  "addons": 37,
+  "milks": 8,
+  "questions": 14,
+  "answers": 65,
+  "sources": 67
+ },
+ "code": {
+  "appFiles": 43,
+  "appLines": 7844,
+  "featureFiles": 33,
+  "functionFiles": 13,
+  "functionLines": 459,
+  "sqlFiles": 13,
+  "sqlLines": 1412,
+  "testFiles": 20,
+  "testLines": 1963,
+  "runtimeDependencies": 0
+ },
+ "database": {
+  "tables": 32,
+  "functions": 52,
+  "policies": 53,
+  "triggers": 23,
+  "migrations": 12
+ },
+ "edge": [
+  "ask-hadota",
+  "hadota-voice",
+  "read-bag",
+  "read-cup",
+  "send-push"
+ ],
+ "voice": {
+  "clips": 190,
+  "names": 121
+ },
+ "weight": {
+  "firstLoadKB": 544,
+  "scripts": 42
+ },
+ "checks": {
+  "logic (Node)": 109,
+  "database (Postgres)": 7,
+  "analytics (Python)": 10,
+  "browser": {
+   "advanced": 58,
+   "e2e": 21,
+   "features": 42,
+   "newer": 39,
+   "party": 51,
+   "remembers": 56,
+   "smart": 45,
+   "voice": 23
+  }
+ },
+ "git": {
+  "commits": 59
+ }
+}
