@@ -1,6 +1,6 @@
 // The parts of the server functions that decide things: what the model is told, what is accepted back, and what a push message says.
 import test from "node:test"; import assert from "node:assert/strict"; import fs from "node:fs"; import path from "node:path"; import { fileURLToPath } from "node:url";
-import { clean, messages, parse, DRINKS } from "../supabase/functions/ask-hadota/core.js"; import { message } from "../supabase/functions/send-push/core.js";
+import { clean, messages, parse, relay, DRINKS } from "../supabase/functions/ask-hadota/core.js"; import { message } from "../supabase/functions/send-push/core.js";
 import { catalog, file } from "../scripts/make_catalog.mjs";
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const KN = [{ id: "p-fishawy", title: "الفيشاوي", answer: "في خان الخليلي", steps: null }, { id: "v60", title: "V60", answer: "٢٥٠ مل", steps: ["صب", "استنى"] }];
@@ -27,3 +27,15 @@ test("push messages say who did what and open the right page", () => {
   assert.match(message({ id: 1, kind: "like", post_id: "P", n: 5 }, "منى").title, /منى و4 كمان/); assert.equal(message({ id: 1, kind: "joined", table_id: "T" }).url, "#table/T"); assert.equal(message({ id: 9, kind: "update", body: "جديد" }).url, "#alerts");
   const sql = fs.readFileSync(path.join(root, "supabase/migrations/004_brain_and_notifications.sql"), "utf8"); for (const k of /kind in \(([^)]+)\)/.exec(sql)[1].match(/\w+/g)) assert.notEqual(message({ id: 1, kind: k, body: "x" }, "أ").title, "حدوتة", k);
 });
+const nap = (ms) => new Promise((r) => setTimeout(r, ms)), quick = { wait: 20, total: 300, pause: 5 };
+test("a slow model does not hold up the answer: the next one starts and the first good answer wins", async () => {
+  const seen = [], r = await relay(["slow", "ok"], async (m, sig) => { seen.push(m); if (m === "slow") { await nap(200); return "late"; } assert.ok(!sig.aborted); return "hi"; }, quick);
+  assert.equal(r.value, "hi"); assert.equal(r.model, "ok"); assert.deepEqual(seen, ["slow", "ok"]);
+});
+test("a slow model still wins when the ones after it fail", async () => assert.equal((await relay(["slow", "bad"], async (m) => { if (m === "bad") throw new Error("503"); await nap(60); return "late"; }, { ...quick, rounds: 1 })).value, "late"));
+test("busy models get a second round, a refused key stops at once, and silence ends on time", async () => {
+  let n = 0; const r = await relay(["a", "b"], async () => { if (++n < 3) throw new Error("503"); return "hi"; }, quick); assert.equal(r.value, "hi"); assert.equal(n, 3); assert.equal(r.why, "a 503, b 503");
+  n = 0; const f = await relay(["a", "b"], async () => { n++; throw Object.assign(new Error("401"), { fatal: true }); }, quick); assert.equal(f.value, undefined); assert.equal(n, 1);
+  let aborted = false; const s = await relay(["a"], (m, sig) => new Promise(() => sig.addEventListener("abort", () => { aborted = true; })), { ...quick, total: 60 }); assert.match(s.why, /out of time/); assert.ok(aborted);
+});
+test("fact codes never show up in what people read", () => assert.deepEqual(parse('{"text":"اسم قديم [v60], [p-fishawy]. خد [بالك] [xx]","steps":["صب [v60, p-fishawy]."]}', new Set(["v60", "p-fishawy"])), { text: "اسم قديم. خد [بالك] [xx]", order: null, steps: ["صب."] }));
