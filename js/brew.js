@@ -61,7 +61,7 @@ function tick() {
   brewLeave();
   bell();
   if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
-  if (!mute) speak("الوقت خلص!");
+  setTimeout(() => !mute && !speaking && speak("الوقت خلص!"), 1000); // after the bell
   Hadota.react("wave");
   toast("الوقت خلص! كمّل الخطوة اللي بعدها.");
   if (page() === "brew") render();

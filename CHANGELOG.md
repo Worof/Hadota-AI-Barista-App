@@ -3,6 +3,9 @@
 One entry for each version people get. The number is in `package.json` and `js/errors.js` (a test keeps them the same).
 Third number = fixes, second = something new, first = something old stops working.
 
+## 1.1.1 (December 2026)
+- Hadota says "الوقت خلص!" when the brewing timer ends, and "اللي بعدها." after the first step.
+
 ## 1.1.0 (December 2026)
 **New**
 - Rate a cup in one tap on the first page, on every recipe, and from a reminder after the coffee.
