@@ -60,6 +60,10 @@ const PARENT = {
   r: "",
   story: "",
   privacy: "",
+  memory: "",
+  photo: "",
+  guests: "",
+  train: "",
 };
 /* ---- render: routing, say-once, subscriptions ---- */
 function render() {
@@ -86,6 +90,8 @@ function render() {
     ["#wi", "wish"],
     ["#nm", "start"],
     ["#ap", "signin"],
+    ["#mt", "memadd"],
+    ["#gt", "gread"],
   ]) {
     const el = $(id);
     if (el)

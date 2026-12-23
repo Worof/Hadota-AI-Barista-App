@@ -76,3 +76,14 @@ test("the backup service: asked only when the first gave nothing, with a shorter
   const know = Array.from({ length: 60 }, (_, i) => ({ id: "k" + i, title: i === 7 ? "كنكة القهوة التركي" : "موضوع " + i, answer: "كلام ".repeat(120) })), inp = clean({ q: "انضف الكنكة ازاي؟", history: Array.from({ length: 12 }, (_, i) => ({ role: i % 2 ? "assistant" : "user", text: "كلام طويل ".repeat(100) })) });
   const m = short(inp, know), all = m.map((x) => x.content).join(""); assert.ok(m[0].content.includes("[k7]")); assert.ok(!m[0].content.includes("[k9]")); assert.ok(all.length < 13000, String(all.length)); assert.ok(m.length <= 6); assert.match(m.at(-1).content, /الكنكة ازاي/);
 });
+
+test("what he may remember: two short sentences, and never in an answer kept for others", async () => {
+  const r = parse(JSON.stringify({ text: "تمام", remember: ["مبحبش القرفة", "x".repeat(300), "c", 5] })); assert.equal(r.remember.length, 2); assert.equal(r.remember[1].length, 120); assert.equal(parse('{"text":"تمام","remember":[]}').remember, undefined);
+  const fs = await import("node:fs"); assert.match(fs.readFileSync(new URL("../supabase/functions/ask-hadota/index.ts", import.meta.url), "utf8"), /keep && got\.value\) delete got\.value\.remember/);
+});
+test("a photo of the cup: only known words go in, only short plain text comes out", async () => {
+  const cup = await import("../supabase/functions/read-cup/core.js"); assert.deepEqual(cup.ask({ what: "x", tool: "__proto__", taste: "constructor", woman: "yes" }), { what: "cup", tool: "", taste: "", woman: false });
+  const m = cup.messages("data:image/png;base64,AA", cup.ask({ what: "grind", tool: "french", taste: "" })); assert.match(m[0].content, /ground coffee/); assert.match(m[1].content[0].text, /coarse/); assert.equal(m[1].content[1].image_url.url, "data:image/png;base64,AA");
+  assert.equal(cup.parse("nope"), null); assert.deepEqual(cup.parse('{"found":false,"sees":"a man"}'), { found: false }); const r = cup.parse(JSON.stringify({ found: true, sees: "**وش**", sure: "certain", tips: [{ why: "a", fix: "b" }, { why: "no fix" }, null, { fix: "c".repeat(500) }] })); assert.equal(r.sees, "وش"); assert.equal(r.sure, "low"); assert.equal(r.tips.length, 2); assert.equal(r.tips[1].fix.length, 200); assert.equal(cup.parse('{"found":true}'), null);
+  assert.equal(message({ kind: "beans", body: "بن" }).url, "#shelf"); assert.equal(message({ kind: "today", body: "لاتيه" }).url, "#home");
+});

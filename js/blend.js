@@ -38,7 +38,11 @@ function tahweeg(R, a) {
   if (d === "turkish" && !out.size) add("cardamom", 0.8);
   return fmt(out);
   function fmt(m) {
-    return [...m.keys()].slice(0, 3).map(k => ({ n: SP[k][0], g: Math.round(SP[k][1] * (m.get(k) > 5 ? 1 : Math.min(1, m.get(k))) * 10) / 10 }));
+    const no = known().avoid;
+    return [...m.keys()]
+      .filter(k => !no.has(k))
+      .slice(0, 3)
+      .map(k => ({ n: SP[k][0], g: Math.round(SP[k][1] * (m.get(k) > 5 ? 1 : Math.min(1, m.get(k))) * 10) / 10 }));
   }
 }
 
@@ -255,7 +259,7 @@ function opinionBox(e) {
   const notes = e ? (me().notes || []).filter(n => n.recipe === rid(e)) : [];
   return `<section class="card" id="ob"><h3>${e ? "رأيك وتجربتك في الوصفة دي" : "قول لحدوتة رأيك أو ذوقك"}</h3><p class="mute">اختار اللي ينطبق أو اكتب بكلامك، وحدوتة هيظبط خلطاتك الجاية عليه.</p>
 <div id="ft" class="tags">${FEEDBACK_TAGS.map(t => `<button class="tag ${S.fbSel && S.fbSel.includes(t.id) ? "on" : ""}" data-a="ftag" data-id="${t.id}">${t.ar}</button>`).join("")}</div>
-<textarea id="fbt" rows="3" maxlength="600" placeholder="مثلاً: كانت حامضة شوية، وأنا بحب الشوكولاتة ومبحبش الفواكه" aria-label="رأيك"></textarea>
+<textarea id="fbt" rows="3" maxlength="600" placeholder="مثلاً: كانت حامضة شوية، وأنا بحب الشوكولاتة ومبحبش الفواكه" aria-label="رأيك"></textarea>${trainHint()}
 <button class="btn" data-a="fbsend" ${e ? `data-id="${rid(e)}"` : ""}>ابعت رأيي</button>${notes.length ? `<h4>آراؤك في الوصفة دي</h4>${notes.map(noteHTML).join("")}` : ""}</section>`;
 }
 function learnFrom(text, tags, e) {

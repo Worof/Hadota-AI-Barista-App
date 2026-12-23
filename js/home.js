@@ -95,15 +95,15 @@ function loadAct() {
 V.more = () => {
   const u = me(),
     row = (h, i, l, n) => `<a class="row" href="${h}">${ic(i)}<span>${l}</span>${n ? `<span class="n">${n}</span>` : ""}${ic("go")}</a>`,
+    all = PLUG.more.map(fn => fn()).filter(Boolean),
+    extra = g =>
+      all
+        .filter(x => (x[4] || 0) === g)
+        .map(x => row(...x))
+        .join(""),
     sw = (a, l, on) => `<button class="row" role="switch" aria-checked="${on}" data-a="${a}"><span>${l}</span><i class="sw"></i></button>`;
-  return `${head("القايمة")}<div class="split even"><div class="list">${row("#favorites", "heart", "المفضلة", u && (u.favs || []).length)}${row("#shoplist", "list", "قايمة التسوق", u && (u.bag || []).length)}${row("#usage", "chart", "وصفاتي وذوقي <span class='mute'>استخدامي ونشاطي</span>")}${PLUG.more
-    .map(fn => fn())
-    .filter(Boolean)
-    .map(x => row(...x))
-    .join(
-      "",
-    )}${row("#chat", "talk", "اسأل حدوتة عن القهوة")}${row("#guide", "book", "دليل القهوة <span class='mute'>مصر والعالم العربي: وصفات وماركات وأماكن</span>")}${row("#alerts", "bell", "الإشعارات", unread() || "")}${row("#account", "user", ACCT ? esc(ACCT.name) : "سجّل دخول أو اعمل حساب")}</div>
-<div><h3>${T.app.settings}</h3><div class="stack"><div class="list">${sw("mute", "الصوت" + `<span class="mute">${VM && Object.keys(VM).length ? "صوت حدوتة والقهوة حواليه" : "صوت القهوة. كلام حدوتة بيظهر مكتوب"}</span>`, !mute)}<div class="row"><span><label for="vl">${T.app.ambience}</label><input type="range" min="0" max="100" value="${vol * 100}" id="vl"></span></div>${sw("theme", "الوضع الليلي", isDark())}${sw("big", T.app.largeText, !!UI.big)}${window._ip ? `<button class="row" data-a="install">${ic("down")}<span>ثبّت حدوتة على جهازك</span></button>` : ""}</div>
+  return `${head("القايمة")}<div class="split even"><div class="list">${row("#favorites", "heart", "المفضلة", u && (u.favs || []).length)}${row("#shoplist", "list", "قايمة التسوق", u && (u.bag || []).length)}${row("#usage", "chart", "وصفاتي وذوقي <span class='mute'>استخدامي ونشاطي</span>")}${extra(0)}${row("#chat", "talk", "اسأل حدوتة عن القهوة")}${row("#guide", "book", "دليل القهوة <span class='mute'>مصر والعالم العربي: وصفات وماركات وأماكن</span>")}${row("#alerts", "bell", "الإشعارات", unread() || "")}${row("#account", "user", ACCT ? esc(ACCT.name) : "سجّل دخول أو اعمل حساب")}</div>
+<div><h3>أدوات حدوتة</h3><div class="list tools">${extra(1)}</div><h3>${T.app.settings}</h3><div class="stack"><div class="list">${sw("mute", "الصوت" + `<span class="mute">${VM && Object.keys(VM).length ? "صوت حدوتة والقهوة حواليه" : "صوت القهوة. كلام حدوتة بيظهر مكتوب"}</span>`, !mute)}<div class="row"><span><label for="vl">${T.app.ambience}</label><input type="range" min="0" max="100" value="${vol * 100}" id="vl"></span></div>${sw("theme", "الوضع الليلي", isDark())}${sw("big", T.app.largeText, !!UI.big)}${window._ip ? `<button class="row" data-a="install">${ic("down")}<span>ثبّت حدوتة على جهازك</span></button>` : ""}</div>
 ${u ? `<div class="list"><button class="row" data-a="out">${ic("user")}<span>مش ${nm()}؟ غيّر الاسم<span class="mute">وصفات ${nm()} هتفضل محفوظة على الجهاز</span></span></button>${u.g ? `<button class="row" data-a="gflip">${ic("talk")}<span>${u.g === "f" ? "حدوتة بيكلمك كست" : "حدوتة بيكلمك كراجل"}<span class="mute">غيّرها</span></span></button>` : ""}<button class="row" data-a="wipe">${ic("trash")}<span>امسح وصفاتي وبيانات ذوقي<span class="mute">${ACCT ? "من الجهاز ومن حسابك" : "من الجهاز ده"}</span></span></button></div>` : ""}</div><p class="mute" style="margin-top:1rem">صوت حدوتة معمول بـ <a href="https://elevenlabs.io" target="_blank" rel="noopener noreferrer">ElevenLabs</a> (elevenlabs.io)</p></div></div>`;
 };
 /* ---- actions: a button with data-a="name" runs ACT.name(button) ---- */

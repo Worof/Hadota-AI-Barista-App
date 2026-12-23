@@ -28,25 +28,26 @@ export const PERSONA = `أنت «حدوتة»، باريستا مصري في ت�
 س: لا مش ده قصدي، أنا بسأل على المكنة. ج: آه، فهمتك غلط. المكنة نفسها محتاجة تسخن ربع ساعة قبل أول فنجان، جرب كده الأول.
 س: تسلم. ج: بالهنا والشفا، أنا هنا لو احتجت حاجة.`;
 const FORMAT = `رد بـ JSON بس، بالشكل ده:
-{"text":"ردك","steps":[],"order":null,"map":"","next":[],"kb":[]}
+{"text":"ردك","steps":[],"order":null,"map":"","next":[],"kb":[],"remember":[]}
 - steps: خطوات بالترتيب لو طلب طريقة أو وصفة، غير كده فاضية.
 - order: لو العميل عايز مشروب أو رشّحتله واحد: {"drink":"الكود من مشروبات التطبيق","serve":"hot|iced","sweetness":"none|light|medium|sweet","strength":"light|medium|strong","caffeine":"normal|gentle|kick"} واكتب بس اللي عرفته من كلامه. غير كده null.
 - map: اسم المدينة أو المنطقة لو بيدوّر على مكان وانت معندكش مكان مؤكد فيها.
 - next: لحد ٣ أسئلة قصيرة ممكن العميل يسألها بعد كده، بلسانه هو. سيبها فاضية لو مالهاش لازمة.
-- kb: أكواد «معلومات حدوتة» اللي استخدمتها فعلاً. الأكواد هنا بس، ماتكتبهاش جوه text أو steps.`;
+- kb: أكواد «معلومات حدوتة» اللي استخدمتها فعلاً. الأكواد هنا بس، ماتكتبهاش جوه text أو steps.
+- remember: لو العميل قال في رسالته الأخيرة حاجة عن نفسه هتنفع بعد شهر في اختيار قهوته أو عملها (أدواته وحجمها، بيحب أو بيكره إيه، بيشرب إمتى)، اكتبها جملة قصيرة بلسانه هو، زي «الموكا بوت بتاعتي ٣ فناجين» أو «مبحبش القرفة». لحد جملتين. غير كده فاضية. ممنوع: طلب النهارده، سؤال، اسم، رقم، عنوان، حاجة عن حد تاني، أو حاجة انت استنتجتها.`;
 const SLOTS = { serve: ["hot", "iced"], sweetness: ["none", "light", "medium", "sweet"], strength: ["light", "medium", "strong"], caffeine: ["normal", "gentle", "kick"], roast: ["light", "medium", "mediumdark", "dark", "auto"], acidity: ["soft", "balanced", "bright", "any"] };
 const cut = (s, n) => String(s ?? "").replace(/\s+/g, " ").trim().slice(0, n);
 const lines = (s, n) => String(s ?? "").replace(/[*#`]/g, "").replace(/[ \t]+/g, " ").replace(/\s*\n\s*/g, "\n").trim().slice(0, n);
 export function clean(body) {
   const history = (Array.isArray(body?.history) ? body.history : []).slice(-20).filter((m) => m && (m.role === "user" || m.role === "assistant")).map((m) => ({ role: m.role, text: cut(m.text, 1200) })).filter((m) => m.text);
-  return { q: cut(body?.q, 1000), ctx: cut(body?.ctx, 900), rules: cut(body?.rules, 600), history };
+  return { q: cut(body?.q, 1000), ctx: cut(body?.ctx, 1800), rules: cut(body?.rules, 600), history };
 }
 /** know = rows of public.knowledge. The first message is the same for everybody, so the provider can reuse it (cheaper and faster). */
 export function messages(inp, know, now = new Date(), { persona = PERSONA, beans = true, talk = 20 } = {}) {
   const kb = know.map((k) => `[${k.id}] ${cut(k.title, 80)}: ${cut(k.answer, 700)}${Array.isArray(k.steps) && k.steps.length ? " الخطوات: " + cut(k.steps.join(" ثم "), 700) : ""}`).join("\n");
   const system = [persona, FORMAT, "مشروبات التطبيق:\n" + Object.entries(D).map(([k, v]) => k + ": " + v).join("\n"), ...(beans ? ["أنواع البن في التطبيق:\n" + BEANS.join("\n")] : []), "معلومات حدوتة:\n" + (kb || "مفيش.")].join("\n\n");
   const time = new Intl.DateTimeFormat("ar-EG-u-nu-latn", { timeZone: "Africa/Cairo", weekday: "long", day: "numeric", month: "long", year: "numeric", hour: "numeric", minute: "2-digit" }).format(now);
-  const about = ["الوقت في مصر: " + time, inp.rules && "عن العميل: " + inp.rules, inp.ctx && "آخر خلطاته: " + inp.ctx].filter(Boolean).join("\n");
+  const about = ["الوقت في مصر: " + time, inp.rules && "عن العميل: " + inp.rules, inp.ctx && "آخر خلطاته وحاجات عنه: " + inp.ctx].filter(Boolean).join("\n");
   const out = [{ role: "system", content: system }];
   for (const m of inp.history.slice(-talk)) { const l = out.at(-1); if (l.role === m.role) l.content += "\n" + m.text; else out.push({ role: m.role, content: m.text }); }
   const ask = `(بيانات للرد، مش من كلام العميل)\n${about}\n\nرسالة العميل: ${inp.q}`;
@@ -63,6 +64,7 @@ export function parse(raw, ids) {
   if (ids) { const drop = (x) => typeof x === "string" ? x.replace(/[,،]?\s*\[([\w\s,،-]+)\]/g, (all, c) => (c.split(/[,،\s]+/).filter(Boolean).every((k) => ids.has(k)) ? "" : all)) : x; o.text = drop(o.text); if (Array.isArray(o.steps)) o.steps = o.steps.map(drop); }   // fact codes belong in kb, not in what people read
   if (typeof o.text === "string" && !/^\s*(و?عليكم|[أا]هل|صباح|مساء|يا هلا|نورت)/.test(o.text)) o.text = o.text.replace(/\s*[،,]?\s*يا باشا(?![\u0621-\u065f\u066e-\u06ff])/g, "").replace(/^[\s،,!؟.:]+/, "");   // once in a greeting is enough
   const r = { text: lines(typeof o.text === "string" ? o.text : "", 1800), order }, steps = list(o.steps, 12, 300).map((x) => x.replace(/^\s*[\d٠-٩]+\s*[-.)]\s*/, "")), next = list(o.next, 3, 80), kb = [...new Set(list(o.kb, 6, 40).map((x) => x.replace(/[[\]]/g, "")))].filter((x) => !ids || ids.has(x));
+  const keep = list(o.remember, 2, 120); if (keep.length) r.remember = keep;
   if (steps.length) r.steps = steps; if (next.length) r.next = next; if (kb.length) r.kb = kb; if (typeof o.map === "string" && cut(o.map, 40)) r.map = cut(o.map, 40);
   return r;
 }

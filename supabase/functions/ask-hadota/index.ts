@@ -26,6 +26,7 @@ Deno.serve(async (req) => {
       if (data?.reply?.text) return json(test ? { ...data.reply, model: "kept" } : data.reply);
     }
     const ids = new Set(know.map((k) => k.id)), got = await ai.ask(msgs, (raw: string) => { const o = parse(raw, ids); return o.text ? o : null; }, { best: keep || hard(inp), spare: () => short(inp, know) });
+    if (keep && got.value) delete got.value.remember;   // the kept answer goes to other people too
     if (!got.value) { console.error("no answer:", got.why); return json({ text: "", reason: "model", ...(test ? { why: got.why } : {}) }); }
     if (keep && got.model !== ai.light && ai.models.includes(got.model!)) {   // only the better models' answers are worth keeping
       const { error } = await admin().from("chat_answers").upsert({ id, reply: got.value, created_at: new Date().toISOString() }); if (error) console.error("keep", error.message);

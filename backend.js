@@ -67,7 +67,7 @@ if(ok){
   async sendFeedback(f){if(!user)return;chk(await c.from("feedback").insert({tags:f.tags,rating:f.rating,drink:f.drink,roast:f.roast}))},
   async topics(){const{data,error}=await c.rpc("trending_topics");if(error)throw error;return(data||[]).map(r=>({word:r.word,n:Number(r.n)}))},
   /* Data out: the question, this chat, the last blends with their stars and the taste rules. No name, no id. Returns {text,steps,order,map,next,kb} or {text:"",reason}. */
-  async ask(m){const cut=(x,n)=>x?String(x).slice(0,n):"",{data,error}=await c.functions.invoke("ask-hadota",{body:{q:cut(m.q,1000),expert:cut(m.expert,20),ctx:cut(m.ctx,900),rules:cut(m.rules,600),history:(m.history||[]).slice(-20).map(h=>({role:h.role,text:cut(h.text,1200)}))}});return error||!data?{text:"",reason:"unreachable"}:data},
+  async ask(m){const cut=(x,n)=>x?String(x).slice(0,n):"",{data,error}=await c.functions.invoke("ask-hadota",{body:{q:cut(m.q,1000),expert:cut(m.expert,20),ctx:cut(m.ctx,1800),rules:cut(m.rules,600),history:(m.history||[]).slice(-20).map(h=>({role:h.role,text:cut(h.text,1200)}))}});return error||!data?{text:"",reason:"unreachable"}:data},
   /* a real Egyptian male voice for sentences that have no recording; null when it is not set up */
   async voice(text){const{data,error}=await c.functions.invoke("hadota-voice",{body:{text:String(text).slice(0,600)}});return !error&&data&&typeof data==="object"&&data.size>500?new Blob([data],{type:"audio/mpeg"}):null},
   /* notifications (004). RLS returns only my own rows. */
@@ -90,6 +90,11 @@ if(ok){
   async cancelReminder(recipe){if(user)chk(await c.rpc("cancel_reminder",{recipe}))},
   /* a photo of a coffee bag -> what is written on it. The picture is not kept. */
   async readBag(image){const{data,error}=await c.functions.invoke("read-bag",{body:{image}});return error||!data?{found:false,reason:"unreachable"}:data},
+  /* a photo of the cup or the grind -> a guess at what to change. The picture is not kept. */
+  async readCup(b){const{data,error}=await c.functions.invoke("read-cup",{body:b});return error||!data?{found:false,reason:"unreachable"}:data},
+  /* reminders planned ahead (011): "peak", "low", "today", one of each */
+  async planNudge(what,body,at){if(user)chk(await c.rpc("plan_nudge",{what,body:body.slice(0,160),due:new Date(at).toISOString()}))},
+  async cancelNudge(what){if(user)chk(await c.rpc("cancel_nudge",{what}))},
   async ownerReport(){const{data,error}=await c.rpc("owner_report");if(error)throw error;return data},
   /* 010: what people report, whom I do not want to see, drinks people with my taste liked, and leaving for good */
   async report(kind,target,reason){const{data,error}=await c.rpc("report_content",{kind,target:String(target),reason});if(error)throw error;return data===true},
@@ -154,6 +159,6 @@ const B={get kind(){return pick().kind},get needsEmail(){return pick().needsEmai
 ["signUp","signIn","signOut","loadData","saveData","deleteData","watchTables","watchMessages","create","request","cancelRequest","vote","leave","remove","say","watchFeed","post","like","unlike","comment","watchComments","deletePost","myActivity"].forEach(m=>{B[m]=(...a)=>pick()[m](...a)});
 B.init=async()=>{const p=pick(),a=await p.init();return a||(p===PV?LC.init():null)};
 /* only a real server can do these; the app checks that the method exists before using it */
-if(SB)["topics","ask",...(CFG.liveVoice?["voice"]:[]),"track","sendFeedback","watchAlerts","readAlerts","mutedAlerts","muteAlerts","pushKey","savePush","testPush","dropPush","rateRecipe","tastePrior","voteAnswer","sayWhy","remind","cancelReminder","readBag","ownerReport","report","blocks","block","unblock","moderate","peopleLikeMe","deleteAccount","answerScores","knowledge"].forEach(m=>{B[m]=(...a)=>SB[m](...a)});
+if(SB)["topics","ask",...(CFG.liveVoice?["voice"]:[]),"track","sendFeedback","watchAlerts","readAlerts","mutedAlerts","muteAlerts","pushKey","savePush","testPush","dropPush","rateRecipe","tastePrior","voteAnswer","sayWhy","remind","cancelReminder","readBag","readCup","planNudge","cancelNudge","ownerReport","report","blocks","block","unblock","moderate","peopleLikeMe","deleteAccount","answerScores","knowledge"].forEach(m=>{B[m]=(...a)=>SB[m](...a)});
 return B;
 })();

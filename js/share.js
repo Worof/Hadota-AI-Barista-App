@@ -42,7 +42,7 @@ function openRecipe(code) {
       return null;
     const flavors = o.f.filter(x => known(FLAVORS, x)).slice(0, 5),
       base = doseFor(o.m, d, {}),
-      near = (v, b) => typeof v === "number" && v >= b / 3 && v <= b * 4,
+      near = (v, b) => typeof v === "number" && v >= b / 3 && v <= b * 14,
       [grams, waterMl, minutes] = o.o;
     if (!near(grams, base.grams) || !near(waterMl, base.waterMl) || !near(minutes, base.minutes)) return null;
     const w = fn => Math.round(blend.reduce((s, p) => s + fn(p.bean) * p.percent, 0) / 100),

@@ -20,7 +20,7 @@ const caffeineOf = e => {
   const R = e.recipe;
   if (!R || !R.dose) return 0;
   const k = R.blend.reduce((s, p) => s + (p.percent / 100) * ((BEANS.find(b => b.id === p.bean) || {}).species === "robusta" ? 2 : 1), 0);
-  return Math.round((R.dose.grams * 7 * k) / (CUPS_IN[R.method] || 1) / 5) * 5;
+  return Math.round((R.dose.grams * 7 * k) / (R.dose.serves || CUPS_IN[R.method] || 1) / 5) * 5;
 };
 /* the day of a coffee drinker ends at 4 in the morning, not at midnight */
 const dayOf = t => new Date(t - 4 * 36e5).toDateString();
@@ -87,6 +87,7 @@ Object.assign(ACT, {
     const e = findE(t.dataset.id);
     if (!e) return;
     addCup(recipeTitle(e), caffeineOf(e));
+    emit("drank", e);
     t.disabled = true;
   },
   uncup(t) {
