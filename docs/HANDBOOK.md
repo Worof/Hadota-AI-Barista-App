@@ -356,9 +356,11 @@ Three rules decide whether the phone rings:
 2. **Muted means muted.** Each kind can be switched off, and blocked people never cause one.
 3. **The phone must have agreed.** Notifications are allowed for each device separately. On an iPhone, Hadota has to be on the Home Screen first.
 
+**From the server to the screen.** The database asks `send-push` to send. If that is not confirmed within a minute, it is sent again, up to five times, unless it was read or is three hours old. Google or Apple accepting it does not mean the phone showed it, so the phone itself reports back when it does. The trial on the notifications page uses this to say what happened on *this* device.
+
 Planned reminders are checked every 5 minutes, so they can be a few minutes late. The person can see what is coming on the notifications page.
 
-In code: [`alerts.js`](../js/alerts.js), migrations [009](../supabase/migrations/009_reports_reminders_owner.sql), [011](../supabase/migrations/011_nudges.sql) and [013](../supabase/migrations/013_reminders_that_arrive.sql), [`send-push`](../supabase/functions/send-push).
+In code: [`alerts.js`](../js/alerts.js), migrations [009](../supabase/migrations/009_reports_reminders_owner.sql), [011](../supabase/migrations/011_nudges.sql), [013](../supabase/migrations/013_reminders_that_arrive.sql) and [014](../supabase/migrations/014_push_until_it_arrives.sql), [`send-push`](../supabase/functions/send-push).
 
 ## 10. The community
 
@@ -445,7 +447,7 @@ Start with **`#owner`** in the app. It shows errors from people's phones, answer
 
 | What you see | Look at |
 |---|---|
-| **No notification arrives** | Is it allowed on *this* device? On an iPhone, is Hadota on the Home Screen? Then send a trial one from the notifications page. If the trial comes, the way is open: look at the planned list under it. |
+| **No notification arrives** | Is it allowed on *this* device? On an iPhone, is Hadota on the Home Screen? Then send a trial from the notifications page and close the app. The page says whether the device showed it, and what to check if it did not. In the database, `push_subscriptions` has `sent_at` (Google or Apple took it), `shown_at` (it was on the screen) and `fail`. |
 | **The chat suddenly gives short, simple answers** | The phone is answering. The 40 questions are used up, or the AI service is busy. See Supabase → Edge Functions → `ask-hadota` → Logs. |
 | **He is silent** | The sound button at the top. Browsers allow sound only after a tap. |
 | **A phone still shows the old version** | Close the app and open it again, online. If it stays, `V` in `sw.js` was not raised. |

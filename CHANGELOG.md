@@ -3,6 +3,11 @@
 One entry for each version people get. The number is in `package.json` and `js/errors.js` (a test keeps them the same).
 Third number = fixes, second = something new, first = something old stops working.
 
+## 1.4.3 (December 2026)
+- Notifications that were cut off on the way are sent again, up to five times. Before, one slow start of the server lost them, and they were seen only inside the app.
+- The trial notification comes ten seconds later, so there is time to close the app. The page then says whether this device really showed it, and what to check if not.
+- The bell counts only what is also sent to the phone. News of the app has its own place under the list.
+
 ## 1.4.2 (December 2026)
 - In the live guide for guests, "wait about 21 minutes" now counts down.
 - The learning simulation (`npm run sim`) runs again.

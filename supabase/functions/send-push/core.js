@@ -1,4 +1,18 @@
-// Text of a push message. Plain JavaScript, tested by tests/functions.test.mjs.
+// Text of a push message, and what to do with each device's answer. Plain JavaScript, tested by tests/functions.test.mjs.
+/** a short name for a device, so a repeated send skips the ones that have it */
+export const mark = (endpoint) => String(endpoint).slice(-24);
+/** Sends to every device that does not have it yet. ok = the push service took it, gone = that registration no longer exists, refused = it will never take it like this, again = worth another try */
+export async function deliver(devices, send, have = []) {
+  const r = { ok: [], gone: [], refused: [], again: [] };
+  await Promise.all((devices || []).filter((d) => !have.includes(mark(d.endpoint))).map(async (d) => {
+    try { await send(d); r.ok.push(d.endpoint); } catch (e) {
+      const c = e?.statusCode || 0, why = [c || "", String(e?.body || e?.message || "").slice(0, 120)].filter(Boolean).join(" ");
+      if (c === 404 || c === 410) r.gone.push(d.endpoint); else (c >= 400 && c < 500 && c !== 408 && c !== 429 ? r.refused : r.again).push([d.endpoint, why]);
+    }
+  }));
+  return r;
+}
+export const TRIAL = { title: "الإشعارات واصلة", body: "كده أي جديد هيوصلك وحدوتة مقفول.", url: "#alerts", tag: "trial" };
 const others = (n) => (n > 2 ? ` و${n - 1} كمان` : n === 2 ? " وواحد كمان" : "");
 export function message(n, actor) {
   const who = actor || "حد", b = n.body ? "«" + String(n.body).slice(0, 90) + "»" : "";

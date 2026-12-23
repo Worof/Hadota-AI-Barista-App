@@ -1,6 +1,6 @@
 // The parts of the server functions that decide things: what the model is told, what is accepted back, and what a push message says.
 import test from "node:test"; import assert from "node:assert/strict"; import fs from "node:fs"; import path from "node:path"; import { fileURLToPath } from "node:url";
-import { clean, messages, parse, hard, plain, shared, DRINKS } from "../supabase/functions/ask-hadota/core.js"; import { relay, order, provider } from "../supabase/functions/_shared/llm.js"; import * as bag from "../supabase/functions/read-bag/core.js"; import { message } from "../supabase/functions/send-push/core.js";
+import { clean, messages, parse, hard, plain, shared, DRINKS } from "../supabase/functions/ask-hadota/core.js"; import { relay, order, provider } from "../supabase/functions/_shared/llm.js"; import * as bag from "../supabase/functions/read-bag/core.js"; import { deliver, mark, message } from "../supabase/functions/send-push/core.js";
 import { catalog, file, beans, beansFile } from "../scripts/make_catalog.mjs";
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const KN = [{ id: "p-fishawy", title: "الفيشاوي", answer: "في خان الخليلي", steps: null }, { id: "v60", title: "V60", answer: "٢٥٠ مل", steps: ["صب", "استنى"] }];
@@ -86,4 +86,10 @@ test("a photo of the cup: only known words go in, only short plain text comes ou
   const m = cup.messages("data:image/png;base64,AA", cup.ask({ what: "grind", tool: "french", taste: "" })); assert.match(m[0].content, /ground coffee/); assert.match(m[1].content[0].text, /coarse/); assert.equal(m[1].content[1].image_url.url, "data:image/png;base64,AA");
   assert.equal(cup.parse("nope"), null); assert.deepEqual(cup.parse('{"found":false,"sees":"a man"}'), { found: false }); const r = cup.parse(JSON.stringify({ found: true, sees: "**وش**", sure: "certain", tips: [{ why: "a", fix: "b" }, { why: "no fix" }, null, { fix: "c".repeat(500) }] })); assert.equal(r.sees, "وش"); assert.equal(r.sure, "low"); assert.equal(r.tips.length, 2); assert.equal(r.tips[1].fix.length, 200); assert.equal(cup.parse('{"found":true}'), null);
   assert.equal(message({ kind: "beans", body: "بن" }).url, "#shelf"); assert.equal(message({ kind: "today", body: "لاتيه" }).url, "#home");
+});
+test("each device's answer decides: done, gone, refused or once more, and a repeated send skips who has it", async () => {
+  const answer = { a: 0, b: 410, c: 500, d: 403, e: 429, f: null }, dev = Object.keys(answer).map((k) => ({ endpoint: "https://push.example/" + k.repeat(30) })), asked = [];
+  const send = async (d) => { const k = d.endpoint.at(-1); asked.push(k); if (answer[k] === null) throw new Error("socket hang up"); if (answer[k]) throw Object.assign(new Error("x"), { statusCode: answer[k], body: "why" }); };
+  const r = await deliver(dev, send), last = (l) => l.map((x) => [x].flat()[0].at(-1)).sort().join(""); assert.deepEqual([last(r.ok), last(r.gone), last(r.refused), last(r.again)], ["a", "b", "d", "cef"]); assert.equal(r.refused[0][1], "403 why");
+  asked.length = 0; await deliver(dev, send, r.ok.map(mark)); assert.ok(!asked.includes("a") && asked.length === 5); assert.deepEqual(await deliver(null, send), { ok: [], gone: [], refused: [], again: [] });
 });
