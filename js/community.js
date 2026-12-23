@@ -160,19 +160,20 @@ const msgsHTML = () =>
   MS.length
     ? MS.map(
         m =>
-          `<div class="m ${m.uid === ACCT.id ? "me" : ""}"><small>${m.uid === ACCT.id ? "" : esc(m.name) + "، "}${new Date(m.at).toLocaleTimeString("ar-EG-u-nu-latn", { hour: "numeric", minute: "2-digit" })}</small><span data-raw>${esc(m.text)}</span></div>`,
+          `<div class="m ${m.uid === ACCT.id ? "me" : ""}"><small>${m.uid === ACCT.id ? "" : esc(m.name) + "، "}${new Date(m.at).toLocaleTimeString("ar-EG-u-nu-latn", { hour: "numeric", minute: "2-digit" })}</small><span data-raw>${esc(m.text)}</span>${flagBtn("message", m.id, m.uid, m.name)}</div>`,
       ).join("")
     : `<p class="mute" style="margin:auto">لسه مفيش كلام. ابدأ انت.</p>`;
 const body1 = x =>
   `${x.text ? `<p class="ptxt">${esc(x.text)}</p>` : ""}${x.mediaUrl ? (x.mediaType === "video" ? `<video src="${esc(x.mediaUrl)}" controls preload="metadata" class="pmed"></video>` : `<img src="${esc(x.mediaUrl)}" class="pmed" alt="صورة من المنشور" loading="lazy">`) : ""}`;
 const cmList = id =>
-  (CM[id] || []).map(c => `<div class="cm"><b>${esc(c.name)}</b> <small>${tstr(c.at)}</small><br>${esc(c.text)}</div>`).join("") ||
-  `<p class="mute">لسه مفيش تعليقات.</p>`;
+  (CM[id] || [])
+    .map(c => `<div class="cm"><b>${esc(c.name)}</b> <small>${tstr(c.at)}</small>${flagBtn("comment", c.id, c.uid, c.name)}<br>${esc(c.text)}</div>`)
+    .join("") || `<p class="mute">لسه مفيش تعليقات.</p>`;
 const cmBox = id =>
   `<div class="cms"><div id="cl-${id}">${cmList(id)}</div><div class="crow"><input type="text" id="ci-${id}" maxlength="500" placeholder="اكتب تعليق" aria-label="تعليق"><button class="btn sm" data-a="pcsend" data-id="${id}">ابعت</button></div></div>`;
 const postHTML = p => {
   const o = p.repostOf;
-  return `<article class="card pst" id="po-${p.id}"><div class="phd">${avatar(p.name, p.uid)}<div><b>${esc(p.name)}</b><small>${tstr(p.at)}${p.table ? "، للترابيزة بس" : ""}</small></div></div>${o ? (o.missing ? `<p class="mute">أعاد نشر منشور اتمسح</p>` : `<p class="mute">أعاد النشر</p><div class="quote"><b>${esc(o.name)}</b>${body1(o)}</div>`) : ""}${body1(p)}
+  return `<article class="card pst" id="po-${p.id}"><div class="phd">${avatar(p.name, p.uid)}<div><b>${esc(p.name)}</b><small>${tstr(p.at)}${p.table ? "، للترابيزة بس" : ""}</small></div>${flagBtn("post", p.id, p.uid, p.name, "end")}</div>${o ? (o.missing ? `<p class="mute">أعاد نشر منشور اتمسح</p>` : `<p class="mute">أعاد النشر</p><div class="quote"><b>${esc(o.name)}</b>${body1(o)}</div>`) : ""}${body1(p)}
 <div class="pact"><button class="pb ${p.liked ? "on" : ""}" data-a="plike" data-id="${p.id}" aria-label="لايك" aria-pressed="${p.liked}">${ic("heart")}${p.likes}</button><button class="pb" data-a="pcm" data-id="${p.id}" aria-label="تعليقات" aria-expanded="${!!OC[p.id]}">${ic("talk")}${p.comments}</button><button class="pb" data-a="prepost" data-id="${p.id}" aria-label="إعادة نشر">${ic("repeat")}${p.reposts}</button>${ACCT && p.uid === ACCT.id ? `<button class="pb end" data-a="pdel" data-id="${p.id}" aria-label="امسح المنشور">${ic("trash")}</button>` : ""}</div>${OC[p.id] ? cmBox(p.id) : ""}</article>`;
 };
 const feedHTML = () =>

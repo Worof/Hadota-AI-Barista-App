@@ -126,6 +126,7 @@ const IP = {
   mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11.500a7 7 0 0 0 14 0M12 18.500V21"/>',
   back: '<path d="m9 5 7 7-7 7"/>',
   go: '<path d="m15 5-7 7 7 7"/>',
+  dots: '<path d="M5 12h.01M12 12h.01M19 12h.01"/>',
   lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
   list: '<path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
   chart: '<path d="M4 4v16h16M8 15l4-5 3 3 5-6"/>',
@@ -162,9 +163,10 @@ const V = {},
   ON = {},
   ACT = {};
 /* places on a page where a feature may add something of its own: PLUG.home.push(() => html). "more" takes [link, icon, label, count], "context" is for the chat */
-const PLUG = { home: [], ask: [], recipe: [], bean: [], more: [], context: [] },
+const PLUG = { home: [], ask: [], recipe: [], brew: [], bean: [], more: [], context: [] },
   plug = (k, ...a) => PLUG[k].map(fn => fn(...a)).join("");
-/* news between features: on("rated", fn), emit("rated", cup). Names: auth, blend, cooked, rated */
+/* news between features: on("rated", fn), emit("rated", cup). Names: auth, blend, cooked, rated; "recipe" (a new recipe before it is saved, may be changed)
+   and "opinion" ({e, tags, acts}: what was said about a cup, and the list of what he will do about it, which may be added to) */
 const BUS = {},
   on = (k, fn) => {
     (BUS[k] = BUS[k] || []).push(fn);

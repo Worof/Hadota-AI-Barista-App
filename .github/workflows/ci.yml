@@ -27,3 +27,4 @@ jobs:
       - run: python tests/voice.py
       - run: python tests/smart.py
       - run: python tests/newer.py
+      - run: python tests/advanced.py

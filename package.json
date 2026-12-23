@@ -1,6 +1,6 @@
 {
   "name": "hadota",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "private": true,
   "type": "module",
   "description": "Hadota - Egyptian Arabic AI barista (static PWA + Supabase)",
@@ -13,7 +13,7 @@
     "e2e": "python3 tests/e2e.py",
     "analytics": "python3 -m analytics.report --demo",
     "test:py": "python3 -m unittest discover -s analytics/tests -t .",
-    "test:all": "npm run lint && npm test && npm run test:db && npm run test:py && npm run e2e && npm run test:features && npm run test:voice && npm run test:smart && npm run test:newer",
+    "test:all": "npm run lint && npm test && npm run test:db && npm run test:py && npm run e2e && npm run test:features && npm run test:voice && npm run test:smart && npm run test:newer && npm run test:advanced",
     "demo-events": "node scripts/export_demo_events.mjs 300 18 analytics/demo_events.jsonl",
     "test:voice": "python3 tests/voice.py",
     "voice:lines": "node scripts/voice-lines.mjs",
@@ -25,7 +25,8 @@
     "test:db": "node --test tests/database.test.mjs",
     "lint": "eslint . && prettier --check \"js/*.js\"",
     "format": "prettier --write \"js/*.js\"",
-    "test:newer": "python3 tests/newer.py"
+    "test:newer": "python3 tests/newer.py",
+    "test:advanced": "python3 tests/advanced.py"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.4",

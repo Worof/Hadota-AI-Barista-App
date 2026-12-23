@@ -83,6 +83,7 @@ function nxt() {
       lr = armOf(m) === "learner";
     const have = haveBeans();
     S.R = recommend(S.ans, lr ? warm(m.model) : newModel(12), lr ? m.prefs : undefined, have);
+    emit("recipe", S.R);
     S.e = {
       id: uid2(),
       at: Date.now(),
@@ -167,6 +168,7 @@ const snap = R => ({
   profile: R.profile,
   aroma: R.aroma,
   notes: R.notes,
+  tune: R.tune,
 });
 const hydrate = e => {
   let s = e.recipe;
@@ -189,6 +191,7 @@ const hydrate = e => {
     profile: s.profile,
     aroma: s.aroma,
     notes: s.notes,
+    tune: s.tune,
   };
 };
 const favBtn = e => {
@@ -265,6 +268,7 @@ function learnFrom(text, tags, e) {
     m.prefs = applyRules(applyFeedback(m.prefs, tags), rules);
     acts = [...tags.map(x => FB_ACT[x]).filter(Boolean), ...rules.lines];
   }
+  emit("opinion", { e, tags, acts });
   const n = { id: uid2(), at: Date.now(), text, tags, recipe: e ? rid(e) : null, acts };
   m.notes = [...(m.notes || []), n].slice(-200);
   if (e) {
@@ -354,7 +358,7 @@ function res() {
 <section class="card"><h3>${T.extras.rate}</h3>${starsHTML(e)}${rt ? `<p role="status">${T.extras[rt >= 4 ? "thanksHigh" : "thanksLow"]}</p>` : ""}
 <p class="mute">${R.explored ? T.learn.explored + " " : ""}${m.model.n ? f(T.learn.n, { n: m.model.n }) : T.learn.none}</p></section>
 <section class="stack">${plug("recipe", e)}</section>
-<div class="acts">${favBtn(e)}<button class="btn alt" data-a="share">${ic("share")}${T.extras.share}</button><a class="btn alt" href="#shoplist" data-a="order">${ic("list")}ضيف البن لقايمة التسوق</a><button class="btn alt" data-a="again">${ic("pot")}جرّب خلطة تانية</button></div>${opinionBox(e)}</div></div>`;
+<div class="acts">${favBtn(e)}<a class="btn alt" href="#shoplist" data-a="order">${ic("list")}ضيف البن لقايمة التسوق</a><button class="btn alt" data-a="again">${ic("pot")}جرّب خلطة تانية</button></div>${opinionBox(e)}</div></div>`;
 }
 
 /* ---- favourites and recipe pages ---- */
@@ -449,20 +453,6 @@ Object.assign(ACT, {
     S.fbSel = [];
     toast("اتسجّل رأيك يا " + rn());
     render();
-  },
-  share() {
-    const R = S.R,
-      txt =
-        T.extras.cardTitle +
-        ": " +
-        A(R.drink.name) +
-        " — " +
-        R.blend.map(p => A(p.bean.name) + " " + p.percent + "%").join("، ") +
-        " — " +
-        A(ROAST_NAMES[R.roast]) +
-        " / " +
-        A(GRIND_NAMES[R.grind]);
-    cp(txt);
   },
   quick(t) {
     if (!me()) {

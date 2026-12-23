@@ -58,6 +58,7 @@ function fake(fixtures = {}) {
     ops,
     storageCalls,
     auth: {
+      signOut: async () => ({ error: null }),
       getSession: async () => ({
         data: {
           session: {
@@ -490,4 +491,12 @@ test("index.html has no leftover merge text and does not load from node_modules"
   const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
   assert.ok(!/node_modules|vercel\/install/.test(html));
   assert.ok(html.includes("/_vercel/insights/script.js"));
+});
+
+test("deleting the account removes the photos first, from the right place, then the account", async () => {
+  const { B, client } = await load({ posts: [{ media_path: "U1/a.jpg", table_id: null }, { media_path: "T/U1/b.jpg", table_id: "T" }] });
+  await B.deleteAccount();
+  assert.deepEqual(client.storageCalls, [{ bucket: "media", remove: ["U1/a.jpg"] }, { bucket: "media-private", remove: ["T/U1/b.jpg"] }]);
+  assert.equal(client.ops.at(-1).rpc, "delete_my_account");
+  const bad = await load({ "rpc:error": { code: "42501", message: "no" } }); await assert.rejects(bad.B.deleteAccount());
 });
