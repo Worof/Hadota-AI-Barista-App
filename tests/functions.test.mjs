@@ -1,7 +1,7 @@
 // The parts of the server functions that decide things: what the model is told, what is accepted back, and what a push message says.
 import test from "node:test"; import assert from "node:assert/strict"; import fs from "node:fs"; import path from "node:path"; import { fileURLToPath } from "node:url";
-import { clean, messages, parse, relay, hard, order, plain, shared, DRINKS } from "../supabase/functions/ask-hadota/core.js"; import { message } from "../supabase/functions/send-push/core.js";
-import { catalog, file } from "../scripts/make_catalog.mjs";
+import { clean, messages, parse, hard, plain, shared, DRINKS } from "../supabase/functions/ask-hadota/core.js"; import { relay, order, provider } from "../supabase/functions/_shared/llm.js"; import * as bag from "../supabase/functions/read-bag/core.js"; import { message } from "../supabase/functions/send-push/core.js";
+import { catalog, file, beans, beansFile } from "../scripts/make_catalog.mjs";
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const KN = [{ id: "p-fishawy", title: "الفيشاوي", answer: "في خان الخليلي", steps: null }, { id: "v60", title: "V60", answer: "٢٥٠ مل", steps: ["صب", "استنى"] }];
 test("input is cut to size, and roles other than user and assistant are dropped", () => {
@@ -20,7 +20,7 @@ test("the model's reply is checked: only real drinks, known facts and plain text
   assert.deepEqual(parse('{"text":"**شوف**\\n\\nكده","steps":["1. صب",7,"٢- استنى"],"next":["أ","ب","ج","د"],"kb":["[v60]","nope","v60"],"map":" طنطا ","evil":1}', new Set(["v60"])), { text: "شوف\nكده", order: null, steps: ["صب", "استنى"], next: ["أ", "ب", "ج"], kb: ["v60"], map: "طنطا" });
   assert.equal(parse('{"text":"أهلاً","order":{"drink":"rocket"}}').order, null); assert.deepEqual(parse("كلام عادي"), { text: "كلام عادي", order: null }); assert.deepEqual(parse('{"text": "مقطو'), { text: "", order: null }); assert.deepEqual(parse(null), { text: "", order: null }); assert.equal(parse('{"text":{"a":1}}').text, "");
 });
-test("the catalogue the model reads is the app's own", () => assert.equal(fs.readFileSync(file, "utf8"), catalog));
+test("the catalogue the model reads is the app's own", () => { assert.equal(fs.readFileSync(file, "utf8"), catalog); assert.equal(fs.readFileSync(beansFile, "utf8"), beans); });
 test("the drinks the model may pick all exist in the app", () => { const { DRINKS: D } = new Function(fs.readFileSync(path.join(root, "engine.js"), "utf8") + ";return {DRINKS}")(); for (const d of DRINKS) assert.ok(D.some((x) => x.id === d), d); });
 test("push messages say who did what and open the right page", () => {
   assert.deepEqual(message({ id: 1, kind: "comment", post_id: "P", body: "تحفة", n: 1 }, "سارة"), { title: "سارة علّق على منشورك", body: "«تحفة»", url: "#post/P", tag: "comment-P" });
@@ -51,3 +51,18 @@ test("only general questions with nothing personal in them are reused", () => {
   assert.equal(shared(ask("ازاي اعمل قهوة تركي", before)), false); assert.equal(plain("إيه الفَرق؟"), plain("ايه  الفرق"));
 });
 test("«يا باشا» stays in a greeting and goes from other answers", () => { assert.equal(parse('{"text":"وعليكم السلام يا باشا!"}').text, "وعليكم السلام يا باشا!"); assert.equal(parse('{"text":"يا باشا! النار عالية يا باشا، هدّيها."}').text, "النار عالية، هدّيها."); });
+test("the AI model is one swappable part: any address, a used-up model rests, a refused key stops", async () => {
+  const seen = [], reply = (status, text) => ({ ok: status === 200, status, text: async () => text, json: async () => ({ choices: [{ message: { content: text } }], usage: { total_tokens: 5 } }) });
+  const go = async (url, o) => { const m = JSON.parse(o.body).model; seen.push(url + m); return m === "big" ? reply(429, "PerDay") : reply(200, "hi"); }, ai = provider({ key: "k", url: "https://any.example/", models: ["big", "small"], go, log() {} });
+  let r = await ai.ask([], (t) => t.toUpperCase()); assert.equal(r.value, "HI"); assert.equal(r.model, "small"); assert.equal(ai.light, "small"); assert.deepEqual(seen, ["https://any.example/big", "https://any.example/small"]);
+  seen.length = 0; r = await ai.ask([], (t) => t); assert.deepEqual(seen, ["https://any.example/small"]); assert.match(r.why, /resting/);
+  const calls = [], tired = provider({ key: "k", url: "u", models: ["sleepy", "awake"], log() {}, go: async (u, o) => { const m = JSON.parse(o.body).model; calls.push(m); if (m === "sleepy") await nap(200); return reply(200, m); } });
+  assert.equal((await tired.ask([], (t) => t, { wait: 20 })).model, "awake"); await tired.ask([], (t) => t, { wait: 20 }); assert.deepEqual(calls, ["sleepy", "awake", "awake"]);   // it is not waited for twice
+  const no = await provider({ key: "k", url: "u", models: ["x", "y"], go: async (u, o) => { seen.push(o); return reply(401, ""); }, log() {} }).ask([], (t) => t); assert.equal(no.value, undefined); assert.equal(seen.length, 2);
+});
+test("a coffee bag: only a real picture goes out, only known fields come back", () => {
+  assert.ok(bag.okImage("data:image/jpeg;base64,AAAA")); for (const x of ["", null, "https://x.co/a.jpg", "data:text/html;base64,AAAA", "data:image/svg+xml;base64,AAAA", "data:image/jpeg;base64," + "A".repeat(2e6)]) assert.ok(!bag.okImage(x));
+  assert.deepEqual(bag.parse('```json\n{"found":true,"name":" Brazil  Santos ","roast":"burnt","notes":["nuts",5],"beans":["brazil-santos","nope","brazil-santos"],"evil":1}\n```'), { found: true, name: "Brazil Santos", roaster: "", origin: "", roast: "", date: "", notes: ["nuts"], beans: ["brazil-santos"] });
+  assert.deepEqual(bag.parse('{"found":false,"name":"x"}'), { found: false }); assert.deepEqual(bag.parse('{"found":true}'), { found: false }); assert.equal(bag.parse("sorry"), null);
+  assert.equal(bag.messages("data:image/png;base64,AA")[1].content[1].image_url.url, "data:image/png;base64,AA");
+});

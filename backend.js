@@ -83,7 +83,14 @@ if(ok){
   /* learning from everybody: numbers only, never text */
   async rateRecipe(r){if(user)chk(await c.from("recipe_ratings").upsert({user_id:user.id,recipe:r.recipe,drink:r.drink,roast:r.roast,x:r.x,reward:r.reward,at:new Date().toISOString()}))},
   async tastePrior(){const{data,error}=await c.rpc("taste_prior");if(error)throw error;return data},
-  async voteAnswer(v){if(user)chk(await c.from("answer_feedback").insert({question:String(v.q).slice(0,300),answer:String(v.a).slice(0,1500),kb_id:v.kb||null,expert:v.expert||null,engine:v.engine,vote:v.vote}))},
+  async voteAnswer(v){if(!user)return null;const{data,error}=await c.from("answer_feedback").insert({question:String(v.q).slice(0,300),answer:String(v.a).slice(0,1500),kb_id:v.kb||null,expert:v.expert||null,engine:v.engine,vote:v.vote}).select("id").single();if(error)throw error;return data.id},
+  async sayWhy(id,why){if(user)chk(await c.from("answer_feedback").update({why}).eq("id",id))},
+  /* "how was your coffee?": the server counts the time, so the phone may be closed */
+  async remind(r){if(user)chk(await c.rpc("remind_rating",{recipe:r.recipe,title:r.title.slice(0,120),minutes:r.minutes}))},
+  async cancelReminder(recipe){if(user)chk(await c.rpc("cancel_reminder",{recipe}))},
+  /* a photo of a coffee bag -> what is written on it. The picture is not kept. */
+  async readBag(image){const{data,error}=await c.functions.invoke("read-bag",{body:{image}});return error||!data?{found:false,reason:"unreachable"}:data},
+  async ownerReport(){const{data,error}=await c.rpc("owner_report");if(error)throw error;return data},
   async answerScores(){const{data,error}=await c.rpc("answer_scores");if(error)throw error;return Object.fromEntries((data||[]).map(r=>[r.kb_id,Number(r.bias)]))},
   /* answers edited in the Table Editor reach the app without publishing it again */
   async knowledge(){const{data,error}=await c.from("knowledge").select("id,expert,section,title,keywords,questions,answer,steps").eq("active",true).limit(500);if(error)throw error;return data}}
@@ -135,6 +142,6 @@ const B={get kind(){return pick().kind},get needsEmail(){return pick().needsEmai
 ["signUp","signIn","signOut","loadData","saveData","deleteData","watchTables","watchMessages","create","request","cancelRequest","vote","leave","remove","say","watchFeed","post","like","unlike","comment","watchComments","deletePost","myActivity"].forEach(m=>{B[m]=(...a)=>pick()[m](...a)});
 B.init=async()=>{const p=pick(),a=await p.init();return a||(p===PV?LC.init():null)};
 /* only a real server can do these; the app checks that the method exists before using it */
-if(SB)["topics","ask",...(CFG.liveVoice?["voice"]:[]),"track","sendFeedback","watchAlerts","readAlerts","mutedAlerts","muteAlerts","pushKey","savePush","testPush","dropPush","rateRecipe","tastePrior","voteAnswer","answerScores","knowledge"].forEach(m=>{B[m]=(...a)=>SB[m](...a)});
+if(SB)["topics","ask",...(CFG.liveVoice?["voice"]:[]),"track","sendFeedback","watchAlerts","readAlerts","mutedAlerts","muteAlerts","pushKey","savePush","testPush","dropPush","rateRecipe","tastePrior","voteAnswer","sayWhy","remind","cancelReminder","readBag","ownerReport","answerScores","knowledge"].forEach(m=>{B[m]=(...a)=>SB[m](...a)});
 return B;
 })();

@@ -266,3 +266,15 @@ details summary{cursor:pointer;font-weight:600;font-size:1.1rem;min-height:30px}
  .qfoot .btn:not([aria-label]){max-width:280px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+
+/* ---- rating in one tap, caffeine, brewing together, beans at home ---- */
+.rc{margin-top:var(--s3)}.rc h2{font-size:1.6rem;margin:0}.rc .stars{margin-top:var(--s1)}.rc .txtbtn{color:var(--link);padding-inline:0}
+.cafs{display:grid;grid-template-columns:1fr auto;gap:var(--s1) var(--s3);margin-top:var(--s3);color:var(--ink);text-decoration:none}.cafs .bar{grid-column:1/-1}
+.bar.caf i{background:var(--olive)}.bar.caf.over i,.week i.over{background:var(--brand)}
+.cafb{font-size:1.1rem}.cafb b{font:2.8rem/1.2 var(--display)}.card>.bar{margin-bottom:var(--s2)}.cafn{margin:0}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:.4rem;height:170px}.week div{display:grid;grid-template-rows:1.4rem 1fr 1.6rem;justify-items:center;min-width:0}.week i{align-self:end;width:100%;max-width:34px;min-height:3px;background:var(--olive);border-radius:6px 6px 0 0}.week small{color:var(--mute);font-size:.78rem;white-space:nowrap}
+.brew .bstep{margin:var(--s4) 0;font:600 clamp(1.4rem,1.1rem + 1.6vw,2rem)/1.6 Plex,Tahoma,sans-serif}
+.timer{font:clamp(4rem,20vw,6.5rem)/1.1 var(--display);color:var(--link);text-align:center;direction:ltr;font-variant-numeric:tabular-nums}.brew .timer+.btn{display:block;margin:0 auto}.brew .acts{margin-top:var(--s5)}
+.shr{flex-wrap:wrap}.rrow.shr>span:first-child{flex:1 0 11rem}.shr select{flex:0 1 12rem;width:auto}.shs{margin-top:var(--s3)}
+.kvs{margin:0 0 var(--s2)}.kvs div{display:flex;gap:var(--s2);padding:.35rem 0;border-bottom:1px solid var(--line)}.kvs dt{color:var(--mute);flex:0 0 8rem}.kvs dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.m .why{margin:var(--s2) 0 0}.testmark{position:fixed;inset-inline-start:.5rem;bottom:calc(var(--tabs) + .5rem);z-index:30;background:var(--olive);color:#fff;border-radius:8px;padding:.1rem .6rem;font-size:.8rem;pointer-events:none}

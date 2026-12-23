@@ -484,8 +484,8 @@ function featuresOf(blend, roast) {
  * contextual bandit trained on their ratings) it re-ranks them: rewards what they liked, penalises
  * what they did not, and adds an exploration bonus for unfamiliar styles.
  */
-function recommendBlend(a, d, roast, model) {
-    const scored = BEANS.map((b) => ({ b, s: scoreBean(b, a, d, roast) })).sort((x, y) => y.s - x.s);
+function recommendBlend(a, d, roast, model, have) {
+    const scored = (have ? BEANS.filter((b) => have[b.id] !== undefined) : BEANS).map((b) => ({ b, s: scoreBean(b, a, d, roast) })).sort((x, y) => y.s - x.s);
     const lo = scored[scored.length - 1].s;
     const cands = scored.slice(0, REC_CFG.cand).map((lead, i) => {
         const rest = scored.slice(i + 1, i + 3); // sliding windows: candidates use genuinely different beans
@@ -548,15 +548,19 @@ const FINISH = {
 };
 const finishOf = (id, serve) => (FINISH[id] || {})[serve] || '';
 const TSP = { none: 0, light: 0.5, medium: 1, sweet: 2 };
-function recommend(a, model, prefs) {
+/** `have` = the beans at home, {beanId: roast or ""}: only these are used, and the roast is the one he has. */
+function recommend(a, model, prefs, have) {
     _prefs = { ...ZERO_PREFS, ...(prefs || {}) };
     const d = drinkById(one(a, 'drink') ?? '');
     const method = one(a, 'gear');
     if (!d || !method)
         return undefined;
     const flavors = many(a, 'flavor');
-    const roast = pickRoast(a, d, flavors);
-    const { blend, explored } = recommendBlend(a, d, roast, model);
+    if (have && !Object.keys(have).length)
+        have = undefined;
+    const wanted = pickRoast(a, d, flavors);
+    const { blend, explored } = recommendBlend(a, d, wanted, model, have);
+    const roast = (have && have[blend[0].bean.id]) || wanted;
     const w = (f) => Math.round(blend.reduce((s, p) => s + f(p.bean) * p.percent, 0) / 100);
     const wantedNotes = flavors.filter((f) => blend.some((p) => p.bean.notes.includes(f)));
     const blendNotes = blend.flatMap((p) => p.bean.notes);

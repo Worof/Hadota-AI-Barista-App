@@ -1,6 +1,10 @@
-# Free CI on GitHub. Not run in the environment this was written in: check the first run.
+# Runs on every change. The job "test" is the one main can require before merging (docs/PROCESS.md).
 name: ci
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -11,6 +15,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: npm ci
+      - run: npm run lint
       - run: npm test
       - run: npm run test:db
       - run: pip install -r analytics/requirements.txt playwright pillow
@@ -21,3 +26,4 @@ jobs:
       - run: python tests/features.py
       - run: python tests/voice.py
       - run: python tests/smart.py
+      - run: python tests/newer.py

@@ -1,7 +1,7 @@
 # حدوتة – مشروع Full Stack كامل
 
 ```
-index.html, app.js           الواجهة (PWA) والمنطق
+index.html, js/              الواجهة (PWA) والمنطق
 engine.js, data.js           محرك الأسئلة والتوصية والتعلّم + الكتالوج والنصوص (مصدر الحقيقة)
 backend.js                   Supabase (الحسابات، الترابيزات، الشات، الأحداث) أو وضع محلي
 supabase/schema.sql          الجداول + RLS + triggers + دالة المواضيع الشائعة + events/feedback
@@ -21,7 +21,7 @@ docs/TESTING.md              الاختبار والتصحيح
 تطبيق ويب ثابت (من غير build) + Supabase للحسابات وقاعدة البيانات والترابيزات والشات.
 
 ## الملفات
-- `index.html` + `app.js` + `engine.js` + `data.js` + `backend.js`: التطبيق (الأسئلة المتفرعة، التوصية، التعلّم LinUCB، المجتمع).
+- `index.html` + `js/` + `engine.js` + `data.js` + `backend.js`: التطبيق (الأسئلة المتفرعة، التوصية، التعلّم LinUCB، المجتمع).
 - `config.js`: حط فيه رابط Supabase والـ anon key.
 - `supabase/schema.sql`: الجداول وسياسات الأمان (RLS) والـ triggers.
 - `assets/`: صورة الحكواتي (شفافة) وتسجيل صوت الكافيه.
