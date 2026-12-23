@@ -176,6 +176,7 @@ supabase/migrations/002_*.sql  members-only tables, join requests approved by al
 supabase/migrations/003_*.sql  counters that cannot be faked, deletable reposted posts, media deletion, delete_my_data()
 supabase/migrations/004_*.sql  notifications, push, shared learning, answer votes, knowledge base, daily limits
 supabase/migrations/005_*.sql  the coffee knowledge itself (generated from knowledge.js)
+supabase/migrations/012        guests choose from a link
 supabase/migrations/011        reminders planned ahead (beans, coffee of the day)
 supabase/migrations/010        report, block, limits, similar taste, delete my account
 supabase/migrations/006-009    checked facts, trial push, kept answers, error reports, rating reminders, owner's page
@@ -592,7 +593,8 @@ flowchart LR
 - **Fresh beans** (`js/fresh.js`): rest 4 to 9 days by roast, best until day 30, ground coffee until day 14 (sources on the page). Each cup takes its grams out of the bag.
 - **Coffee of the day** (`js/today.js`): worked out on the phone. Weather from Open-Meteo for the middle of a city the person picks: **free for non-commercial use only**, so an app that earns money needs their paid plan or another service.
 - **Photo of the cup** (`js/photo.js`, function `read-cup`): 5 a day per person (`CUP_PER_DAY`), not stored.
-- **Guests** (`js/guests.js`) and **taste training** (`js/train.js`): no server.
+- **Guests**: `js/party.js` reads the order and plans it: pots are placed backwards from the moment of serving for one pair of hands, with exact waiting times and only as many burners, kanakas and machines as there are. `host.js` is the live guide. `invite.js` is the link: guests have no account, so they go only through `party_info` and `party_pick` (012), up to 30 people, deleted after 3 days. Preparation minutes in `STATION` are estimates.
+- **Taste training** (`js/train.js`): no server.
 - **Fixing the cup** (`js/dialin.js`): one complaint changes one thing for that tool (time for the pot, dallah, French press and AeroPress; grind for the rest; dose for weak or heavy). Going too far halves the step. Limits: 3 grinder clicks, 30% time, 12% coffee.
 - **Hands-free** (`js/hands.js`): the browser's own speech recognition, off until tapped. Some browsers send the sound to their maker's servers.
 - **Links and pictures** (`js/share.js`): the recipe is inside the link (`#r/...`). Only known ids and sensible numbers are accepted from one.

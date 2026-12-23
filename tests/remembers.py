@@ -1,6 +1,7 @@
 """Browser tests: what Hadota remembers, fresh beans, the coffee of the day, a photo of the cup, coffee for guests, taste training.
 Run: python3 tests/remembers.py   (needs: pip install playwright && playwright install chromium). SHOTS=folder saves pictures of the screens."""
 import json, os, subprocess, sys, time
+from datetime import datetime
 from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); PORT = 8799; SHOTS = os.environ.get("SHOTS")
 srv = subprocess.Popen([sys.executable, "-m", "http.server", str(PORT)], cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
@@ -9,10 +10,10 @@ def chk(n, ok, x=""): print(("PASS " if ok else "FAIL ") + n + (f"  [{x}]" if x 
 try:
     with sync_playwright() as p:
         b = p.chromium.launch()
-        def new(name="محمد", g="m", w=400, at="2027-03-10T09:30:00"):
+        def new(name="محمد", g="m", w=400, at="2027-03-10T09:30:00+02:00"):
             c = b.new_context(viewport={"width": w, "height": 860}, service_workers="block", timezone_id="Africa/Cairo"); pg = c.new_page(); pg.on("pageerror", lambda e: errs.append(str(e)))
             pg.route("**/api.open-meteo.com/**", lambda r: (wx.append(r.request.url), r.fulfill(json={"daily": {"temperature_2m_max": [36.4]}}, headers={"access-control-allow-origin": "*"})))
-            if at: pg.clock.install(time=at)
+            if at: pg.clock.install(time=datetime.fromisoformat(at))
             pg.goto(URL); pg.wait_for_timeout(500); pg.click("#quiet"); pg.fill("#nm", name); pg.click("[data-a=start]"); pg.click(f"[data-a=gset][data-g={g}]"); pg.wait_for_timeout(150); pg.evaluate("me().arm='learner';sv()"); return pg
         def shot(pg, n):
             if SHOTS: pg.wait_for_timeout(250); pg.screenshot(path=os.path.join(SHOTS, n + ".png"), full_page=True)
@@ -49,15 +50,10 @@ try:
         chk("no milk for someone who cannot have it", all(ev(f"drinkById('{pick('me()', '{nodairy:1}', t, f'Date.now()+{i}*DAY')['drink']}').milkMl") == 0 for i in range(10) for t in ("10", "35"))); chk("cold days are hot, hot days mostly iced", all(pick("me()", "{}", "9", f"Date.now()+{i}*DAY")["serve"] == "hot" for i in range(10)) and sum(pick("me()", "{}", "38", f"Date.now()+{i}*DAY")["serve"] == "iced" for i in range(10)) >= 7)
         c = pick("{history:[],cups:[{at:Date.now()-DAY,mg:520}]}"); chk("a lot of caffeine yesterday: gentler today", c["wish"].get("caffeine") == "gentle" and any("520" in x for x in c["why"]))
         ev("window.__n=[];0"); pg.select_option("#tm1", "8"); pg.wait_for_timeout(100); nd = ev("window.__n"); chk("a morning reminder is planned for tomorrow at that hour", len(nd) == 1 and nd[0][0] == "today" and ev("new Date(window.__n[0][2]).getHours()") == 8 and ev("isoOf(window.__n[0][2])") == "2027-03-11", str(nd)); pg.click("[data-a=todaymake]"); pg.wait_for_timeout(250); chk("one tap makes it", ev("S.e.today") == 1 and ev("S.R.drink.id") == ev("S.e.drink")); go("#home"); chk("and then the card is gone", pg.query_selector(".today") is None)
-        ev("ACCT=null;0"); ni = new(at="2027-03-10T20:00:00"); ni.evaluate("startOrder({ans:{serve:'hot',drink:'turkish'}},true);location.hash='#home'"); ni.wait_for_timeout(200); chk("not in the evening", ni.query_selector(".today") is None)
+        ev("ACCT=null;0"); ni = new(at="2027-03-10T20:00:00+02:00"); ni.evaluate("startOrder({ans:{serve:'hot',drink:'turkish'}},true);location.hash='#home'"); ni.wait_for_timeout(200); chk("not in the evening", ni.query_selector(".today") is None)
         # ---------- photo ----------
         go("#photo"); chk("without an account he says what is needed", "محتاجة حساب" in txt()); ev("ACCT={id:'U',name:'محمد'};Backend.readCup=async b=>{window.__b=b;return{found:true,sees:'<b>وش</b> فاتح',sure:'low',tips:[{why:'طحنة خشنة',fix:'نعّم سنّة'}]}};render()"); pg.click("[data-a=phset][data-v=bitter]"); pg.select_option("#pht", "ibrik"); pg.set_input_files("#phf", os.path.join(ROOT, "icons/icon-512.png")); pg.wait_for_function("()=>window.__b&&!PHW&&PHR"); s = ev("({...window.__b,image:window.__b.image.slice(0,23)})"); chk("the photo goes out small, with the tool and the taste", s == {"image": "data:image/jpeg;base64,", "what": "cup", "tool": "ibrik", "taste": "bitter", "woman": False}, str(s)); chk("the answer is text, and called a guess", "<b>وش</b>" in txt() and "تخمين بس" in txt()); shot(pg, "photo")
         ev("Backend.readCup=async()=>({found:false});0"); pg.set_input_files("#phf", os.path.join(ROOT, "icons/icon-192.png")); pg.wait_for_function("()=>document.querySelector('#toast').textContent.includes('مش شايف')"); chk("nothing to see: he says so", "مش شايف قهوة" in txt("#toast"))
-        # ---------- guests ----------
-        rows = lambda t: (lambda r: ({k: v for k, v in r["rows"].items() if v != [0, 0]}, r["drink"], r["total"]))(ev(f"readGuests({json.dumps(t)})"))
-        want = [("٥ أشخاص، اتنين من غير سكر، واحد ديكاف", ({"none": [2, 0], "medium": [2, 1]}, "", 5)), ("4 تركي، واحد زيادة", ({"medium": [3, 0], "sweet": [1, 0]}, "turkish", 4)), ("تلاتة سادة واتنين مظبوط", ({"none": [3, 0], "medium": [2, 0]}, "", 5)), ("شخصين فرنش بريس", ({"medium": [2, 0]}, "french-press", 2)), ("واحد ديكاف سادة، ٣ عالريحة", ({"none": [0, 1], "light": [3, 0]}, "", 4)), ("أهلاً", ({}, "", 0))]; bad = [(t, rows(t)) for t, w in want if rows(t) != w]; chk("a sentence about guests is understood", not bad, str(bad))
-        go("#guests"); pg.fill("#gt", "٥ أشخاص، اتنين من غير سكر، واحد ديكاف"); pg.click("[data-a=gread]"); pg.wait_for_timeout(100); P = ev("planGuests(GS.drink,GS.rows)"); chk("one plan: decaf first, then from no sugar to sweet", [(x["n"], x["sugar"], x["decaf"]) for x in P["pots"]] == [(1, "medium", 1), (2, "none", 0), (2, "medium", 0)] and P["people"] == 5 and P["g"] == 28 and P["gDecaf"] == 7 and P["ml"] == 350 and P["tsp"] == 3, str(P["pots"])); chk("rinse after the decaf", "اشطف" in txt()); shot(pg, "guests"); pg.click("[data-a=gst][data-s=sweet][data-i='0'][data-d='1']"); pg.wait_for_timeout(80); chk("a tap adds one more", ev("planGuests(GS.drink,GS.rows).people") == 6)
-        chk("every drink adds up", ev("PARTY.every(p=>{const r={none:[4,1],light:[0,0],medium:[5,0],sweet:[1,2]},x=planGuests(p[0],r);return x.people===13&&x.pots.every(y=>y.n<=x.cap&&y.n>0)&&Math.abs(x.pots.reduce((a,y)=>a+y.g,0)-x.g-x.gDecaf)<.2&&(p[0]==='arabic'?x.tsp===0:x.tsp===11)})")); ev("remember('كنكتي بتاخد ٥ فناجين');0"); chk("his own pot sets how many at once", ev("planGuests('turkish',{none:[5,0],light:[0,0],medium:[0,0],sweet:[0,0]}).pots.length") == 1)
         # ---------- training ----------
         go("#train/sour"); pg.click("[data-a=trgo]"); t = ev("TR"); cups = ev("[1,2,3].map(n=>document.querySelectorAll('.kvs dd')[n-1].textContent)"); chk("two cups the same and one different", len(set(cups)) == 2 and cups.count(cups[t["odd"] - 1]) == 1, str(t)); pg.click("[data-a=trask]"); chk("the answer is hidden while tasting", "لمون" not in pg.inner_text("[data-a=trpick] >> xpath=../..")); shot(pg, "train"); pg.click(f"[data-a=trpick][data-n='{t['odd']}']"); pg.wait_for_timeout(80); chk("right is counted", ev("me().train.sour") == {"right": 1, "tries": 1}); chk("the test is fair", ev("(()=>{const c=[0,0,0,0];for(let i=0;i<900;i++)c[newTest('sour').odd]++;return c.slice(1).every(x=>x>220)})()"))
         go("#train/aroma"); pg.click("[data-a=trdone]"); pg.wait_for_timeout(100); chk("the list shows what is done", "خلصته" in txt() and "1 من 1" in txt()); go("#more"); shot(pg, "more")

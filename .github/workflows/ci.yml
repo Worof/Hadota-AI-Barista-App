@@ -29,3 +29,4 @@ jobs:
       - run: python tests/newer.py
       - run: python tests/advanced.py
       - run: python tests/remembers.py
+      - run: python tests/party.py
