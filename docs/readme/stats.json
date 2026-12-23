@@ -20,7 +20,7 @@
   "sqlFiles": 13,
   "sqlLines": 1412,
   "testFiles": 20,
-  "testLines": 1963,
+  "testLines": 1974,
   "runtimeDependencies": 0
  },
  "database": {
@@ -46,7 +46,7 @@
   "scripts": 42
  },
  "checks": {
-  "logic (Node)": 109,
+  "logic (Node)": 110,
   "database (Postgres)": 7,
   "analytics (Python)": 10,
   "browser": {
@@ -61,6 +61,6 @@
   }
  },
  "git": {
-  "commits": 59
+  "commits": 61
  }
 }

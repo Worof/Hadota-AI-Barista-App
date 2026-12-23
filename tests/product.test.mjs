@@ -39,3 +39,14 @@ test("the three data stores keep the same promises, so any of them can stand in 
   const src = rd("backend.js"), cut = (a, b) => src.slice(src.indexOf(a), src.indexOf(b, src.indexOf(a))); for (const [n, s] of [["supabase", cut('SB={kind:', "/* ---- preview")], ["preview", cut("const PV={", "/* ---- local")], ["local", cut("const LC={", "const pick=")]]) for (const m of need) assert.ok(new RegExp(`[{,\\s]${m}(?:\\(|:)`).test(s), n + " has no " + m);
   assert.equal(make({}).kind, "local"); assert.equal(make({ claude: { use: async () => null } }).kind, "preview");
 });
+test("the handbook says what the app does: its tables are fresh, its links and pictures exist, every table of the database is named", async () => {
+  const { fill } = await import("../scripts/handbook.mjs"), h = rd("docs/HANDBOOK.md"); assert.equal(fill(h), h, "run: npm run handbook");
+  const slug = (t) => t.toLowerCase().replace(/[^\p{L}\p{N}\s-]/gu, "").trim().replace(/\s/g, "-");
+  for (const f of ["README.md", "docs/HANDBOOK.md"]) {
+    const at = new URL("../" + f, import.meta.url), t = rd(f);
+    for (const [, x, y] of t.matchAll(/\]\(([^)\s]+)\)|src="([^"]+)"/g)) { const u = x || y; if (/^https?:|^mailto:/.test(u)) continue; const [file, hash] = u.split("#"), to = file ? new URL(file, at) : at; assert.ok(fs.existsSync(to), f + " -> " + u); if (hash) assert.ok([...fs.readFileSync(to, "utf8").matchAll(/^#+ (.+)$/gm)].some((m) => slug(m[1]) === hash), f + " -> " + u); }
+  }
+  const sql = [rd("supabase/schema.sql"), ...fs.readdirSync(new URL("../supabase/migrations/", import.meta.url)).map((f) => rd("supabase/migrations/" + f))].join("\n"), names = new Set([...sql.matchAll(/create table (?:if not exists )?public\.(\w+)/g)].map((m) => m[1]));
+  for (const n of names) assert.ok(h.includes("`" + n + "`"), n); assert.ok(h.includes(`The ${names.size} tables`));
+  for (const v of ["BEANS", "DRINKS"]) assert.ok(E[v].length); assert.ok(h.includes(`each of the ${E.BEANS.length} beans`));
+});
